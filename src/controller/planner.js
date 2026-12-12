@@ -300,18 +300,39 @@ function getExpendableBuildingBlocks(items) {
  * single-material, so this picks one, never a mix. Defaults to 'dirt'
  * when the bot holds nothing yet — the gather step fetches dirt.
  *
+ * Stage 5 v1.3 — pick a material the bot holds ENOUGH of to build the
+ * shelter, not just any of it. S3 v1.3 validation: the bot held dirt:3
+ * + sand:27, this picked dirt (any dirt > 0), the bot placed its 3 dirt
+ * and stalled on the 4th block with item_not_in_inventory although 27
+ * sand sat in its inventory — the reserve counts sand as expendable,
+ * so the planner thought 30 blocks were available while the blueprint
+ * demanded a material the bot had almost none of. Dirt first only when
+ * it can cover the whole shelter (25 blocks); same for cobblestone
+ * (minus the 3 kept for the pickaxe); sand when it can cover it. When
+ * nothing covers the shelter alone, use the largest holding, so the
+ * build gets as far as possible and the material-gather step tops it
+ * up in the same material.
+ *
  * @param {Array<{name: string, count: number}>} items
+ * @param {number} [needed=25] - blocks the shelter needs (25 for a
+ *   dirt blueprint, 23 for a gravity-material one; 25 covers both)
  * @returns {string}
  */
-function selectShelterMaterial(items) {
+function selectShelterMaterial(items, needed = 25) {
   if (!items || !Array.isArray(items)) return 'dirt';
   const dirtCount = countMatching(items, name => name === 'dirt' || name === 'grass_block');
-  if (dirtCount > 0) return 'dirt';
   const stoneCount = countMatching(items, name => name === 'cobblestone' || name === 'stone');
-  if (stoneCount > 3) return 'cobblestone';
+  const usableStone = Math.max(0, stoneCount - 3);
   const sandCount = countMatching(items, name => name === 'sand');
-  if (sandCount > 0) return 'sand';
-  return 'dirt';
+  if (dirtCount >= needed) return 'dirt';
+  if (usableStone >= needed) return 'cobblestone';
+  if (sandCount >= needed) return 'sand';
+  const best = [
+    { name: 'dirt', count: dirtCount },
+    { name: 'cobblestone', count: usableStone },
+    { name: 'sand', count: sandCount },
+  ].sort((a, b) => b.count - a.count)[0];
+  return best.count > 0 ? best.name : 'dirt';
 }
 
 /**
@@ -972,6 +993,26 @@ class GoalPlanner {
         const coordKey = `${coord.x},${coord.y},${coord.z}`;
         if (blueprint.verifiedCoordinates.includes(coordKey)) continue;
 
+        // Stage 5 v1.3 — bail out fast instead of re-issuing the same
+        // place intent forever: if this coordinate's place action is
+        // blacklisted (≥3 consecutive failures, e.g. a gravity block
+        // over the open doorway), the build cannot proceed here. S3
+        // v1.2 spun 838 identical place intents on one coordinate until
+        // the dusk deadline spent both unsafe-recovery attempts. A
+        // failed plan hands control to the controller's bounded
+        // recovery instead of spinning.
+        if (!simulatedState && failureTracker) {
+          const placeKey = FailureTracker.makeKey('place', coord);
+          if (failureTracker.isBlacklisted(placeKey)) {
+            return {
+              status: 'failed',
+              reason: 'shelter_block_unplaceable',
+              message: `Shelter block at (${coord.x}, ${coord.y}, ${coord.z}) cannot be placed (place action blacklisted after repeated failures).`,
+              details: { coordinate: coord, material: blueprint.material },
+            };
+          }
+        }
+
         if (!simulatedState && bot) {
           const block = bot.blockAt(new Vec3(coord.x, coord.y, coord.z));
           const expectedMat = coord.expectedMaterial || blueprint.material;
@@ -1157,6 +1198,31 @@ class GoalPlanner {
 
         const lowerBlock = bot.blockAt(new Vec3(lowerExit.x, lowerExit.y, lowerExit.z));
         if (lowerBlock && lowerBlock.name !== 'air') {
+          // Stage 5 v1.3 — the bot must not be standing on the block it
+          // is about to dig: gather.js refuses any target directly
+          // underfoot (target_under_feet) and the planner re-issues the
+          // same clear intent once a tick forever. S3 v1.3 validation:
+          // after clearing the upper exit block the bot ended up standing
+          // on the lower one — 778 identical clear_lower_exit_doorway
+          // intents, dawn exit never verified, the run expired inside
+          // its own shelter. Step aside to the shelter center first;
+          // the next tick the gather can proceed.
+          if (isDirectlyUnderFeet(bot, lowerExit)) {
+            const stepAside = {
+              x: blueprint.center.x + 0.5,
+              y: blueprint.center.y,
+              z: blueprint.center.z + 0.5,
+            };
+            const stepAsideKey = FailureTracker.makeKey('navigate', stepAside);
+            return {
+              status: 'action_required',
+              action: 'navigate',
+              args: [stepAside.x, stepAside.y, stepAside.z, 0.4],
+              reason: 'step_off_exit_block',
+              details: { target: lowerExit, stepAside },
+              targetKey: stepAsideKey,
+            };
+          }
           const targetKey = FailureTracker.makeKey('gather', lowerExit);
           return {
             status: 'action_required',
@@ -1406,6 +1472,27 @@ class GoalPlanner {
                 details: { logUsed: firstLog.name },
                 targetKey: FailureTracker.makeKey('craft', plankType),
               };
+            }
+            // Stage 5 v1.3 — the bot's own table may be far away (placed
+            // at spawn, stone mined 60 blocks off): walk back to it
+            // instead of declaring the craft blocked. S1 v1.2 held
+            // 3 cobblestone + 2 sticks + 3 planks and no table within
+            // 24m, so the stone goal went blocked and was abandoned.
+            // The craft primitive navigates to a table within 32 blocks,
+            // so arriving within 2 blocks lets the next tick craft.
+            if (!simulatedState && bot?.findBlock) {
+              const farTable = findNearbyCraftingTable(bot, 128, failureTracker);
+              if (farTable) {
+                const targetKey = FailureTracker.makeKey('navigate', farTable.position);
+                return {
+                  status: 'action_required',
+                  action: 'navigate',
+                  args: [farTable.position.x, farTable.position.y, farTable.position.z, 2],
+                  reason: 'navigate_to_crafting_table',
+                  details: { table: farTable.position },
+                  targetKey,
+                };
+              }
             }
             // Stage 5 v1.1 — same never-start trap as gather_logs_for_planks
             // (see gather_wood_for_sticks above): only dispatch a bare log

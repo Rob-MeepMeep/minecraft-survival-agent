@@ -307,20 +307,44 @@ function createShelterBlueprint(center, exitDirection, material = 'dirt', metada
     requiredCoordinates.push(c);
   }
 
-  if (doorwayRoof) {
+  // Stage 5 v1.3 — a gravity block (sand/red_sand/gravel) can NEVER be
+  // placed above the doorway: place.js refuses any gravity block with
+  // air directly below, and below the doorway-roof block is the open
+  // doorway. S3 v1.2 spun 838 identical place intents on this one
+  // coordinate and stalled the whole shelter build. Omit it for gravity
+  // materials — the exit column (phase 5) still seals the doorway at y
+  // and y+1 at night, so the only cost is a 1-block gap at y+2 above the
+  // doorway, a real (small) opening documented as part of the fragile
+  // sand shelter. The enclosure audit only checks requiredCoordinates,
+  // so omitting it keeps the audit consistent.
+  const isGravityMaterial = ['sand', 'red_sand', 'gravel'].includes(material);
+  if (doorwayRoof && !isGravityMaterial) {
     doorwayRoof.blockIndex = requiredCoordinates.length + 1;
     requiredCoordinates.push(doorwayRoof);
   }
 
   // Phase 4: Roof center (y = 2, directly overhead)
-  requiredCoordinates.push({
-    x: cx, y: cy + 2, z: cz,
-    phase: 'roof_center',
-    blockIndex: requiredCoordinates.length + 1,
-    material,
-    expectedMaterial: material,
-    verified: false,
-  });
+  // Stage 5 v1.3 — same gravity trap as the doorway-roof lintel: a
+  // gravity block placed here sits directly above the interior air
+  // (the bot's head space), so place.js refuses it and the build
+  // stalls. S3 v1.3 validation placed 21/24 sand blocks, then spun on
+  // this coordinate, burned both unsafe-recovery attempts gathering
+  // sand and rebuilding 1 block south, and went terminal failed_unsafe
+  // — the bot died overnight to a husk. Omit it for gravity materials;
+  // the only cost is a 1-block hole in the roof center, a real (small)
+  // opening documented as part of the fragile sand shelter. The
+  // enclosure audit only checks requiredCoordinates, so omitting it
+  // keeps the audit consistent.
+  if (!isGravityMaterial) {
+    requiredCoordinates.push({
+      x: cx, y: cy + 2, z: cz,
+      phase: 'roof_center',
+      blockIndex: requiredCoordinates.length + 1,
+      material,
+      expectedMaterial: material,
+      verified: false,
+    });
+  }
 
   // Phase 5: Exit column (sealed last from inside)
   requiredCoordinates.push({

@@ -39,10 +39,17 @@ test('v1.2 — getExpendableBuildingBlocks counts sand as fallback expendable', 
   assert.equal(getExpendableBuildingBlocks(items), 27);
 });
 
-test('v1.2 — selectShelterMaterial prefers dirt, then cobblestone, sand only as last resort', () => {
-  assert.equal(selectShelterMaterial([{ name: 'dirt', count: 5 }, { name: 'sand', count: 30 }]), 'dirt');
+test('v1.2 — selectShelterMaterial prefers dirt, then cobblestone, sand only as last resort (v1.3: only when it can cover the shelter)', () => {
+  // v1.3 refinement: a material is preferred only when the bot holds
+  // enough of it to build the shelter (25 blocks). S3 v1.3 validation
+  // held dirt:3 + sand:27 and picked dirt — then stalled on the 4th
+  // block with item_not_in_inventory. Small holdings fall through to
+  // the material that can cover it, or the largest holding.
+  assert.equal(selectShelterMaterial([{ name: 'dirt', count: 30 }, { name: 'sand', count: 30 }]), 'dirt');
+  assert.equal(selectShelterMaterial([{ name: 'dirt', count: 5 }, { name: 'sand', count: 30 }]), 'sand');
   assert.equal(selectShelterMaterial([{ name: 'grass_block', count: 2 }]), 'dirt');
-  assert.equal(selectShelterMaterial([{ name: 'cobblestone', count: 10 }, { name: 'sand', count: 30 }]), 'cobblestone');
+  assert.equal(selectShelterMaterial([{ name: 'cobblestone', count: 30 }, { name: 'sand', count: 30 }]), 'cobblestone');
+  assert.equal(selectShelterMaterial([{ name: 'cobblestone', count: 10 }, { name: 'sand', count: 30 }]), 'sand');
   // Exactly 3 cobblestone is reserved for the stone pickaxe: not enough to build with.
   assert.equal(selectShelterMaterial([{ name: 'cobblestone', count: 3 }, { name: 'sand', count: 30 }]), 'sand');
   assert.equal(selectShelterMaterial([{ name: 'sand', count: 30 }]), 'sand');

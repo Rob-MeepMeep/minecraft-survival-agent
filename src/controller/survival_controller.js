@@ -1882,6 +1882,17 @@ class SurvivalController {
         const expendable = getExpendableBuildingBlocks(items);
         if (expendable < (this.options.targetReserve || 30)) {
           const fromGoal = this.currentGoal;
+          // Stage 5 v1.3 — suspend, don't abandon: the progression goal
+          // must resume when the reserve completes. v1.2 S1 switched
+          // here and never came back, so 3 cobblestone never became a
+          // stone pickaxe. Mirrors the reserve preemption frame above.
+          this.goalStack.push({
+            goal: fromGoal,
+            args: [],
+            trigger: 'stone_blocked_gathering_reserve',
+            completionPredicate: { type: 'has_expendable_blocks', count: this.options.targetReserve || 30 },
+            controllerRunId: runId,
+          });
           this.currentGoal = 'maintain_building_reserve';
           this.telemetry?.emit({
             event: 'controller_goal_switched',
@@ -1890,6 +1901,7 @@ class SurvivalController {
             from: fromGoal,
             to: 'maintain_building_reserve',
             reason: `${plan.reason}_gathering_building_reserve`,
+            stackDepth: this.goalStack.length,
           });
           this._scheduleTick(0, runId);
           return;
@@ -1983,6 +1995,35 @@ class SurvivalController {
         dispatchedActions: this.failureTracker.getDispatchedActions(),
       });
 
+      // Stage 5 v1.3 — dispatch WITHOUT awaiting: _tick used to await
+      // the primitive, so during a long action (e.g. a 48 s gather) no
+      // tick ran at all and the damage/threat preemption in section 1
+      // could never fire — S2 v1.2 drowned while gathering stone, 12
+      // damage ticks, zero preemption events. The action runs in the
+      // background; _dispatchAction records the outcome when it settles.
+      // The tick loop keeps running at 100 ms while busy, so preemption
+      // works live as designed. Single-flight is still enforced by
+      // ActionManager.isBusy, and the completion handler runs as a
+      // promise microtask — before any timer tick — so results are
+      // recorded before the next planning tick.
+      this._dispatchAction(plan, runId);
+      this._scheduleTick(100, runId);
+      return;
+    }
+  }
+
+
+  /**
+   * Dispatches one planned action in the background and records its
+   * outcome when it settles. Deliberately NOT awaited by _tick: awaiting
+   * here froze the tick loop for the whole action, which disabled the
+   * damage/threat preemption in section 1 (Stage 5 v1.3, S2 daylight
+   * death). The body is the old 7E tail, moved verbatim.
+   *
+   * @param {object} plan - Planner result with action/args/reason/targetKey
+   * @param {string} runId
+   */
+  async _dispatchAction(plan, runId) {
       let result;
       try {
         switch (plan.action) {
@@ -2115,7 +2156,6 @@ class SurvivalController {
 
       // Schedule next observation and planning tick
       this._scheduleTick(this.options.tickIntervalMs, runId);
-    }
   }
 
   /**
