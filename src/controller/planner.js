@@ -180,7 +180,7 @@ function findTablePlacementSite(bot) {
   return null;
 }
 
-const { isDirectlyUnderFeet, hasGravityBlocksAbove, findSafeBlock, willExposeFluid, isNearFluid, hasHostileThreatNearby } = require('../actions/gather');
+const { isDirectlyUnderFeet, hasGravityBlocksAbove, canDigUnderGravityOverhead, findSafeBlock, willExposeFluid, isNearFluid, hasHostileThreatNearby } = require('../actions/gather');
 const { isEligibleAdultAnimal, countEligibleAdults } = require('../actions/attack');
 const {
   findSafeShelterSite,
@@ -271,7 +271,14 @@ function calculateHeldNutrition(items, bot = null) {
 
 /**
  * Counts expendable solid building blocks in inventory (dirt + cobblestone minus 3 reserved for stone pickaxe).
- * Rejects gravity blocks (sand, gravel), leaves, logs, planks, ores.
+ * Stage 5 v1.2 — sand counts too, as a last-resort fallback only: sand
+ * only ever enters the inventory through the fallback gather path (the
+ * reserve and shelter gatherers search dirt first and try sand only
+ * when no primary material is reachable), so counting it here is honest
+ * bookkeeping, not a preference. Sand is a gravity block — a sand wall
+ * collapses if its base is broken — so it is never chosen while dirt or
+ * cobblestone is available (see selectShelterMaterial).
+ * Rejects leaves, logs, planks, ores.
  *
  * @param {Array<{name: string, count: number}>} items
  * @returns {number}
@@ -281,7 +288,30 @@ function getExpendableBuildingBlocks(items) {
   const dirtCount = countMatching(items, name => name === 'dirt' || name === 'grass_block');
   const stoneCount = countMatching(items, name => name === 'cobblestone' || name === 'stone');
   const expendableStone = Math.max(0, stoneCount - 3);
-  return dirtCount + expendableStone;
+  const sandCount = countMatching(items, name => name === 'sand');
+  return dirtCount + expendableStone + sandCount;
+}
+
+/**
+ * Stage 5 v1.2 — pick the shelter's single material from what the bot
+ * actually holds: dirt first, then cobblestone (keeping 3 aside for the
+ * stone pickaxe), sand only as a last resort (gravity block, fragile —
+ * a sand wall collapses if its base is broken). The blueprint is
+ * single-material, so this picks one, never a mix. Defaults to 'dirt'
+ * when the bot holds nothing yet — the gather step fetches dirt.
+ *
+ * @param {Array<{name: string, count: number}>} items
+ * @returns {string}
+ */
+function selectShelterMaterial(items) {
+  if (!items || !Array.isArray(items)) return 'dirt';
+  const dirtCount = countMatching(items, name => name === 'dirt' || name === 'grass_block');
+  if (dirtCount > 0) return 'dirt';
+  const stoneCount = countMatching(items, name => name === 'cobblestone' || name === 'stone');
+  if (stoneCount > 3) return 'cobblestone';
+  const sandCount = countMatching(items, name => name === 'sand');
+  if (sandCount > 0) return 'sand';
+  return 'dirt';
 }
 
 /**
@@ -717,6 +747,27 @@ class GoalPlanner {
       }
 
       if (!dirtPos) {
+        // Stage 5 v1.2 — sand as a last resort (Rob's choice): no
+        // reachable dirt (the desert case — dirt sits under sand and, even
+        // with the v1.2 reachability fix, may not be findable). Gather
+        // sand instead of failing; it counts as expendable (see
+        // getExpendableBuildingBlocks) and the shelter blueprint picks
+        // it as its material. Fragile (gravity block) but a sand shelter
+        // beats standing in the open all night.
+        if (!simulatedState && bot) {
+          const sandBlock = findSafeBlock(bot, 'sand', 24, failureTracker);
+          if (sandBlock) {
+            const targetKey = FailureTracker.makeKey('gather', sandBlock.position);
+            return {
+              status: 'action_required',
+              action: 'gather',
+              args: [sandBlock.position, { maxDistance: 24, timeoutMs: 20000 }],
+              reason: 'gather_sand_reserve',
+              details: { currentExpendable: expendable, target: sandBlock.position },
+              targetKey,
+            };
+          }
+        }
         return {
           status: 'blocked',
           reason: 'no_building_materials_nearby',
@@ -741,8 +792,14 @@ class GoalPlanner {
     if (goal === 'build_shelter') {
       const timeOfDay = simulatedState?.timeOfDay ?? (bot?.time?.timeOfDay !== undefined ? bot.time.timeOfDay : 10500);
 
-      // Deadline Failure Check: if timeOfDay >= SHELTER_DEADLINE and not enclosed
-      if (timeOfDay >= SHELTER_DEADLINE && !simulatedState?.enclosed) {
+      // Deadline Failure Check: if timeOfDay is inside the night window
+      // (SHELTER_DEADLINE..DAWN_TIME) and not enclosed.
+      // Stage 5 v1.2 — the deadline only bites during the first night.
+      // After dawn (timeOfDay >= DAWN_TIME) the bot has a full day to
+      // build for the coming night; failing then made the post-dawn
+      // build_shelter fallback (S2 v1.1, TOD ~23700) fail instantly and
+      // burn both unsafe-recovery attempts in 4 seconds.
+      if (timeOfDay >= SHELTER_DEADLINE && timeOfDay < DAWN_TIME && !simulatedState?.enclosed) {
         const bp = simulatedState?.blueprint || (bot ? loadBlueprint() : null);
         if (bp && bp.buildState !== 'completed') {
           bp.buildState = 'abandoned';
@@ -777,7 +834,12 @@ class GoalPlanner {
           };
         }
 
-        blueprint = createShelterBlueprint(siteResult.center, siteResult.exitDirection, 'dirt', {
+        // Stage 5 v1.2 — the blueprint is single-material: pick the best
+        // the bot actually holds (dirt, then cobblestone, sand only as a
+        // last resort). In the desert the bot arrives holding sand, so
+        // the shelter is built from sand rather than from dirt it
+        // does not have.
+        blueprint = createShelterBlueprint(siteResult.center, siteResult.exitDirection, selectShelterMaterial(items), {
           server: getServerFingerprint(bot),
           dimension: bot?.game?.dimension || 'overworld',
           mcVersion: bot?.version || '1.20',
@@ -795,48 +857,73 @@ class GoalPlanner {
       const targetMaterials = isInitialGather ? Math.max(remainingNeeded, targetReserve || 30) : remainingNeeded;
       if (expendable < targetMaterials && !simulatedState?.hasBlueprint) {
         let gatherPos = null;
+        // Stage 5 v1.2 — gather the blueprint's material: sand when the
+        // shelter is a sand fallback, dirt otherwise.
+        let gatherMaterial = blueprint.material === 'sand' ? 'sand' : 'dirt';
         if (!simulatedState && bot?.findBlock) {
-          const dirtIds = [
-            bot.registry?.blocksByName?.dirt?.id,
-            bot.registry?.blocksByName?.grass_block?.id,
-          ].filter(Boolean);
           const cx = blueprint.center.x;
           const cy = blueprint.center.y;
           const cz = blueprint.center.z;
-          const targetBlock = bot.findBlock({
-            matching: dirtIds.length > 0 ? dirtIds : 'dirt',
-            maxDistance: 24,
-            useExtraInfo: (b) => {
-              if (!b || !b.position) return false;
-              // Strictly exclude shelter 3x3 footprint and perimeter to prevent gathering own shelter blocks or digging holes around entrance
-              if (Math.abs(b.position.x - cx) <= 3 && Math.abs(b.position.z - cz) <= 3) {
-                return false;
-              }
-              if (isDirectlyUnderFeet(bot, b.position)) return false;
-              if (hasGravityBlocksAbove(bot, b.position)) return false;
-              if (bot.entity?.position) {
-                const dy = b.position.y - Math.floor(bot.entity.position.y);
-                // Prefer surface dirt at foot level (dy = -1) or waist level (dy = 0)
-                // Never dig trenches (dy < -1) or elevated ledge blocks (dy > 1)
-                if (dy > 1 || dy < -1) return false;
-              }
-              // Prevent trenching: block must be on surface (air or foliage above it)
-              const above = bot.blockAt ? bot.blockAt(b.position.offset(0, 1, 0)) : null;
-              if (above && !['air', 'cave_air', 'short_grass', 'tall_grass', 'fern', 'dandelion', 'poppy'].includes(above.name)) {
-                return false;
-              }
-              // Prevent creating pits: block directly below must be solid supporting ground
-              const below = bot.blockAt ? bot.blockAt(b.position.offset(0, -1, 0)) : null;
-              if (!below || ['air', 'cave_air', 'water', 'lava'].includes(below.name)) {
-                return false;
-              }
-              const colKey = `gather:col:${Math.floor(b.position.x)},${Math.floor(b.position.z)}`;
-              if (failureTracker && failureTracker.isOnCooldown(colKey)) return false;
-              const key = FailureTracker.makeKey('gather', b.position);
-              return !failureTracker || !failureTracker.isOnCooldown(key);
-            },
-          });
+          const findMaterialBlock = (materialName) => {
+            const materialIds = materialName === 'sand'
+              ? [bot.registry?.blocksByName?.sand?.id].filter(Boolean)
+              : [
+                bot.registry?.blocksByName?.dirt?.id,
+                bot.registry?.blocksByName?.grass_block?.id,
+              ].filter(Boolean);
+            return bot.findBlock({
+              matching: materialIds.length > 0 ? materialIds : materialName,
+              maxDistance: 24,
+              useExtraInfo: (b) => {
+                if (!b || !b.position) return false;
+                // Strictly exclude shelter 3x3 footprint and perimeter to prevent gathering own shelter blocks or digging holes around entrance
+                if (Math.abs(b.position.x - cx) <= 3 && Math.abs(b.position.z - cz) <= 3) {
+                  return false;
+                }
+                if (isDirectlyUnderFeet(bot, b.position)) return false;
+                // Stage 5 v1.2 — dirt/grass/sand under a sand/gravel
+                // layer is gatherable (see canDigUnderGravityOverhead).
+                if (hasGravityBlocksAbove(bot, b.position) && !canDigUnderGravityOverhead(b.name)) return false;
+                if (bot.entity?.position) {
+                  const dy = b.position.y - Math.floor(bot.entity.position.y);
+                  // Prefer surface dirt at foot level (dy = -1) or waist level (dy = 0)
+                  // Never dig trenches (dy < -1) or elevated ledge blocks (dy > 1)
+                  if (dy > 1 || dy < -1) return false;
+                }
+                // Prevent trenching: block must be on surface (air, foliage,
+                // or a sand layer above it — dirt under sand is surface
+                // material in deserts, see canDigUnderGravityOverhead)
+                const above = bot.blockAt ? bot.blockAt(b.position.offset(0, 1, 0)) : null;
+                if (above && !['air', 'cave_air', 'short_grass', 'tall_grass', 'fern', 'dandelion', 'poppy', 'sand'].includes(above.name)) {
+                  return false;
+                }
+                // Prevent creating pits: block directly below must be solid supporting ground
+                const below = bot.blockAt ? bot.blockAt(b.position.offset(0, -1, 0)) : null;
+                if (!below || ['air', 'cave_air', 'water', 'lava'].includes(below.name)) {
+                  return false;
+                }
+                const colKey = `gather:col:${Math.floor(b.position.x)},${Math.floor(b.position.z)}`;
+                if (failureTracker && failureTracker.isOnCooldown(colKey)) return false;
+                const key = FailureTracker.makeKey('gather', b.position);
+                return !failureTracker || !failureTracker.isOnCooldown(key);
+              },
+            });
+          };
+          const targetBlock = findMaterialBlock(gatherMaterial);
           if (targetBlock) gatherPos = targetBlock.position;
+          // Stage 5 v1.2 — sand fallback: no dirt reachable (desert),
+          // gather sand and switch the (not-yet-started) blueprint to it.
+          if (!gatherPos && gatherMaterial === 'dirt') {
+            const sandBlock = findMaterialBlock('sand');
+            if (sandBlock) {
+              gatherPos = sandBlock.position;
+              gatherMaterial = 'sand';
+              if (isInitialGather) {
+                blueprint.material = 'sand';
+                if (bot) saveBlueprint(blueprint);
+              }
+            }
+          }
         }
 
         if (!simulatedState && !gatherPos) {
@@ -850,10 +937,10 @@ class GoalPlanner {
         return {
           status: 'action_required',
           action: 'gather',
-          args: [gatherPos || 'dirt', { maxDistance: 24, timeoutMs: 20000 }],
+          args: [gatherPos || gatherMaterial, { maxDistance: 24, timeoutMs: 20000 }],
           reason: 'gather_materials_for_shelter',
-          details: { currentExpendable: expendable, needed: targetMaterials - expendable },
-          targetKey: FailureTracker.makeKey('gather', gatherPos || 'dirt'),
+          details: { currentExpendable: expendable, needed: targetMaterials - expendable, material: gatherMaterial },
+          targetKey: FailureTracker.makeKey('gather', gatherPos || gatherMaterial),
         };
       }
 
@@ -1150,10 +1237,19 @@ class GoalPlanner {
         }
 
 
-        // Find safe exposed stone
+        // Find safe exposed stone.
+        // Stage 5 v1.2 — widen the search to 64 blocks before giving
+        // up. In v1.1 S1/S2 no stone was ever attempted: nothing exposed
+        // within 32 blocks, so the reserve detour below fired immediately
+        // and the bot never mined stone.
         let stonePos = null;
+        let stoneDistance = 32;
         if (!simulatedState) {
-          const block = findExposedStone(bot, failureTracker, 32);
+          let block = findExposedStone(bot, failureTracker, 32);
+          if (!block) {
+            block = findExposedStone(bot, failureTracker, 64);
+            stoneDistance = 64;
+          }
           if (!block) {
             const expendable = getExpendableBuildingBlocks(items);
             if (expendable < (targetReserve || 30)) {
@@ -1183,7 +1279,10 @@ class GoalPlanner {
         return {
           status: 'action_required',
           action: 'gather',
-          args: [stonePos || 'stone', { maxDistance: 32, timeoutMs: 30000 }],
+          // Far stone (found on the 64-block pass) needs a longer walk:
+          // scale the gather distance and timeout with it, as the v1.1
+          // wood fix does for far trees.
+          args: [stonePos || 'stone', { maxDistance: stoneDistance, timeoutMs: stoneDistance > 32 ? 60000 : 30000 }],
           reason: 'gather_stone_for_cobblestone',
           details: { currentCobblestone: totalCobble, neededCobblestone: 3 },
           targetKey,
@@ -1802,6 +1901,7 @@ module.exports = {
   SHELTER_DEADLINE,
   DAWN_TIME,
   getExpendableBuildingBlocks,
+  selectShelterMaterial,
   getLatestSafeGatherStart,
   getFoodNutrition,
   calculateHeldNutrition,

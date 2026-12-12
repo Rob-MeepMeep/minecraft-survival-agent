@@ -1,0 +1,23 @@
+[
+  {
+    "milestone": "building_reserve_acquired",
+    "timestamp": "2026-12-12T13:19:34.107Z",
+    "worldAge": 6399,
+    "timeOfDay": 6399,
+    "worldAgeDelta": 5740,
+    "expectedModularTimeOfDay": 6399,
+    "drift": 0,
+    "position": {
+      "x": 11.6,
+      "y": 65,
+      "z": 13.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "maintain_building_reserve",
+    "goalStackDepth": 0
+  }
+]

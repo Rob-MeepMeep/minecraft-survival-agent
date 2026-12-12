@@ -12,7 +12,14 @@ function getBlueprintFile() {
 const BLUEPRINT_FILE = path.join(process.cwd(), '.shelter_blueprint.json');
 
 /** Approved solid building materials for shelter construction. */
-const APPROVED_SHELTER_MATERIALS = new Set(['dirt', 'cobblestone', 'stone', 'grass_block']);
+// Stage 5 v1.2 — 'sand' is a LAST-RESORT material only (Rob's choice):
+// a gravity block, so a sand wall collapses if its base is broken and
+// it is never chosen while dirt, cobblestone or stone is available
+// (see selectShelterMaterial in the planner). It is in this set so the
+// shelter builder, site validation and enclosure audits accept a sand
+// shelter at all — the "last resort" property is enforced by the
+// gather/search order, not by this set.
+const APPROVED_SHELTER_MATERIALS = new Set(['dirt', 'cobblestone', 'stone', 'grass_block', 'sand']);
 
 /** Replaceable surface vegetation that can be cleared during site preparation. */
 const REPLACEABLE_VEGETATION = new Set([
@@ -668,6 +675,12 @@ function checkExitSafety(bot, blueprint, exitDirection = null) {
       if (entity === bot.entity) continue;
 
       const type = entity.name || entity.type;
+
+      // Stage 5 v1.2 — dropped items are not an obstruction: the bot
+      // sheds items (e.g. clearing the doorway) and its own drops used
+      // to count as a blocked exit.
+      if (type === 'item') continue;
+
       const isRanged = RANGED_HOSTILES.has(type);
       const isMelee = MELEE_HOSTILES.has(type) || ALL_HOSTILES.has(type);
       const dist = entity.position.distanceTo(extPos);

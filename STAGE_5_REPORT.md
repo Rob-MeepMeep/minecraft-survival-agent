@@ -146,3 +146,84 @@ Driver: `scripts/stress-recovery.js` (rewritten on `buildAgentStack`). Logs in `
 3. **Post-dawn shelter deadline:** the `TOD ≥ 12000` deadline check must not fail a `build_shelter` plan the morning after, and the blocked-goal fallback should not send the bot to `build_shelter` after dawn.
 4. **Desert dirt-under-sand:** dirt under a sand layer is not gatherable by the current reachability rules — needs digging down, relocating, or another shelter material.
 5. Re-run the full matrix on the same five seeds against the same 15 gates and ≥4/5 bar after fixes (no seed-shopping).
+
+---
+
+# Stage 5 v1.2 — Stale exit timer, stone sequencing, post-dawn deadline, desert dirt, sand fallback
+
+**Date:** 12 Dec 2026
+**Spec:** `STAGE_5_SPEC.md` v0.1 (same 5 seeds, same 15 gates, same ≥4/5 bar — nothing changed)
+**Code:** commit `30b8f00`
+**Environment:** same as v1/v1.1 (Temurin OpenJDK 21.0.13.1, vanilla server 1.21.11 offline mode, Node v24.22.1, Mineflayer 4.39.0, 7.8 GB RAM)
+**Runner:** `tools/run-matrix.sh` with `MATRIX_FILE=runs/v1.2/stage5_matrix_v1_2.json RUN_BASE=runs/v1.2` (v1/v1.1 files untouched); S2 and S5 re-run with the new `tools/run-seeds.sh S2 S5` (same per-seed steps, updates only those entries)
+**Full data:** `runs/v1.2/stage5_matrix_v1_2.json`, per-run evidence in `runs/v1.2/S<1-5>-<biome>/evidence/` (`.gz` telemetry stays local; not in the git snapshot)
+
+## Verdict: FAILED — 1 of 5 seeds passed (threshold was ≥4/5)
+
+| Run | Biome | Seed | Result | Gates | Ticks | Min HP | Final HP | Deaths | vs v1.1 |
+|-----|-------|------|--------|-------|-------|--------|----------|--------|-------|
+| S1 | plains | 7 | failed | 14/15 | 24,000 | 20 | 20 | 0 | 14/15 held |
+| S2 | forest | 2 | failed | 7/15 | 7,760 | 0 | 15 | 1 | 13/15 → 7/15 |
+| S3 | desert | -1004380134897917446 | failed | 9/15 | 24,000 | 20 | 20 | 0 | 8/15 → 9/15 |
+| S4 | savanna | 9039730026618633103 | **passed** | **15/15** | 24,000 | 20 | 20 | 0 | 15/15 held |
+| S5 | mountainous | 20 | failed | 14/15 | 24,000 | 20 | 20 | 0 | 14/15 held |
+
+S1/S4/S5 held, S3 improved by one gate, S2 regressed — but the S2 regression is a genuine new failure mode (a daylight death), not a reversion of a v1.1 fix. The stone pickaxe is still never crafted in any seed.
+
+## Fixes implemented (with reasoning)
+
+1. **Stale `_dawnWaitStartTime` (S1 v1 root cause).** Reset on the `wait_out_night → leave_shelter` transition and on successful exit; dropped-item entities (`type === 'item'`) no longer count as an exit obstruction; the safety reason is now logged in the `exit_blocked` event (`safetyReason: plan.reason`). The exit-safety check itself was NOT loosened. Regression tests in `test/v1_2_fixes.test.js` (controller-level: timer reset per episode, items excluded, reason logged).
+2. **Stone-before-reserve sequencing.** `findExposedStone` search widened 32 → 64 blocks, with the gather maxDistance/timeout scaled (64 blocks / 60 s when far, 32 / 30 s when near); a blocked stone plan with the reserve met no longer builds a shelter in the morning — it switches to `observe_daylight` and waits for the dusk preemption. Regression tests in `test/v1_2_fixes.test.js`.
+3. **Post-dawn shelter deadline.** The `TOD ≥ 12000` check in the planner's `build_shelter` now only fails inside the night window (`12000 ≤ TOD < 23000`, `DAWN_TIME` = 23000), so a next-morning `build_shelter` fallback no longer fails instantly (the S2 v1.1 killer). Regression tests in `test/v1_2_fixes.test.js`.
+4. **Desert dirt-under-sand.** New `canDigUnderGravityOverhead` helper in `gather.js`: dirt/grass_block/sand/gravel/red_sand may be dug under a sand/gravel layer; stone/logs keep the old blanket rejection. Applied in `findSafeBlock`'s safety check, the gather action's pre-flight and revalidation checkpoints, and the `build_shelter` gather search (which also now allows sand above the target). Reasoning: the bot mines from an adjacent column, never from under the falling column (`isDirectlyUnderFeet` still enforced), and the sand falls straight down into the vacated hole. Regression tests in `test/v1_2_fixes.test.js` and updated `test/gather.test.js`.
+5. **Sand as a last resort (Rob's choice, 12 Dec 2026).** `APPROVED_SHELTER_MATERIALS` in `shelter.js` now includes `'sand'` (commented as last-resort only, gravity block, fragile, never chosen while dirt/cobble is available); `getExpendableBuildingBlocks` in `planner.js` now counts sand (it only ever enters inventory through the fallback gather path, so counting it is bookkeeping, not a preference); new `selectShelterMaterial(items)` picks dirt, then cobblestone (only if >3 held, keeping 3 for the stone pickaxe), then sand; the blueprint is created with the selected material; the reserve goal (`maintain_building_reserve`) tries dirt then sand (`gather_sand_reserve`); the `build_shelter` gather section gathers the blueprint's material and falls back to sand, switching a not-yet-started blueprint's material to `'sand'` when it does. Single-material blueprint, no mixing. Regression tests in `test/v1_2_fixes.test.js` and updated `test/shelter.test.js`.
+
+**Tests: 269/269 pass** (was 253/253), `npm run check` clean. New `test/v1_2_fixes.test.js` (13 tests) covers all five fixes. Also fixed: `test/v1_1_recovery.test.js` was never wired into `npm test` — it is now (its 3 tests run). `CHANGELOG.md` created at the repo root at Rob's request and backfilled (Stage 4, v1, v1.1).
+
+## Per-run root causes (v1.2)
+
+### S1 — plains: 14/15, only Natural Tool Progression failed
+90 actions, 90 succeeded, 0 failed. Wooden pickaxe TOD 1199, reserve TOD 2899, shelter enclosed TOD 10379, 1,261 night audits, dawn exit TOD 23079, clean lifecycle, 20/20 HP. The sequencing fix worked as far as gathering: the widened 64-block search found stone and the bot collected **3 cobblestone** — enough for a stone pickaxe — but the pickaxe was **never crafted**: no `craft_stone_pickaxe` intent ever fired after the gather completed. Precise cause needs a trace review (leading hypothesis: the goal switches to the reserve before the craft step runs). Top v1.3 item.
+
+### S2 — forest: 7/15, bot died in daylight (re-run)
+First attempt: server connection lost at 2,000 ticks (`write EPIPE`, "Time stalled for > 20 seconds") while the bot was progressing normally (wooden pickaxe TOD 1779, stone_pickaxe goal active) — infrastructure, not a bot failure. Archived as `S2-forest-attempt1-infra/`.
+Re-run: the bot **died in daylight at TOD ~2500**, HP 20 → 0 in ~11 seconds, stationary at (9.5, 58, 28.5), goal `stone_pickaxe`, no attacker and no nearby threats recorded, steady ~2 HP/s — drowning or suffocating while gathering stone. It did not move, flee, or escape while taking damage, despite the Stage 4 health-aware emergency policy. Death recovery worked in a live run: the controller resumed after death (controller-run-2), the bot respawned at spawn and went back to gathering logs. The run was then cut short at 7,760 ticks by another server disconnect (`disconnect.timeout`, EPIPE, time stalled) — but the Zero Deaths and Min Health gates were already failed, so the 7/15 stands. Note: both S2 attempts ended in a server-side disconnect; forest runs may stress the low-RAM server more, but that is unproven.
+
+### S3 — desert: 9/15, reserve via sand, shelter still not enclosed
+Reserve achieved TOD 6399 — the dirt-under-sand fix and the sand fallback both fired (`gather_sand_reserve`, sand collected and counted toward the reserve). But the shelter was never enclosed: `build_shelter` started at the dusk preemption (TOD ~10059) and stalled for ~1,800 ticks with no productive intents, then two `controller_unsafe_recovery` events fired at TOD ~12000 and the goal went terminal `failed_unsafe`. 97 actions attempted, 61 succeeded, 36 failed (18 `drop_not_collected`, 18 `could_not_reach_block`). The sand fallback got the reserve; the shelter build itself could not complete from sand. HP 20/20, 0 deaths.
+
+### S4 — savanna: passed 15/15 (held)
+Clean run again, no regression. 24,000 ticks, 20/20 HP, harness exit 0. Wooden pickaxe before stone pickaxe verified causally.
+
+### S5 — mountainous: 14/15, only Natural Tool Progression failed (re-run)
+First attempt killed by a machine restart at 4,080/24,000 ticks (17%) — archived as `S5-mountainous-attempt1-vm-restart`. At the kill the bot was in `observe_daylight` with progression and reserves complete at TOD 4739: the v1.2 sequencing fix working as designed (waiting for dusk instead of building a morning shelter).
+Re-run: wooden pickaxe TOD 159, reserve TOD 1939, shelter enclosed TOD 10399, 1,258 night audits, dawn exit TOD 23099, clean lifecycle, 20/20 HP. 77 actions, 72 succeeded. Only **1 cobblestone** gathered all run; post-dawn progression resumed (crafting planks). Same single failing gate as S1.
+
+## Dominant remaining failure
+
+**The stone pickaxe is still never crafted.** S1 gathered 3 cobblestone and never crafted; S5 gathered 1. The sequencing fix got stone *attempted* (v1.1: zero intents in S1/S2), but the gather-to-craft handoff is the new bottleneck. Second: the S2 daylight death — the bot needs an escape response when taking steady damage while stationary. Third: the desert sand shelter build stalls instead of completing.
+
+## Stress tests (separate from the survival rate — both PASSED)
+
+Driver: `scripts/stress-recovery.js`. Logs in `runs/v1.2/stress-*.jsonl`.
+
+- **Death recovery: PASSED.** The bot died by console kill at 63.9 s, respawned in 0.2 s, and the controller resumed dispatching actions — **19 actions** after the death, controller active and running at the end of the 180 s window. RunId `stress-death-1797086131069`. The v1.1 fix holds, and it was also observed working live in the S2 matrix re-run (respawn + resume after a real death).
+- **Connection failure: PASSED (attempt 4, 240 s window).** Server stopped mid-run; the bot disconnected at 98.3 s, reconnected at 146.6 s, and the controller resumed — **9 actions** after the reconnect, running at the end of the window. RunId `stress-disconnect-1797087234687`. The v1.1 auto-reconnect fix holds. Attempts 1–3 failed on timing only, not on bot behaviour, and are recorded here because the harness failure is instructive:
+  - Attempts 1–2: the restart never executed. The script sent `stop`, slept a fixed 10 s, then typed the restart into the same tmux session — but chunk saving took 54 s on this box (server log 14:44:45 → 14:45:39), so the restart line went into the dying console or was lost when the session closed with the server. Every reconnect attempt got `ECONNREFUSED`. The bot's reconnect logic ran correctly throughout (4 attempts, backoff 5 s → 60 s); there was never a server to connect to. Same failure mode as v1.1's first disconnect attempt.
+  - Attempt 3 (harness fixed to wait for the java process to exit, then start the server in a fresh tmux session): the server did come back (log: starting 14:51:35, Done 14:51:37) — but at driver T+147 s, **8 seconds after** the last in-window reconnect attempt (~139 s); the next attempt would have been at ~199 s, past the 180 s window.
+  - Attempt 4: same fixed restart, observation window extended 180 s → 240 s. The window is a test parameter, not a gate (reconnect is not one of the 15 gates): with server shutdown taking 60–80 s on this box, a 180 s window leaves no reconnect attempt after the server returns. The 240 s window is the standing procedure for this test from here on; `runs/v1.2/run-stress.sh` now carries the exit-wait restart and the 240 s disconnect window.
+
+## Environment notes (v1.2)
+
+- The machine restarted at ~14:00 UTC mid-matrix (killed the S5 run at 17% and the completion waiter). S1–S4 evidence was intact; S5 was re-run cleanly on the same commit.
+- The first matrix launch failed in pre-flight on a relative-path bug (`RUN_BASE`/`MATRIX_FILE` passed as relative paths; the script `cd`s into the repo for the check). Relaunched with absolute paths; pre-flight passed. No run had started, nothing lost.
+- Chunk saving takes 54–80 s on this box (fresh worlds, tiny exploration radius) — a symptom of how loaded the 7.8 GB machine is (swap ~464 MB used). Same family as the S2 server stalls and the `disconnect.timeout` that cut the S2 re-run short at 7,760 ticks.
+- `tools/run-seeds.sh` added: re-runs selected seeds with the exact per-seed steps of `tools/run-matrix.sh`, updating only those entries in the matrix file.
+
+## Recommended next steps (v1.3)
+
+1. **Stone gather-to-craft handoff:** S1 held 3 cobblestone + sticks and never crafted. Trace why no `craft_stone_pickaxe` intent fired after the gather completed — likely the goal switches to the reserve before the craft step runs. Fix the handoff (craft before switching, or keep the stone goal active until the pickaxe exists), with a regression test.
+2. **S2 daylight death:** add an escape response when the bot takes steady damage while stationary (move/flee, eat, break out) and/or avoid gathering in water or under overhangs. Also diagnose the repeated server disconnects on forest runs (both S2 attempts ended in one).
+3. **Desert sand shelter:** the shelter build stalls when built from sand (18 `could_not_reach_block`, 18 `drop_not_collected` in S3). Find whether it is gather reachability or placement, and make the build loop report progress or bail earlier so recovery attempts are not spent at the dusk deadline.
+4. **Harness:** keep the exit-wait restart and the 240 s disconnect window from this round. No gate changes.
+5. Re-run the full matrix on the same five seeds against the same 15 gates and ≥4/5 bar after fixes (no seed-shopping).

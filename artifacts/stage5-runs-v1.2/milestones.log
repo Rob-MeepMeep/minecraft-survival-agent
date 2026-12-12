@@ -1,0 +1,14 @@
+S1 plains seed=7 status=running started=2026-12-12T12:48:47Z
+S1 plains seed=7 status=failed finished=2026-12-12T13:10:00Z
+S2 forest seed=2 status=running started=2026-12-12T13:10:04Z
+S2 forest seed=2 status=failed finished=2026-12-12T13:13:31Z
+S3 desert seed=-1004380134897917446 status=running started=2026-12-12T13:13:36Z
+S3 desert seed=-1004380134897917446 status=failed finished=2026-12-12T13:34:47Z
+S4 savanna seed=9039730026618633103 status=running started=2026-12-12T13:34:51Z
+S4 savanna seed=9039730026618633103 status=passed finished=2026-12-12T13:55:59Z
+S5 mountainous seed=20 status=running started=2026-12-12T13:56:04Z
+S2/S5 partial runs archived; re-running cleanly on commit 30b8f00
+S2 forest seed=2 status=running started=2026-12-12T14:04:09Z (re-run)
+S2 forest seed=2 status=failed finished=2026-12-12T14:12:21Z (re-run)
+S5 mountainous seed=20 status=running started=2026-12-12T14:12:25Z (re-run)
+S5 mountainous seed=20 status=failed finished=2026-12-12T14:33:36Z (re-run)

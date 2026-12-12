@@ -468,14 +468,14 @@ describe('Stage 3D — Tightened Idempotent Checks & Foreign Block Rejection (Cl
 });
 
 describe('Stage 3D — Daytime Reserve Preemption (Clarification 4)', () => {
-  it('calculates expendable building blocks accurately (dirt + cobblestone minus 3 reserved)', () => {
+  it('calculates expendable building blocks accurately (dirt + cobblestone minus 3 reserved + sand fallback)', () => {
     const items = [
       { name: 'dirt', count: 10 },
       { name: 'cobblestone', count: 5 }, // 5 - 3 = 2 expendable
       { name: 'oak_planks', count: 20 },  // planks not expendable
-      { name: 'sand', count: 15 },        // gravity block not expendable
+      { name: 'sand', count: 15 },        // Stage 5 v1.2: fallback expendable
     ];
-    assert.equal(getExpendableBuildingBlocks(items), 12);
+    assert.equal(getExpendableBuildingBlocks(items), 27);
   });
 
   it('calculates latest safe gathering start based on material deficit', () => {

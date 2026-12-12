@@ -105,7 +105,7 @@ test('getInventoryCounts — aggregates duplicate item stacks in inventory', () 
 // 4. Safe Resource Filter
 // ---------------------------------------------------------------------------
 
-test('findSafeBlock — excludes blocks under feet and under sand', () => {
+test('findSafeBlock — excludes blocks under feet; dirt under sand is gatherable (v1.2)', () => {
   const bot = {
     entity: { position: { x: 0, y: 64, z: 0 } },
     blockAt: (pos) => {
@@ -131,7 +131,10 @@ test('findSafeBlock — excludes blocks under feet and under sand', () => {
 
   const chosen = findSafeBlock(bot, 'dirt', 10);
   assert.notEqual(chosen, null);
-  assert.deepEqual(chosen.position, { x: 0, y: 64, z: 1 });
+  // Stage 5 v1.2: dirt under a sand layer is gatherable — the bot mines
+  // from an adjacent column and the sand falls into the hole. The block
+  // under feet is still excluded.
+  assert.deepEqual(chosen.position, { x: 0, y: 64, z: 2 });
 });
 
 test('findSafeBlock — prioritizes walkable elevation and rejects steep drops', () => {

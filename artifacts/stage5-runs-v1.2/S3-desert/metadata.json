@@ -1,0 +1,168 @@
+{
+  "runId": "stage4-1797081256675",
+  "sourceCommit": "30b8f00294ef651f020480d05d24c85c3cc27ee8",
+  "worldIdentity": "overworld",
+  "seed": null,
+  "minecraftVersion": "1.21.11",
+  "mineflayerVersion": "4.39.0",
+  "nodeVersion": "v24.22.1",
+  "server": "localhost:25565",
+  "worldAge": 659,
+  "timeOfDay": 659,
+  "biome": "plains",
+  "weather": "clear",
+  "difficulty": "normal",
+  "position": {
+    "x": 8.5,
+    "y": 64,
+    "z": 34.5
+  },
+  "health": 20,
+  "food": 20,
+  "saturation": 5,
+  "inventorySnapshot": [],
+  "nearbyEntities": [
+    {
+      "name": "cat",
+      "distance": 15.1
+    },
+    {
+      "name": "villager",
+      "distance": 16.8
+    },
+    {
+      "name": "sheep",
+      "distance": 19.4
+    },
+    {
+      "name": "rabbit",
+      "distance": 19.1
+    },
+    {
+      "name": "sheep",
+      "distance": 18
+    },
+    {
+      "name": "villager",
+      "distance": 19.6
+    },
+    {
+      "name": "iron_golem",
+      "distance": 16.6
+    },
+    {
+      "name": "villager",
+      "distance": 21.2
+    },
+    {
+      "name": "villager",
+      "distance": 20.8
+    },
+    {
+      "name": "camel",
+      "distance": 23.3
+    },
+    {
+      "name": "cat",
+      "distance": 23.3
+    },
+    {
+      "name": "cat",
+      "distance": 25.3
+    },
+    {
+      "name": "villager",
+      "distance": 24.8
+    },
+    {
+      "name": "cat",
+      "distance": 31.4
+    },
+    {
+      "name": "villager",
+      "distance": 29.4
+    },
+    {
+      "name": "villager",
+      "distance": 25.7
+    },
+    {
+      "name": "cat",
+      "distance": 24.1
+    }
+  ],
+  "nearbyResources": [
+    "sand",
+    "smooth_sandstone",
+    "water",
+    "sandstone",
+    "tall_dry_grass",
+    "hay_block"
+  ],
+  "preflightResults": {
+    "command_attempted": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "timestamp": "2026-12-12T13:14:47.452Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "timestamp": "2026-12-12T13:14:47.566Z"
+      },
+      {
+        "command": "/weather clear",
+        "timestamp": "2026-12-12T13:14:47.643Z"
+      },
+      {
+        "command": "/clear @s",
+        "timestamp": "2026-12-12T13:14:47.666Z"
+      }
+    ],
+    "command_accepted": [
+      {
+        "command": "/weather clear",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-12T13:14:47.643Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "No items were found on player SurvivalAgent",
+        "timestamp": "2026-12-12T13:14:47.666Z"
+      }
+    ],
+    "command_rejected": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-12T13:14:47.452Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-12T13:14:47.566Z"
+      }
+    ],
+    "server_response": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-12T13:14:47.452Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-12T13:14:47.566Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-12T13:14:47.643Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "No items were found on player SurvivalAgent",
+        "timestamp": "2026-12-12T13:14:47.666Z"
+      }
+    ]
+  }
+}

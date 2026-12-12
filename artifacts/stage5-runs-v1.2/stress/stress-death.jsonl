@@ -1,0 +1,23 @@
+{"t":"10.3","type":"status_sample","controllerActive":false,"controllerStatus":"idle"}
+{"t":"18.2","type":"spawn","sessionId":1,"pos":{"x":-3.5,"y":88,"z":10.5}}
+{"t":"18.2","type":"controller_start_attempt","goal":"stone_pickaxe","rebuild":false}
+{"t":"18.2","type":"controller_started","status":"running"}
+{"t":"20.3","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-3.5,"y":88,"z":10.5}}
+{"t":"30.3","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-7.5,"y":89,"z":9.494472415404296}}
+{"t":"40.5","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-10.5000000000001,"y":90,"z":7.6642814748551835}}
+{"t":"50.5","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-8.5000000000001,"y":90,"z":5.685021454552472}}
+{"t":"60.5","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-6.5000000000000995,"y":90,"z":2.685021454552471}}
+{"t":"63.9","type":"death","controllerStatus":"died","controllerActive":false}
+{"t":"64.0","type":"spawn","sessionId":2,"health":20,"pos":{"x":5.5,"y":95,"z":-8.5}}
+{"t":"70.7","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":3.414220755577406,"y":95.41999998688698,"z":-6.414220755577204}}
+{"t":"80.7","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-23.484374804534887,"y":104.7531999805212,"z":28.7}}
+{"t":"90.7","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-25.5,"y":94,"z":57.54928473459684}}
+{"t":"100.7","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-26.31397052094826,"y":94,"z":57.5087628816438}}
+{"t":"110.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-26.627148655195274,"y":98,"z":55.44569395483078}}
+{"t":"120.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-42.602340429397856,"y":104,"z":54.512365257647495}}
+{"t":"130.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-37.942453820075286,"y":102,"z":53.44480411173847}}
+{"t":"140.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"flee_threat","health":20,"pos":{"x":-48.67874155426478,"y":109,"z":52.499831465194845}}
+{"t":"150.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-33.161607445466004,"y":101.02442408821369,"z":54.48776634128611}}
+{"t":"160.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"flee_threat","health":20,"pos":{"x":-64.62168280981344,"y":107.76636799395752,"z":57.628305501397435}}
+{"t":"170.8","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"flee_threat","health":20,"pos":{"x":-50.568235781848834,"y":106,"z":57.39677285884656}}
+{"t":"180.3","type":"verdict","mode":"death","observeSeconds":180,"runId":"stress-death-1797086131069","logPath":"/home/hatch/workspace/minecraft-survival-agent/runs/v1.2/stress-death.jsonl","deathAtSeconds":63.865,"respawnAtSeconds":64.037,"actionsBeforeDeath":20,"actionsAfterDeath":19,"controllerActiveAtEnd":true,"controllerStatusAtEnd":"running","passed":true,"summary":"PASS: bot died, respawned, and the controller resumed dispatching actions."}

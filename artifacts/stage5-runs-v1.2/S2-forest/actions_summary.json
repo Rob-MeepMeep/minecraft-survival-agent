@@ -1,0 +1,19 @@
+{
+  "totalAttempted": 82,
+  "succeeded": 48,
+  "failed": 34,
+  "actions": {
+    "gather": 67,
+    "craft": 11,
+    "place": 1,
+    "equip": 3
+  },
+  "failures": {
+    "gather:drop_not_collected": 7,
+    "gather:could_not_reach_block": 20,
+    "gather:cannot_dig_block": 4,
+    "gather:controller_died": 1,
+    "craft:ingredient_consumption_mismatch": 1,
+    "equip:postcondition_failed": 1
+  }
+}

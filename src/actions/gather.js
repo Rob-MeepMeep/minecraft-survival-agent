@@ -61,6 +61,27 @@ function hasGravityBlocksAbove(bot, blockPos, maxHeight = 4) {
   return false;
 }
 
+/**
+ * Stage 5 v1.2 — whether a block may be dug despite gravity blocks
+ * overhead. Digging dirt/grass/sand/gravel out from under a sand or
+ * gravel layer (the desert case: dirt sits under sand) is safe: the bot
+ * mines from an adjacent column, never from under the falling column
+ * (isDirectlyUnderFeet is still enforced at every checkpoint), and the
+ * sand/gravel falls straight down into the vacated hole, filling it —
+ * no pit is created and nothing can bury the adjacent bot. Any other
+ * block type (stone, logs, …) keeps the old blanket rejection.
+ *
+ * @param {string} blockName
+ * @returns {boolean}
+ */
+function canDigUnderGravityOverhead(blockName) {
+  return blockName === 'dirt' ||
+    blockName === 'grass_block' ||
+    blockName === 'sand' ||
+    blockName === 'red_sand' ||
+    blockName === 'gravel';
+}
+
 const FLUID_BLOCK_NAMES = new Set(['water', 'flowing_water', 'lava', 'flowing_lava']);
 
 /**
@@ -312,7 +333,10 @@ function findSafeBlock(bot, matcher, maxDistance = 16, failureTracker = null, op
   const checkBlockSafe = (b) => {
     if (!b || !b.position) return false;
     if (isDirectlyUnderFeet(bot, b.position)) return false;
-    if (hasGravityBlocksAbove(bot, b.position)) return false;
+    // Stage 5 v1.2 — dirt/grass/sand/gravel under a sand/gravel layer
+    // is gatherable (see canDigUnderGravityOverhead); anything else
+    // under gravity blocks is still rejected.
+    if (hasGravityBlocksAbove(bot, b.position) && !canDigUnderGravityOverhead(b.name)) return false;
     if (willExposeFluid(bot, b.position)) return false;
     if ((bot.registry || bot.version || bot.isRealWorld) && isNearFluid(bot, b.position, 2)) return false;
     if (willCreateUnsafePit(bot, b.position)) return false;
@@ -343,12 +367,17 @@ function findSafeBlock(bot, matcher, maxDistance = 16, failureTracker = null, op
       if (typeof bot.blockAt === 'function') {
         const above = bot.blockAt(new Vec3(b.position.x, b.position.y + 1, b.position.z));
         if (above) {
+          // Stage 5 v1.2 — sand/gravel directly above is NOT "buried":
+          // it falls into the hole when the dirt is mined (see
+          // canDigUnderGravityOverhead). Any other solid block above
+          // still means the dirt is buried underground.
+          const gravityAbove = GRAVITY_BLOCK_NAMES.has(above.name);
           // If above block is solid, target is buried underground
-          if (above.boundingBox === 'block') return false;
+          if (above.boundingBox === 'block' && !gravityAbove) return false;
           // Fluid above dirt is unsafe
           if (['water', 'flowing_water', 'lava', 'flowing_lava'].includes(above.name)) return false;
           // Non-foliage solid blocks
-          if (!['air', 'cave_air', 'short_grass', 'tall_grass', 'fern', 'large_fern', 'dandelion', 'poppy', 'blue_orchid', 'allium', 'azure_bluet', 'red_tulip', 'orange_tulip', 'white_tulip', 'pink_tulip', 'oxeye_daisy', 'cornflower', 'lily_of_the_valley', 'dead_bush', 'wildflowers', 'pink_petals'].includes(above.name) && above.boundingBox !== 'empty') {
+          if (!gravityAbove && !['air', 'cave_air', 'short_grass', 'tall_grass', 'fern', 'large_fern', 'dandelion', 'poppy', 'blue_orchid', 'allium', 'azure_bluet', 'red_tulip', 'orange_tulip', 'white_tulip', 'pink_tulip', 'oxeye_daisy', 'cornflower', 'lily_of_the_valley', 'dead_bush', 'wildflowers', 'pink_petals'].includes(above.name) && above.boundingBox !== 'empty') {
             return false;
           }
         }
@@ -638,7 +667,10 @@ function createGatherer(bot, actionManager) {
           message: `No block at (${pos.x}, ${pos.y}, ${pos.z})`,
         };
       }
-      if (hasGravityBlocksAbove(bot, targetBlock.position)) {
+      // Stage 5 v1.2 — dirt/grass/sand/gravel under a sand/gravel layer
+      // may be dug (see canDigUnderGravityOverhead); anything else
+      // under gravity blocks is still refused.
+      if (hasGravityBlocksAbove(bot, targetBlock.position) && !canDigUnderGravityOverhead(targetBlock.name)) {
         return {
           actionId: null,
           sessionId: actionManager.getState().sessionId,
@@ -778,7 +810,7 @@ function createGatherer(bot, actionManager) {
         };
       }
 
-      if (hasGravityBlocksAbove(bot, blockPos)) {
+      if (hasGravityBlocksAbove(bot, blockPos) && !canDigUnderGravityOverhead(blockName)) {
         return {
           outcome: 'failed',
           reason: 'gravity_hazard_above',
@@ -1209,6 +1241,7 @@ module.exports = {
   findSafeBlock,
   isDirectlyUnderFeet,
   hasGravityBlocksAbove,
+  canDigUnderGravityOverhead,
   willExposeFluid,
   isNearFluid,
   hasHostileThreatNearby,

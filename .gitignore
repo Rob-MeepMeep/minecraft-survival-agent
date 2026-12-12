@@ -29,3 +29,12 @@ artifacts/stage5-runs-v1.1/**
 !artifacts/stage5-runs-v1.1/stress/*
 !artifacts/stage5-runs-v1.1/milestones.log
 !artifacts/stage5-runs-v1.1/stage5_matrix_v1_1.json
+!artifacts/stage5-runs-v1.2/
+artifacts/stage5-runs-v1.2/**
+!artifacts/stage5-runs-v1.2/*/
+!artifacts/stage5-runs-v1.2/*/*.json
+!artifacts/stage5-runs-v1.2/*/*.gz
+!artifacts/stage5-runs-v1.2/stress/
+!artifacts/stage5-runs-v1.2/stress/*
+!artifacts/stage5-runs-v1.2/milestones.log
+!artifacts/stage5-runs-v1.2/stage5_matrix_v1_2.json

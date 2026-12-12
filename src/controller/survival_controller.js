@@ -1620,6 +1620,11 @@ class SurvivalController {
           this._recordMilestone('night_survived', runId);
         }
         this.currentGoal = 'leave_shelter';
+        // Stage 5 v1.2 — reset the exit timer for this leave episode.
+        // The timer was set once and never reset per episode, so a
+        // second shelter's exit inherited an already-expired 60 s
+        // budget and went terminal after 2.9 s (v1 S1 root cause).
+        this._dawnWaitStartTime = null;
         const bp = loadBlueprint();
         if (bp) {
           bp.buildState = 'exiting';
@@ -1647,6 +1652,9 @@ class SurvivalController {
           bp.buildState = 'completed';
           saveBlueprint(bp);
         }
+        // Stage 5 v1.2 — the exit succeeded: clear the timer so the
+        // next leave episode starts with a full budget.
+        this._dawnWaitStartTime = null;
 
         // Resume daytime progression goal
         let nextGoal = this.primaryGoal || 'stone_pickaxe';
@@ -1802,7 +1810,12 @@ class SurvivalController {
               controllerRunId: runId,
               generation: this.generation,
               reason: 'exit_blocked',
-              message: 'All shelter exits are unsafe; staying safely enclosed.',
+              // Stage 5 v1.2 — log WHY the exit was unsafe (the leave
+              // plan's reason, e.g. entity_obstruction_at_exit or a
+              // hostile threat), so the next diagnosis does not have to
+              // guess from a bare 'exit_blocked'.
+              safetyReason: plan.reason,
+              message: `All shelter exits are unsafe (${plan.reason}); staying safely enclosed.`,
             });
             this.status = 'failed_unsafe';
             this.currentGoal = 'failed_unsafe';
@@ -1880,7 +1893,9 @@ class SurvivalController {
           });
           this._scheduleTick(0, runId);
           return;
-        } else {
+        } else if (timeOfDay !== null && timeOfDay >= SHELTER_PREP_TIME) {
+          // Dusk or later (including the morning after, TOD >= 23000):
+          // build the shelter for the coming night.
           this.currentGoal = 'build_shelter';
           this.telemetry?.emit({
             event: 'controller_goal_switched',
@@ -1889,6 +1904,23 @@ class SurvivalController {
             from: 'stone_pickaxe',
             to: 'build_shelter',
             reason: 'stone_blocked_reserve_met_building_shelter',
+          });
+          this._scheduleTick(0, runId);
+          return;
+        } else {
+          // Stage 5 v1.2 — daytime, reserve met, stone blocked: do NOT
+          // build a shelter in the morning (v1.1 S1 enclosed at TOD
+          // 3459 and the day was lost to shelter/wait/leave cycles).
+          // Wait for the dusk preemption instead; the stone plan
+          // retries with the wider 64-block search in the meantime.
+          this.currentGoal = 'observe_daylight';
+          this.telemetry?.emit({
+            event: 'controller_goal_switched',
+            controllerRunId: runId,
+            generation: this.generation,
+            from: 'stone_pickaxe',
+            to: 'observe_daylight',
+            reason: 'stone_blocked_reserve_met_wait_for_dusk',
           });
           this._scheduleTick(0, runId);
           return;
