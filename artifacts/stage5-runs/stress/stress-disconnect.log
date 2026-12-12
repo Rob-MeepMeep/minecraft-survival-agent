@@ -1,0 +1,116 @@
+[10.4s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[03:00:12.443] login  mc=1.21.11 protocol=774 requested=1.21.11
+[13.3s] spawn {"sessionId":1,"pos":{"x":-5.5,"y":74,"z":-0.5}}
+[13.3s] controller_start_attempt {"goal":"stone_pickaxe"}
+[03:00:12.590] controller_start  [controller-run-1] goal=stone_pickaxe dryRun=false gen=1
+[13.3s] controller_started {"status":"running"}
+[03:00:12.681] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=["oak_log",{"maxDistance":48,"timeoutMs":30000}]
+[03:00:12.848] spawn  pos=(-5.5, 74, -0.5) dim=overworld session=1
+[03:00:13.143] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-3,"y":75,"z":-6},{"maxDistance":48,"timeoutMs":30000}]
+[03:00:13.148] action_start  [action-1] action=gather block=acacia_log pos=(-3, 75, -6) expected=[acacia_log] timeout=30s
+[21.0s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-2.5017373282578657,"y":75,"z":-4.314972417873045}}
+[03:00:22.849] snapshot  hp=20 food=20 pos=(-2.5, 75, -4.3)
+[03:00:24.748] action_end  [action-1] action=gather outcome=failed reason=drop_not_collected duration=11600ms matched=[none] finalBlock=air finalPos=(-2.5, 75, -4.3)
+[03:00:25.043] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-3,"y":76,"z":-6},{"maxDistance":48,"timeoutMs":30000}]
+[03:00:25.044] action_start  [action-2] action=gather block=acacia_log pos=(-3, 76, -6) expected=[acacia_log] timeout=30s
+[03:00:29.144] action_end  [action-2] action=gather outcome=success reason=gathered_item duration=4100ms matched=[acacia_log:+2] finalBlock=air finalPos=(-2.5, 75, -5.4)
+[03:00:29.191] inventory_change  trigger=player_collect items=[acacia_log:2]
+[03:00:29.549] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-3,"y":77,"z":-6},{"maxDistance":48,"timeoutMs":30000}]
+[03:00:29.552] action_start  [action-3] action=gather block=acacia_log pos=(-3, 77, -6) expected=[acacia_log] timeout=30s
+[31.0s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-2.500403199577196,"y":75,"z":-5.396948051397074}}
+[03:00:33.243] snapshot  hp=20 food=20 pos=(-2.5, 75, -5.4)
+[03:00:34.163] action_end  [action-3] action=gather outcome=success reason=gathered_item duration=4610ms matched=[acacia_log:+1] finalBlock=air finalPos=(-2.5, 75, -5.4)
+[03:00:34.166] inventory_change  trigger=player_collect items=[acacia_log:3]
+[03:00:34.545] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["acacia_planks",1]
+[03:00:34.550] action_start  [action-4] action=craft item=acacia_planks times=1 [2x2 grid] timeout=30s
+[03:00:35.078] action_end  [action-4] action=craft outcome=success reason=crafted_item duration=528ms yield=acacia_planks:+4 consumed=[acacia_log:1]
+[03:00:35.353] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["acacia_planks",1]
+[03:00:35.354] action_start  [action-5] action=craft item=acacia_planks times=1 [2x2 grid] timeout=30s
+[03:00:35.857] action_end  [action-5] action=craft outcome=success reason=crafted_item duration=503ms yield=acacia_planks:+4 consumed=[acacia_log:1]
+[03:00:36.155] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["acacia_planks",1]
+[03:00:36.158] action_start  [action-6] action=craft item=acacia_planks times=1 [2x2 grid] timeout=30s
+[03:00:36.660] action_end  [action-6] action=craft outcome=success reason=crafted_item duration=502ms yield=acacia_planks:+4 consumed=[acacia_log:1]
+[03:00:36.863] controller_intent  [controller-run-1] step=1 action=craft reason=craft_sticks args=["stick",1]
+[03:00:36.864] action_start  [action-7] action=craft item=stick times=1 [2x2 grid] timeout=30s
+[03:00:37.382] action_end  [action-7] action=craft outcome=success reason=crafted_item duration=518ms yield=stick:+4 consumed=[acacia_planks:2]
+[03:00:37.676] controller_intent  [controller-run-1] step=1 action=craft reason=craft_crafting_table args=["crafting_table",1]
+[03:00:37.677] action_start  [action-8] action=craft item=crafting_table times=1 [2x2 grid] timeout=30s
+[03:00:38.259] action_end  [action-8] action=craft outcome=success reason=crafted_item duration=582ms yield=crafting_table:+1 consumed=[acacia_planks:4]
+[03:00:38.453] controller_intent  [controller-run-1] step=1 action=place reason=place_crafting_table args=[-3,75,-5,"crafting_table"]
+[03:00:38.455] action_start  [action-9] action=place block=crafting_table pos=(-3, 75, -5) timeout=15s
+[03:00:39.752] action_end  [action-9] action=place outcome=success reason=block_placed block=crafting_table pos=(-3, 75, -5) consumed=1 duration=1297ms
+[03:00:40.172] controller_intent  [controller-run-1] step=1 action=craft reason=craft_wooden_pickaxe args=["wooden_pickaxe",1]
+[03:00:40.174] action_start  [action-10] action=craft item=wooden_pickaxe times=1 [requires crafting_table] timeout=30s
+[41.0s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-2.500403199577196,"y":75,"z":-5.396948051397074}}
+[03:00:40.975] action_end  [action-10] action=craft outcome=success reason=crafted_item duration=801ms yield=wooden_pickaxe:+1 consumed=[acacia_planks:3, stick:2]
+[03:00:41.076] milestone_achieved
+[03:00:41.177] controller_intent  [controller-run-1] step=1 action=equip reason=equip_pickaxe_for_mining args=["wooden_pickaxe","hand"]
+[03:00:41.178] action_start  [action-11] action=equip item=wooden_pickaxe destination=hand
+[03:00:41.380] action_end  [action-11] action=equip outcome=success reason=item_equipped item=wooden_pickaxe dest=hand slot=36
+[03:00:44.955] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":73,"z":13},{"maxDistance":32,"timeoutMs":30000}]
+[03:00:44.956] action_start  [action-12] action=gather block=stone pos=(17, 73, 13) expected=[cobblestone] timeout=30s
+[03:00:45.165] snapshot  hp=20 food=20 pos=(-1.9, 75, -5.5)
+[51.6s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":13.581978536276058}}
+[03:00:55.165] snapshot  hp=20 food=20 pos=(15.5, 73, 13.6)
+[03:00:55.757] action_end  [action-12] action=gather outcome=failed reason=drop_not_collected duration=10801ms matched=[none] finalBlock=air finalPos=(15.5, 73, 13.6)
+[03:00:56.844] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":72,"z":13},{"maxDistance":32,"timeoutMs":30000}]
+[03:00:56.844] action_start  [action-13] action=gather block=stone pos=(17, 72, 13) expected=[cobblestone] timeout=30s
+[03:01:00.204] action_end  [action-13] action=gather outcome=failed reason=drop_not_collected duration=3360ms matched=[none] finalBlock=air finalPos=(15.5, 73, 13.6)
+[03:01:00.692] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":73,"z":12},{"maxDistance":32,"timeoutMs":30000}]
+[03:01:00.692] action_start  [action-14] action=gather block=stone pos=(17, 73, 12) expected=[cobblestone] timeout=30s
+[61.6s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":13.581978536276058}}
+[03:01:03.951] action_end  [action-14] action=gather outcome=failed reason=drop_not_collected duration=3259ms matched=[none] finalBlock=air finalPos=(15.5, 73, 13.6)
+[03:01:04.401] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":73,"z":14},{"maxDistance":32,"timeoutMs":30000}]
+[03:01:04.402] action_start  [action-15] action=gather block=stone pos=(17, 73, 14) expected=[cobblestone] timeout=30s
+[03:01:05.165] snapshot  hp=20 food=20 pos=(15.5, 73, 13.6)
+[03:01:09.452] kicked  reason={"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.server_shutdown"}}}
+[70.2s] kicked {"reason":{"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.server_shutdown"}}}}
+[03:01:09.454] end  socketClosed session=1
+[70.2s] end {"reason":"socketClosed","controllerStatus":"disconnected"}
+Error: write EPIPE
+    at afterWriteDispatched (node:internal/stream_base_commons:138:10)
+    at writeGeneric (node:internal/stream_base_commons:126:10)
+    at Socket._writeGeneric (node:net:1324:11)
+    at Socket._write (node:net:1336:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at Socket.writeAfterFIN [as write] (node:net:849:42)
+    at Framer.ondata (/home/hatch/workspace/minecraft-survival-agent/repo/node_modules/readable-stream/lib/internal/streams/readable.js:707:22)
+    at Framer.emit (node:events:514:28) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'write'
+}
+[03:01:09.468] error  write EPIPE
+[03:01:09.968] action_end  [action-15] action=gather outcome=cancelled reason=controller_disconnected duration=5567ms matched=[none] finalPos=(15.5, 73, 14.4)
+[71.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[03:01:11.472] controller_stop  [controller-run-1] stopped reason=disconnected status=disconnected
+[81.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[91.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[101.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[111.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[121.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[131.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[141.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[151.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[161.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[171.6s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+[180.3s] verdict {"mode":"disconnect","observeSeconds":180,"runId":"stress-disconnect-1797044399273","logPath":"../runs/stress-disconnect.jsonl","disconnectAtSeconds":70.188,"reconnectAtSeconds":null,"actionsBeforeDisconnect":15,"actionsAfterReconnect":0,"controllerActiveAtEnd":false,"controllerStatusAtEnd":"disconnected","passed":false,"summary":"FAIL: no recovery — bot did not reconnect and resume autonomous actions after disconnect."}
+
+===== STRESS VERDICT =====
+{
+  "mode": "disconnect",
+  "observeSeconds": 180,
+  "runId": "stress-disconnect-1797044399273",
+  "logPath": "../runs/stress-disconnect.jsonl",
+  "disconnectAtSeconds": 70.188,
+  "reconnectAtSeconds": null,
+  "actionsBeforeDisconnect": 15,
+  "actionsAfterReconnect": 0,
+  "controllerActiveAtEnd": false,
+  "controllerStatusAtEnd": "disconnected",
+  "passed": false,
+  "summary": "FAIL: no recovery — bot did not reconnect and resume autonomous actions after disconnect."
+}
+DRIVER_EXIT=0

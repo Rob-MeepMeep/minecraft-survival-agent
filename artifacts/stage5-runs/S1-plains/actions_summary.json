@@ -1,0 +1,13 @@
+{
+  "totalAttempted": 111,
+  "succeeded": 111,
+  "failed": 0,
+  "actions": {
+    "gather": 57,
+    "craft": 6,
+    "place": 43,
+    "equip": 3,
+    "navigate": 2
+  },
+  "failures": {}
+}

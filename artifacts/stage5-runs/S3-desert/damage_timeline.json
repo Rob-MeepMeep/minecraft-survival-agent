@@ -1,0 +1,197 @@
+[
+  {
+    "timestamp": "2026-12-12T01:56:03.643Z",
+    "timeOfDay": 10399,
+    "worldAge": 10399,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 0.17,
+    "previousHealth": 20,
+    "currentHealth": 19.83,
+    "position": {
+      "x": 31.41,
+      "y": 65,
+      "z": 17.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-12T02:01:16.913Z",
+    "timeOfDay": 16659,
+    "worldAge": 16659,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "failed_unsafe",
+    "damageAmount": 7,
+    "previousHealth": 20,
+    "currentHealth": 13,
+    "position": {
+      "x": 27.64,
+      "y": 65,
+      "z": 21.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-12T02:01:19.653Z",
+    "timeOfDay": 16719,
+    "worldAge": 16719,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 3.83,
+    "previousHealth": 14.33,
+    "currentHealth": 10.5,
+    "position": {
+      "x": 31.5,
+      "y": 65,
+      "z": 21.34
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-12T02:04:09.805Z",
+    "timeOfDay": 20119,
+    "worldAge": 20119,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 6.93,
+    "previousHealth": 12.83,
+    "currentHealth": 5.9,
+    "position": {
+      "x": 86.69,
+      "y": 73,
+      "z": -23.41
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-12T02:05:18.851Z",
+    "timeOfDay": 21499,
+    "worldAge": 21499,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "failed_unsafe",
+    "damageAmount": 2,
+    "previousHealth": 5.9,
+    "currentHealth": 3.9,
+    "position": {
+      "x": 91.5,
+      "y": 67,
+      "z": 101.61
+    },
+    "attacker": {
+      "id": 1928,
+      "name": "spider",
+      "position": {
+        "x": 90.71,
+        "y": 68,
+        "z": 101.02
+      },
+      "distance": 1.4
+    },
+    "nearbyThreats": [
+      {
+        "id": 1928,
+        "name": "spider",
+        "distance": 1.4
+      },
+      {
+        "id": 2287,
+        "name": "zombie",
+        "distance": 9.99
+      }
+    ],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-12T02:06:09.053Z",
+    "timeOfDay": 22499,
+    "worldAge": 22499,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 1,
+    "previousHealth": 3.9,
+    "currentHealth": 2.9,
+    "position": {
+      "x": 191.53,
+      "y": 67.54,
+      "z": 42.44
+    },
+    "attacker": {
+      "id": 1928,
+      "name": "spider",
+      "position": {
+        "x": 185.97,
+        "y": 69,
+        "z": 49.76
+      },
+      "distance": 9.31
+    },
+    "nearbyThreats": [
+      {
+        "id": 1928,
+        "name": "spider",
+        "distance": 9.31
+      }
+    ],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-12T02:07:12.786Z",
+    "timeOfDay": 23779,
+    "worldAge": 23779,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "failed_unsafe",
+    "damageAmount": 2,
+    "previousHealth": 2.9,
+    "currentHealth": 0.9,
+    "position": {
+      "x": 131.53,
+      "y": 72,
+      "z": -28.5
+    },
+    "attacker": {
+      "id": 1928,
+      "name": "spider",
+      "position": {
+        "x": 131.34,
+        "y": 72,
+        "z": -30.12
+      },
+      "distance": 1.63
+    },
+    "nearbyThreats": [
+      {
+        "id": 1928,
+        "name": "spider",
+        "distance": 1.63
+      },
+      {
+        "id": 2703,
+        "name": "husk",
+        "distance": 8.01
+      }
+    ],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  }
+]

@@ -101,7 +101,7 @@ The agent continuously enforces a deterministic health policy designed to mainta
   - Health-aware emergency policy and damage tracking.
   - Platform-independent evidence packaging (`result.json`, `manifest.json`, `damage_timeline.json`, `milestones.json`, `actions_summary.json`, `.gz` telemetry and transcripts).
   - **Formally signed off 2026-09-28.**
-- **Stage 5 (Multi-Seed Repeatability Matrix):** 🔓 **UNLOCKED** — evaluating $\ge 80\%$ survival across diverse terrain seeds.
+- **Stage 5 (Multi-Seed Repeatability Matrix):** ❌ **FAILED 1/5 (12 Dec 2026)** — only the savanna seed passed all 15 gates; see `STAGE_5_REPORT.md` for the per-run root causes (terminal `failed_unsafe`, 150-action budget, no wood near spawn) and the Stage 5.1 fixes.
 
 ---
 

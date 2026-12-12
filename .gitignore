@@ -12,3 +12,11 @@ artifacts/stage4-runs/**
 !artifacts/stage4-runs/*/
 !artifacts/stage4-runs/*/*.json
 !artifacts/stage4-runs/*/*.gz
+!artifacts/stage5-runs/
+artifacts/stage5-runs/**
+!artifacts/stage5-runs/*/
+!artifacts/stage5-runs/*/*.json
+!artifacts/stage5-runs/*/*.gz
+!artifacts/stage5-runs/stress/
+!artifacts/stage5-runs/stress/*
+!artifacts/stage5-runs/milestones.log

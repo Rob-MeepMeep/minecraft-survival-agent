@@ -1,0 +1,23 @@
+{"t":"10.4","type":"status_sample","controllerActive":false,"controllerStatus":"idle"}
+{"t":"13.3","type":"spawn","sessionId":1,"pos":{"x":-5.5,"y":74,"z":-0.5}}
+{"t":"13.3","type":"controller_start_attempt","goal":"stone_pickaxe"}
+{"t":"13.3","type":"controller_started","status":"running"}
+{"t":"21.0","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-2.5017373282578657,"y":75,"z":-4.314972417873045}}
+{"t":"31.0","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-2.500403199577196,"y":75,"z":-5.396948051397074}}
+{"t":"41.0","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-2.500403199577196,"y":75,"z":-5.396948051397074}}
+{"t":"51.6","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":13.581978536276058}}
+{"t":"61.6","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":13.581978536276058}}
+{"t":"70.2","type":"kicked","reason":{"type":"compound","value":{"translate":{"type":"string","value":"multiplayer.disconnect.server_shutdown"}}}}
+{"t":"70.2","type":"end","reason":"socketClosed","controllerStatus":"disconnected"}
+{"t":"71.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"81.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"91.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"101.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"111.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"121.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"131.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"141.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"151.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"161.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"171.6","type":"status_sample","controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.50000000000005,"y":73,"z":14.396957081723437}}
+{"t":"180.3","type":"verdict","mode":"disconnect","observeSeconds":180,"runId":"stress-disconnect-1797044399273","logPath":"../runs/stress-disconnect.jsonl","disconnectAtSeconds":70.188,"reconnectAtSeconds":null,"actionsBeforeDisconnect":15,"actionsAfterReconnect":0,"controllerActiveAtEnd":false,"controllerStatusAtEnd":"disconnected","passed":false,"summary":"FAIL: no recovery — bot did not reconnect and resume autonomous actions after disconnect."}

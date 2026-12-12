@@ -1006,7 +1006,7 @@ async function runStage4Verification() {
   // IMPORTANT: result.json (the artifact file hashed above) must never be written again —
   // evidencePath and manifest are added only to the in-memory copy written to the root file.
   const rootResultsCopy = Object.assign({}, finalSummary, {
-    evidencePath: path.relative(process.cwd(), runArtifactsDir).replace(/\\\/g, '/'),
+    evidencePath: path.relative(process.cwd(), runArtifactsDir).replace(/\\/g, '/'),
     manifest,
   });
   const rootResultsPath = path.join(process.cwd(), 'stage4_live_results.json');

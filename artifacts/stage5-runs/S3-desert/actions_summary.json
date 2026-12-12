@@ -1,0 +1,15 @@
+{
+  "totalAttempted": 126,
+  "succeeded": 94,
+  "failed": 32,
+  "actions": {
+    "gather": 31,
+    "navigate": 95
+  },
+  "failures": {
+    "gather:drop_not_collected": 12,
+    "gather:could_not_reach_block": 18,
+    "gather:fluid_exposure_hazard": 1,
+    "navigate:controller_died": 1
+  }
+}

@@ -1,0 +1,23 @@
+{"t":"10.3","type":"status_sample","controllerActive":false,"controllerStatus":"idle"}
+{"t":"14.0","type":"spawn","sessionId":1,"pos":{"x":4.5,"y":72,"z":9.5}}
+{"t":"14.0","type":"controller_start_attempt","goal":"stone_pickaxe"}
+{"t":"14.0","type":"controller_started","status":"running"}
+{"t":"20.6","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":4.50000000000005,"y":73,"z":17.5}}
+{"t":"30.6","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":4.50000000000005,"y":73,"z":18.31497854544738}}
+{"t":"40.6","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":14.56528576601344,"y":74,"z":19.5}}
+{"t":"50.6","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.499889465469295,"y":74,"z":21.5}}
+{"t":"60.7","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":15.49988946546917,"y":73,"z":20.41802146372394}}
+{"t":"70.7","type":"status_sample","controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":5.290621413631586,"y":72,"z":17.500000000000085}}
+{"t":"71.6","type":"death","controllerStatus":"died","controllerActive":false}
+{"t":"71.7","type":"spawn","sessionId":2,"health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"80.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"90.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"100.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"110.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"120.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"130.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"140.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"150.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"160.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"170.7","type":"status_sample","controllerActive":false,"controllerStatus":"died","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":0.5,"y":72,"z":5.5}}
+{"t":"180.3","type":"verdict","mode":"death","observeSeconds":180,"runId":"stress-death-1797044113616","logPath":"../runs/stress-death.jsonl","deathAtSeconds":71.616,"respawnAtSeconds":71.739,"actionsBeforeDeath":19,"actionsAfterDeath":0,"controllerActiveAtEnd":false,"controllerStatusAtEnd":"died","passed":false,"summary":"FAIL: no recovery — bot did not respawn and resume autonomous actions after death."}
