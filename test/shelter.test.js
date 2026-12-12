@@ -550,12 +550,21 @@ describe('Stage 3D — Deadline-Failure Behavior (Clarification 5)', () => {
     });
 
     await controller.start('build_shelter');
-    await new Promise((r) => setTimeout(r, 50));
+    // Stage 5 v1.1: a deadline miss now gets 2 bounded recovery attempts
+    // before going terminal, so the terminal state arrives on the third
+    // tick rather than the first — poll for it instead of a fixed wait.
+    const deadline = Date.now() + 2000;
+    while (controller.status !== 'failed_unsafe' && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
 
     assert.equal(controller.shelterSafetyClaim, false);
     assert.equal(controller.status, 'failed_unsafe');
     assert.equal(controller.currentGoal, 'failed_unsafe');
     assert.equal(controller.active, true); // Stays active to preserve observation & emergency eating
+    // The recovery budget was spent on the way to terminal.
+    assert.equal(controller._unsafeRecoveryAttempts, 2);
+    assert.ok(events.some(e => e.event === 'controller_unsafe_recovery'), 'Expected recovery attempts before terminal');
 
     const failureEvent = events.find(e => e.event === 'controller_failure');
     assert.ok(failureEvent);
@@ -570,6 +579,43 @@ describe('Stage 3D — Deadline-Failure Behavior (Clarification 5)', () => {
     await controller.stop('external_shutdown');
     assert.equal(controller.active, false);
     assert.equal(controller.status, 'external_shutdown');
+  });
+
+  it('Stage 5 v1.1: first deadline miss attempts recovery instead of going terminal', async () => {
+    const bp = createShelterBlueprint({ x: 10, y: 64, z: 20 }, { x: 0, y: 0, z: 1 }, 'dirt');
+    saveBlueprint(bp);
+
+    const bot = createMockBot({
+      time: { timeOfDay: 12200 },
+    });
+
+    const events = [];
+    const manager = new ActionManager({ bot, getState: () => ({ active: true, ready: true }), telemetry: { emit: e => events.push(e) } });
+    const controller = new SurvivalController({
+      bot,
+      actionManager: manager,
+      primitives: {},
+      telemetry: { emit: e => events.push(e) },
+    });
+
+    await controller.start('build_shelter');
+    // Wait for the first recovery attempt only (not the terminal state).
+    const deadline = Date.now() + 2000;
+    while (!events.some(e => e.event === 'controller_unsafe_recovery') && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+
+    const recovery = events.find(e => e.event === 'controller_unsafe_recovery');
+    assert.ok(recovery, 'Expected a controller_unsafe_recovery event on first deadline miss');
+    assert.equal(recovery.attempt, 1);
+    assert.equal(recovery.maxAttempts, 2);
+    assert.equal(recovery.trigger, 'shelter_deadline_missed');
+    assert.equal(controller.status, 'running');
+    assert.equal(controller.active, true);
+    assert.equal(controller._unsafeRecoveryAttempts, 1);
+
+    await controller.stop('test_cleanup');
+    assert.equal(controller.active, false);
   });
 });
 

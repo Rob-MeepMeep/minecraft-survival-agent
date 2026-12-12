@@ -174,9 +174,11 @@ test('P1-2: Shelter breach during night transitions controller to failed_unsafe 
     time: { timeOfDay: 18000, age: 10000 },
   });
 
+  const events = [];
   const controller = new SurvivalController({
     bot: mockBot,
     failureTracker: new FailureTracker(),
+    telemetry: { emit: (e) => events.push(e) },
   });
 
   controller.active = true;
@@ -184,17 +186,36 @@ test('P1-2: Shelter breach during night transitions controller to failed_unsafe 
   controller.currentGoal = 'wait_out_night';
   controller.shelterSafetyClaim = true;
 
-  // Trigger breach during night
+  // Stage 5 v1.1: the first night breach attempts a bounded recovery
+  // instead of going terminal — the run gets a chance to re-plan.
   controller._handleShelterBreach(new Vec3(0, 64, 0), 'block_broken_during_night', 'test-run');
 
   assert.equal(controller.shelterSafetyClaim, false);
   assert.equal(controller.breachDetected, true);
+  assert.equal(controller.status, 'running');
+  assert.equal(controller.active, true);
+  assert.equal(controller._unsafeRecoveryAttempts, 1);
+  assert.equal(controller.currentGoal, 'build_shelter');
+  assert.ok(events.some(e => e.event === 'controller_unsafe_recovery'),
+    'Expected controller_unsafe_recovery on first night breach');
+
+  // Recording night_survived must be suppressed even during recovery.
+  controller._recordMilestone('night_survived', 'test-run');
+  assert.equal(controller.milestones.nightSurvived, false);
+
+  // With the recovery budget spent, a further breach goes terminal.
+  controller._unsafeRecoveryAttempts = 2;
+  controller._handleShelterBreach(new Vec3(0, 64, 0), 'block_broken_during_night', 'test-run');
+
   assert.equal(controller.status, 'failed_unsafe');
   assert.equal(controller.active, false);
 
-  // Recording night_survived must be suppressed
+  // Recording night_survived must still be suppressed after terminal.
   controller._recordMilestone('night_survived', 'test-run');
   assert.equal(controller.milestones.nightSurvived, false);
+
+  // Prevent the recovery-scheduled tick from firing after the test ends.
+  if (controller.tickTimer) clearTimeout(controller.tickTimer);
 });
 
 test('P1-3: checkExitSafety rejects exit when ranged mob is within 16m or solid block obstructs exterior', () => {

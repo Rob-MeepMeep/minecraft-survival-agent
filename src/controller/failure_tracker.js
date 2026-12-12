@@ -9,11 +9,20 @@ class FailureTracker {
    * @param {object} [options]
    * @param {number} [options.defaultCooldownMs=10000] - Default cooldown duration when an action fails.
    * @param {number} [options.maxDispatchedActions=20] - Max dispatched actions allowed before budget exhaustion.
+   * @param {number} [options.maxDispatchedPerGoal=500] - Max dispatched actions allowed per goal.
+   * @param {object} [options.maxDispatchedPerGoalByGoal] - Per-goal overrides of
+   *   maxDispatchedPerGoal, e.g. { stone_pickaxe: 300 }. Goals not listed here
+   *   use maxDispatchedPerGoal. The stone_pickaxe goal covers the whole early
+   *   game (wood -> wooden pickaxe -> stone -> stone pickaxe plus reserve
+   *   gathering), so a gather-heavy biome legitimately needs more started
+   *   actions than a single-purpose goal; the no-progress detector in the
+   *   controller is the loop protection, not the raw cap.
    */
   constructor(options = {}) {
     this.defaultCooldownMs = options.defaultCooldownMs ?? 10000;
     this.maxDispatchedActions = options.maxDispatchedActions ?? 500;
     this.maxDispatchedPerGoal = options.maxDispatchedPerGoal ?? 500;
+    this.maxDispatchedPerGoalByGoal = options.maxDispatchedPerGoalByGoal ?? {};
 
     /** @type {Map<string, { count: number, lastFailedAt: number, cooldownUntil: number, lastReason: string }>} */
     this.failures = new Map();
@@ -125,12 +134,26 @@ class FailureTracker {
   }
 
   /**
+   * Budget cap for one goal: a per-goal override when configured, otherwise
+   * the shared per-goal cap.
+   *
+   * @param {string} [goal]
+   * @returns {number}
+   */
+  getBudgetCapForGoal(goal) {
+    if (goal && Object.prototype.hasOwnProperty.call(this.maxDispatchedPerGoalByGoal, goal)) {
+      return this.maxDispatchedPerGoalByGoal[goal];
+    }
+    return this.maxDispatchedPerGoal;
+  }
+
+  /**
    * @param {string} [goal]
    * @returns {boolean}
    */
   isBudgetExceeded(goal = null) {
     if (this.dispatchedCount >= this.maxDispatchedActions) return true;
-    if (goal && (this.goalDispatched.get(goal) || 0) >= this.maxDispatchedPerGoal) return true;
+    if (goal && (this.goalDispatched.get(goal) || 0) >= this.getBudgetCapForGoal(goal)) return true;
     return false;
   }
 

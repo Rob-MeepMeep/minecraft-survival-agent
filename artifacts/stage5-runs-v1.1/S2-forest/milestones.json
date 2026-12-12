@@ -1,0 +1,107 @@
+[
+  {
+    "milestone": "wooden_pickaxe",
+    "timestamp": "2026-12-12T09:52:17.703Z",
+    "worldAge": 1159,
+    "timeOfDay": 1159,
+    "worldAgeDelta": 520,
+    "expectedModularTimeOfDay": 1159,
+    "drift": 0,
+    "position": {
+      "x": -36.5,
+      "y": 66,
+      "z": -2.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "building_reserve_acquired",
+    "timestamp": "2026-12-12T09:55:15.856Z",
+    "worldAge": 4719,
+    "timeOfDay": 4719,
+    "worldAgeDelta": 4080,
+    "expectedModularTimeOfDay": 4719,
+    "drift": 0,
+    "position": {
+      "x": -45.5,
+      "y": 66,
+      "z": -6.4
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "shelter_enclosed",
+    "timestamp": "2026-12-12T09:55:37.000Z",
+    "worldAge": 5139,
+    "timeOfDay": 5139,
+    "worldAgeDelta": 4500,
+    "expectedModularTimeOfDay": 5139,
+    "drift": 0,
+    "position": {
+      "x": -46.5,
+      "y": 66,
+      "z": -3.7
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "build_shelter",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "night_survived",
+    "timestamp": "2026-12-12T10:10:30.612Z",
+    "worldAge": 23019,
+    "timeOfDay": 23019,
+    "worldAgeDelta": 22380,
+    "expectedModularTimeOfDay": 23019,
+    "drift": 0,
+    "position": {
+      "x": -40.4,
+      "y": 66,
+      "z": -9.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "wait_out_night",
+    "goalStackDepth": 2
+  },
+  {
+    "milestone": "dawn_exit_completed",
+    "timestamp": "2026-12-12T10:10:33.933Z",
+    "worldAge": 23079,
+    "timeOfDay": 23079,
+    "worldAgeDelta": 22440,
+    "expectedModularTimeOfDay": 23079,
+    "drift": 0,
+    "position": {
+      "x": -40.5,
+      "y": 66,
+      "z": -7.6
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "leave_shelter",
+    "goalStackDepth": 2
+  }
+]

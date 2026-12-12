@@ -1220,6 +1220,21 @@ class GoalPlanner {
           };
         }
 
+        // Stage 5 v1.1 — same never-start trap as gather_logs_for_planks:
+        // a bare log name with no tree nearby fails instantly before any
+        // action starts. In live mode, only dispatch when a log block is
+        // actually in range; otherwise return blocked so the controller
+        // falls back to the building reserve / shelter.
+        if (!simulatedState && bot?.findBlock) {
+          const stickLogIds = LOG_TYPES.map(name => bot.registry?.blocksByName?.[name]?.id).filter(Boolean);
+          if (!bot.findBlock({ matching: stickLogIds, maxDistance: 32 })) {
+            return {
+              status: 'blocked',
+              reason: 'no_accessible_log_found',
+              message: 'No reachable log blocks found within 32 blocks.',
+            };
+          }
+        }
         return {
           status: 'action_required',
           action: 'gather',
@@ -1292,6 +1307,19 @@ class GoalPlanner {
                 details: { logUsed: firstLog.name },
                 targetKey: FailureTracker.makeKey('craft', plankType),
               };
+            }
+            // Stage 5 v1.1 — same never-start trap as gather_logs_for_planks
+            // (see gather_wood_for_sticks above): only dispatch a bare log
+            // gather when a log block is actually in range.
+            if (!simulatedState && bot?.findBlock) {
+              const tableLogIds = LOG_TYPES.map(name => bot.registry?.blocksByName?.[name]?.id).filter(Boolean);
+              if (!bot.findBlock({ matching: tableLogIds, maxDistance: 32 })) {
+                return {
+                  status: 'blocked',
+                  reason: 'no_accessible_log_found',
+                  message: 'No reachable log blocks found within 32 blocks.',
+                };
+              }
             }
             return {
               status: 'action_required',
@@ -1425,17 +1453,56 @@ class GoalPlanner {
           });
         }
 
+        // Pass 4 (Stage 5 v1.1): no wood near spawn — look further out
+        // (up to 128 blocks) and navigate to the nearest trees once and
+        // settle there, instead of failing from the spawn point. The
+        // gather action itself walks to the target.
+        if (!block) {
+          block = bot.findBlock({
+            matching: logIds,
+            maxDistance: 128,
+            useExtraInfo: b => isLogReachable(b),
+          });
+        }
+
         if (block) {
           targetLog = block.name;
           targetPos = block.position;
         }
       }
 
+      // Stage 5 v1.1 — no wood in range (live mode only; the simulator
+      // pretends a gather succeeds). Do NOT return an action_required
+      // gather for a bare log name: the gatherer fails it instantly
+      // before any action starts, and the controller would re-issue the
+      // same intent once a tick until the budget burned (S5: 150 intents,
+      // 0 actions, bot never moved). Return blocked so the controller
+      // switches to maintain_building_reserve and a dirt shelter.
+      if (!simulatedState && !targetPos) {
+        return {
+          status: 'blocked',
+          reason: 'no_accessible_log_found',
+          message: 'No reachable log blocks found within 128 blocks.',
+        };
+      }
+
       const targetKey = FailureTracker.makeKey('gather', targetPos || targetLog);
+      // Far trees (Pass 4, up to 128 blocks) need a longer walk: scale the
+      // gather timeout with distance so the approach itself does not time
+      // out — a 30 s cap on a 100-block walk would fail every time and the
+      // controller would re-issue the same intent forever.
+      let gatherTimeoutMs = 30000;
+      if (targetPos && bot?.entity?.position) {
+        const dist = Math.hypot(
+          targetPos.x - bot.entity.position.x,
+          targetPos.z - bot.entity.position.z,
+        );
+        if (dist > 48) gatherTimeoutMs = Math.min(90000, Math.ceil(dist / 4 * 1500) + 10000);
+      }
       return {
         status: 'action_required',
         action: 'gather',
-        args: [targetPos || targetLog, { maxDistance: 48, timeoutMs: 30000 }],
+        args: [targetPos || targetLog, { maxDistance: 48, timeoutMs: gatherTimeoutMs }],
         reason: 'gather_logs_for_planks',
         details: {
           neededPlanks: totalPlanksNeeded,

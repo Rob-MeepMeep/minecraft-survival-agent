@@ -20,6 +20,12 @@ function createAgent(config, telemetry) {
     auth: config.auth,
     version: config.version,
     profilesFolder: config.profilesFolder,
+    // Stage 5 v1.1 — auto-respawn after death. Without this, mineflayer
+    // emits 'death' and waits: the player stays on the death screen and
+    // no 'spawn' ever fires, so the controller's respawn-and-resume hook
+    // would never run. (v1 observed a respawn anyway; this makes it
+    // explicit instead of relying on server behaviour.)
+    respawn: true,
   });
 
   // Load pathfinder plugin (used later in Stage 2+, cheap to load now).

@@ -78,7 +78,23 @@ function createMockActionManager(bot, overrides = {}) {
 
 test('GoalPlanner — missing wooden pickaxe delegates to wooden pickaxe planner first', () => {
   // Empty inventory: goal is stone_pickaxe -> must resolve wooden pickaxe first
-  const bot = createMockBot({ items: [] });
+  // Stage 5 v1.1: the mock world needs a reachable log, else the planner
+  // correctly returns blocked / no_accessible_log_found.
+  const logPos = new Vec3(5, 64, 0);
+  const bot = createMockBot({
+    items: [],
+    findBlock: ({ matching }) => {
+      const ids = Array.isArray(matching) ? matching : [matching];
+      if (ids.includes(17)) return { name: 'oak_log', position: logPos };
+      return null;
+    },
+    blockAt: (pos) => {
+      if (pos.y <= 63) {
+        return { name: 'stone', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' };
+      }
+      return { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' };
+    },
+  });
   const plan = GoalPlanner.planNextAction({ bot, goal: 'stone_pickaxe' });
 
   assert.equal(plan.status, 'action_required');

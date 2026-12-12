@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "stage4-1797074052462",
+  "timestamp": "2026-12-12T11:34:37.175Z",
+  "host": "localhost",
+  "port": 25565,
+  "version": "1.21.11",
+  "options": {
+    "threatDistance": null,
+    "criticalFood": 6,
+    "eatThreshold": 14,
+    "targetReserve": 30,
+    "foodReserveNutrition": 10,
+    "exitTimeoutMs": 60000,
+    "dawnWaitTimeoutMs": 10000,
+    "tickIntervalMs": 100
+  },
+  "sha256": "2699277183f0d33bc2687520dff19ca5507da8b497690269863aaf7c712e96e0"
+}

@@ -68,3 +68,81 @@ The committed Stage 4 harness `scripts/live-stage4-natural-night.js` line 1009 h
 4. Investigate what made S1's shelter exits unsafe (hostile proximity vs terrain) — the exit-safety check may be too strict.
 5. Add death and connection recovery (respawn resume, auto-reconnect) if Stage 5.1 wants them — currently absent by design.
 6. Re-run the failed seeds (same seeds — no seed-shopping) after fixes, against this same 15-gate bar.
+
+---
+
+# Stage 5 v1.1 — Bot fixes + death recovery + auto-reconnect
+
+**Date:** 12 Dec 2026
+**Spec:** `STAGE_5_SPEC.md` v1.1 (same 5 seeds, same 15 gates, same ≥4/5 bar — nothing changed)
+**Code:** commit `c7a1d34` (fixes commit `93a1a1b` + a matrix seed-lookup fix)
+**Environment:** same as v1 (Temurin OpenJDK 21.0.13.1, vanilla server 1.21.11 offline mode, Node v24.22.1, Mineflayer 4.39.0, 7.8 GB RAM)
+**Runner:** `tools/run-matrix.sh` with `MATRIX_FILE=runs/v1.1/stage5_matrix_v1_1.json RUN_BASE=runs/v1.1` (v1 files untouched)
+**Full data:** `runs/v1.1/stage5_matrix_v1_1.json`, per-run evidence in `runs/v1.1/S<1-5>-<biome>/evidence/` (`.gz` telemetry stays local; not in the git snapshot)
+
+## Verdict: FAILED — 1 of 5 seeds passed (threshold was ≥4/5)
+
+| Run | Biome | Seed | Result | Gates | Ticks | Min HP | Final HP | Deaths | vs v1 |
+|-----|-------|------|--------|-------|-------|--------|----------|--------|-------|
+| S1 | plains | 7 | failed | 14/15 | 24,000 | 20 | 20 | 0 | 10/15 → 14/15 |
+| S2 | forest | 2 | failed | 13/15 | 24,000 | 20 | 20 | 0 | 6/15 → 13/15 |
+| S3 | desert | -1004380134897917446 | failed | 8/15 | 24,000 | 15 | 16 | 0 | 4/15 → 8/15 |
+| S4 | savanna | 9039730026618633103 | **passed** | **15/15** | 24,000 | 20 | 20 | 0 | 15/15 held |
+| S5 | mountainous | 20 | failed | 14/15 | 24,000 | 20 | 20 | 0 | 9/15 → 14/15 |
+
+Every seed improved or held, but the bar is still missed. The fixes in this round eliminated the v1 failure modes they targeted (no `budget_exceeded` anywhere, recoveries fire, both stress tests pass) — the remaining failures are a different, narrower problem: the stone pickaxe is never reached in time (see below).
+
+## Fixes implemented (with reasoning)
+
+1. **`failed_unsafe` recovery (S1, S3).** Bounded: up to 2 attempts per run. On entering `failed_unsafe` the controller abandons the shelter blueprint, clears the goal stack, and re-plans from the primary goal in daylight or `build_shelter` at dusk/night, emitting `controller_unsafe_recovery`. Terminal only when the budget is spent. Regression tests in `test/shelter.test.js`, `test/stage4.test.js`, `test/release_hardening.test.js`, `test/matrix_scenarios.test.js`.
+2. **Action budget (S2, S5).** The controller now increments the budget only after the primitive returns and only when `result.actionId` is set — pre-start refusals no longer consume budget. A no-progress detector cools the target/column after 10 identical non-starting intents (`controller_no_progress`). The stone_pickaxe per-goal cap is 150 → 300 via a new `maxDispatchedPerGoalByGoal` override (other goals stay at 150). Regression tests in `test/v1_1_recovery.test.js`.
+3. **Wood scarcity (S3, S5).** The planner searches for logs up to 128 blocks and navigates to the nearest trees once and settles; when no log is in range in live mode it returns `blocked` / `no_accessible_log_found` instead of a bare gather intent, so the controller falls back to dirt reserve gathering through the existing `maintain_building_reserve` path. Simulated traces keep the old intent return. Regression test in `test/controller.test.js`.
+4. **S1 exit check — diagnosed, not loosened.** A dedicated evidence review (telemetry, damage timeline, blueprints) found the v1 S1 failure was **not** hostiles or terrain: it was a **stale `_dawnWaitStartTime`** — the exit timer is set once and never reset per leave episode, so the second shelter's exit inherited an already-expired 60 s budget and went terminal after 2.9 s of waiting. All 119 telemetry snapshots showed zero nearby threats and 20/20 HP. The check itself was correct and is unchanged; the recovery in fix 1 is what saved S1 in v1.1 (14/15). The stale-timer fix itself (reset on `wait_out_night → leave_shelter` and on successful exit, plus excluding dropped-item entities from the ≤1.3 m obstruction check) is **not** in this round — it arrived after implementation and changing code mid-matrix would have broken comparability. It is the top recommendation for the next round.
+5. **Death recovery.** The controller records the death, then a `_onSpawn` handler waits for a live bot and `resume()` restarts the same run from the primary goal, preserving `FailureTracker` counts (a fresh budget per life would silently raise the per-run cap). `connection.js` now passes `respawn: true` explicitly. The matrix harness no longer aborts on death (60 s respawn timeout) but `playerDiedDuringRun` stays sticky, so the Zero Player Deaths gate still fails any seed with a death — no gate changed.
+6. **Auto-reconnect.** New `src/agent_stack.js` factory (bot + ActionManager + 7 primitives + controller); `main.js` rebuilds the stack with capped exponential backoff (5 s → 60 s cap) and restarts with `preserveBudget: true`, and the process-exiting `bot.on('end')` handler is removed. `scripts/stress-recovery.js` rewritten on the same factory. The matrix harness still aborts on disconnect (per the design review: there is no "zero reconnects" gate, and tolerating reconnects in the matrix would need an explicit Gate 15 decision — left for a later round).
+7. **Harness gate.** `npm run check` now covers all `scripts/*.js` and `src/agent_stack.js`; the matrix runner fails fast on a syntax error. Also fixed: `seed_for()` derived the seeds path from the matrix path (broke with the v1.1 output dir) — seeds now always come from the shared verified `runs/seeds.json`; and `findSafeBlock` returns null instead of throwing on a bot without `findBlock`.
+
+**Tests: 253/253 pass** (was 250/250), `npm run check` clean. New `test/v1_1_recovery.test.js` covers the per-goal cap, the no-progress detector, and death resume with budget preserved.
+
+## Per-run root causes (v1.1)
+
+### S1 — plains: 14/15, only Natural Tool Progression failed
+Everything else is clean: wooden pickaxe, 30-block reserve at TOD 3099, shelter enclosed TOD 3459, 1,286 night audits, dawn exit TOD 23079, progression resumed, 20/20 HP, 314 actions with 313 succeeded. The stone pickaxe was never attempted — **zero** `gather_stone_for_cobblestone` intents. After the wooden pickaxe is equipped, the planner goes straight to `gather_building_reserve_early`; once the reserve is met, shelter preemption takes over, and after the shelter is enclosed the bot waits out the night instead of using the remaining daytime (shelter enclosed TOD 3459, ~8,500 ticks of daylight unused). After dawn only ~900 ticks remain.
+
+### S2 — forest: 13/15, Tool Progression + Clean Lifecycle failed
+Wooden pickaxe, reserve, shelter, night, dawn exit all achieved; 225 actions, no `budget_exceeded` (the v1 killer is gone). But at TOD ~23700, after dawn, a blocked stone plan fell back to `build_shelter` — and the planner's deadline check (`TOD ≥ 12000` = missed) fails instantly at any TOD ≥ 12000, including the morning after. Both recovery attempts burned in 4 seconds on the same instant failure (`shelter_deadline_missed` ×2, then terminal `failed_unsafe`). The recovery mechanism worked as designed; the plan it re-tried was doomed. Same stone-sequencing issue as S1 for the other failed gate.
+
+### S3 — desert: 8/15, no reserve / shelter / dawn exit
+The wood fix worked as designed (planner returned `blocked` / `no_accessible_log_found` → reserve gathering), but the bot then failed 99× with `no_building_materials_nearby`: desert dirt sits under sand and fails the reachability stand checks, so no reserve could be gathered, no shelter built. It survived the night outdoors (min HP 15, final 16, 0 deaths — up from a v1 death) and spent the end of the run fleeing hostiles. Two recovery attempts fired on instant-fail shelter plans, then terminal.
+
+### S4 — savanna: passed 15/15 (held)
+Clean run again, no regression. 24,000 ticks, 20/20 HP, harness exit 0.
+
+### S5 — mountainous: 14/15, only Natural Tool Progression failed
+Wooden pickaxe achieved, reserve, shelter, night, dawn exit all clean; 68 actions, 61 succeeded, 20/20 HP, no recovery needed. Stone was attempted — but only 3 gathers at the very end, after dawn — too late to craft a stone pickaxe. Same sequencing issue as S1/S2. Note: the first S5 attempt reached 82% (19,680 ticks, sheltered, 20/20 HP) when the machine restarted and killed the run; the clean re-run on the same commit is the recorded result, and the partial log is preserved as `harness.log.partial-killed-82pct`.
+
+## Dominant remaining failure
+
+**Stone-before-reserve sequencing.** In S1/S2 the stone goal is never attempted; in S5 it gets 3 gathers after dawn. The reserve detour fires immediately after the wooden pickaxe is equipped, shelter preemption follows, and the post-shelter daytime is spent waiting instead of mining. The next round needs to either attempt `findExposedStone` before diverting to reserve gathering, or use the post-shelter daytime (TOD ~3500–12000) for stone instead of waiting in the shelter. Secondary: the post-dawn `build_shelter` fallback (S2) and desert dirt-under-sand (S3) each need their own fix.
+
+## Stress tests (separate from the survival rate — both PASSED)
+
+Driver: `scripts/stress-recovery.js` (rewritten on `buildAgentStack`). Logs in `runs/v1.1/stress-*.jsonl`.
+
+- **Death recovery: PASSED.** The bot died **twice** in one observation window: once on its own at ~40 s (spawned on a mountainous peak, cause unlogged) and once by console kill at ~64 s. It respawned both times (0.2 s and 0.1 s later) and the controller resumed dispatching actions after both (12 actions after the deaths, controller active and running at the end of the 180 s window). RunId `stress-death-1797075405499`. Note: the verdict's `respawnAtSeconds` (40.686) is from the first respawn while `deathAtSeconds` (63.58) is the second death — the driver's variables are overwritten on a second death, so read the two events from the JSONL, not the single verdict fields.
+- **Connection failure: PASSED.** Server stopped mid-run at ~65 s; the bot disconnected, the driver rebuilt the stack with backoff (attempts at 5 s, 10 s, 20 s, 40 s), reconnected at 142 s once the server was back, and the controller restarted and dispatched **21 actions** after the reconnect, running at the end of the 180 s window. RunId `stress-disconnect-1797076042862`. Note: an earlier run (`stress-disconnect-2.log`) recorded FAIL, but on timing only — the tmux session died when the server stopped, so the restart command went nowhere and the server came back 4 s after the final reconnect attempt, past the 180 s window. The reconnect logic itself had already been observed working in the first corrupted attempt (spurious `ECONNRESET` at 7.4 s → stack rebuild, spawn at 13.2 s, actions resumed). The re-run is the official result. The driver also overwrites `disconnectAtSeconds` on every `end` event, so the verdict's 99.92 s is the last failed attempt, not the planned stop at ~65 s.
+
+## Environment notes (v1.1)
+
+- The matrix run was interrupted by a machine restart at 11:12 UTC (killed the S5 run at 82% and the progress waiter). S1–S4 evidence was intact; S5 was re-run cleanly on the same commit.
+- The stress-test wrapper script outlived its parent shell (its pid was misread by the waiter), so it ran a second disconnect driver concurrently with the manual one — two drivers under one username caused `duplicate_login` kicks and a spurious `stop`. Both drivers and the wrapper were killed by pid and the disconnect test was re-run cleanly. Lesson: track wrapper pids from the script itself, not the launching shell.
+- `pkill -f "server.jar"` matches the shell that runs it (its own command line contains the pattern) — kill servers by pid or by port (`fuser -k 25565/tcp`), never by that pattern in an exec command.
+- RAM stayed tight (~350 MB available with the server running) but caused no failure; `dmesg` shows no kernel OOM kills.
+
+## Recommended next steps (v1.2)
+
+1. **Fix the stale `_dawnWaitStartTime`** (S1 v1 root cause, proven by evidence): reset it on `wait_out_night → leave_shelter` and on successful exit; exclude dropped-item entities from the ≤1.3 m `entity_obstruction_at_exit` check; log the safety reason in the `exit_blocked` event.
+2. **Stone-before-reserve sequencing:** attempt `findExposedStone` before the reserve detour, or use post-shelter daytime for stone mining instead of waiting in the shelter.
+3. **Post-dawn shelter deadline:** the `TOD ≥ 12000` deadline check must not fail a `build_shelter` plan the morning after, and the blocked-goal fallback should not send the bot to `build_shelter` after dawn.
+4. **Desert dirt-under-sand:** dirt under a sand layer is not gatherable by the current reachability rules — needs digging down, relocating, or another shelter material.
+5. Re-run the full matrix on the same five seeds against the same 15 gates and ≥4/5 bar after fixes (no seed-shopping).

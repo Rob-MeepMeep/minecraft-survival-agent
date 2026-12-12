@@ -240,7 +240,15 @@ async function runStage4Verification() {
   const eater = createEater(bot, actionManager);
   const placer = createPlacer(bot, actionManager);
   const attacker = createAttacker(bot, actionManager);
-  const failureTracker = new FailureTracker({ maxDispatchedActions: 500, maxDispatchedPerGoal: 150 });
+  const failureTracker = new FailureTracker({
+    maxDispatchedActions: 500,
+    maxDispatchedPerGoal: 150,
+    // Stage 5 v1.1 — the stone_pickaxe goal covers the whole early game
+    // (wood -> wooden pickaxe -> stone -> stone pickaxe plus reserve
+    // gathering); S2 legitimately needed more than 150 started actions
+    // in forest. The no-progress detector is now the loop protection.
+    maxDispatchedPerGoalByGoal: { stone_pickaxe: 300 },
+  });
 
   const survivalController = new SurvivalController({
     bot,
@@ -683,6 +691,7 @@ async function runStage4Verification() {
   const loopStartTime = Date.now();
   let lastProgressLog = Date.now();
   let shelterEnclosedBeforeDusk = false;
+  let deathWaitSince = null;
 
   while (totalAdvancingTicks < TARGET_TICKS) {
     await wait(500);
@@ -697,12 +706,29 @@ async function runStage4Verification() {
       woodenPickaxeBeforeStone = true;
     }
 
-    if (playerDiedDuringRun || hp <= 0 || bot.isDead) {
-      console.error(`❌ Player died during run (hp=${hp}, dead=${playerDiedDuringRun})`);
-      break;
+    // Stage 5 v1.1 — death recovery: a death no longer ends the run.
+    // The controller resumes on respawn, so the run continues to 24,000
+    // ticks and the other gates are still evaluated diagnostically. This
+    // does NOT change any gate: playerDiedDuringRun is sticky (never
+    // reset on respawn), so the Zero Player Deaths gate still fails, and
+    // min health is already 0. Give up only if no respawn comes in 60 s.
+    if (hp <= 0 || bot.isDead) {
+      if (!deathWaitSince) {
+        deathWaitSince = Date.now();
+        console.error(`❌ Player died during run (hp=${hp}) — waiting for respawn...`);
+      }
+      if (Date.now() - deathWaitSince > 60000) {
+        console.error('❌ Player died and did not respawn within 60 s');
+        break;
+      }
+    } else {
+      deathWaitSince = null;
     }
 
-    if (now - lastWallTime > 20000) {
+    // While dead, ticks may not advance on the client — skip the stall
+    // break until the bot is alive again (the 60 s death timeout above
+    // is the bound while dead).
+    if (!bot.isDead && now - lastWallTime > 20000) {
       console.error('❌ Time stalled for > 20 seconds');
       break;
     }
@@ -717,7 +743,7 @@ async function runStage4Verification() {
       log(`✅ Shelter sealed at timeOfDay ${tod} (< ${SHELTER_DEADLINE})`);
     }
 
-    if (survivalController.currentGoal === 'wait_out_night' || survivalController.shelterSafetyClaim) {
+    if (!bot.isDead && (survivalController.currentGoal === 'wait_out_night' || survivalController.shelterSafetyClaim)) {
       const bp = loadBlueprint();
       if (bp && bp.center) {
         const audit = auditEnclosure(bot, bp);

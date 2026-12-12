@@ -70,13 +70,31 @@ function createMockActionManager(bot, overrides = {}) {
   return { manager, events, telemetry };
 }
 
+// Stage 5 v1.1: the live planner returns 'blocked' /
+// 'no_accessible_log_found' when no log is in range instead of a gather
+// intent for a tree that does not exist. Tests that exercise the planner's
+// material arithmetic need a reachable log in the mock world: an oak log
+// at (5,64,0) standing on solid ground.
+const LOG_POS = new Vec3(5, 64, 0);
+function logFindBlock({ matching }) {
+  const ids = Array.isArray(matching) ? matching : [matching];
+  if (ids.includes(17)) return { name: 'oak_log', position: LOG_POS };
+  return null;
+}
+function solidGroundBlockAt(pos) {
+  if (pos.y <= 63) {
+    return { name: 'stone', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' };
+  }
+  return { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' };
+}
+
 // ---------------------------------------------------------------------------
 // 1. Goal Planner & Prerequisite Solving
 // ---------------------------------------------------------------------------
 
 test('GoalPlanner — exact 9-plank reservation (3 logs) when no crafting table exists', () => {
   // Empty inventory: need 4 (table) + 2 (sticks) + 3 (pickaxe) = 9 planks => 3 logs
-  const bot = createMockBot({ items: [] });
+  const bot = createMockBot({ items: [], findBlock: logFindBlock, blockAt: solidGroundBlockAt });
   const plan = GoalPlanner.planNextAction({ bot });
 
   assert.equal(plan.status, 'action_required');
@@ -89,7 +107,11 @@ test('GoalPlanner — exact 5-plank reservation (2 logs) when crafting table alr
   // Crafting table already exists nearby: need 0 (table) + 2 (sticks) + 3 (pickaxe) = 5 planks => 2 logs
   const bot = createMockBot({
     items: [],
-    findBlock: ({ matching }) => (matching === 58 ? { name: 'crafting_table', position: new Vec3(2, 64, 0) } : null),
+    findBlock: ({ matching }) => {
+      if (matching === 58) return { name: 'crafting_table', position: new Vec3(2, 64, 0) };
+      return logFindBlock({ matching });
+    },
+    blockAt: solidGroundBlockAt,
   });
   const plan = GoalPlanner.planNextAction({ bot });
 
@@ -97,6 +119,18 @@ test('GoalPlanner — exact 5-plank reservation (2 logs) when crafting table alr
   assert.equal(plan.action, 'gather');
   assert.equal(plan.details.neededPlanks, 5);
   assert.equal(plan.details.logsNeeded, 2);
+});
+
+// Stage 5 v1.1 regression (S5): with no log in range the live planner must
+// report blocked instead of issuing a gather intent for a tree that does
+// not exist — the bare-'oak_log' intent was what burned the whole
+// 150-action budget in forest/mountainous.
+test('GoalPlanner — returns blocked with no_accessible_log_found when no log is in range', () => {
+  const bot = createMockBot({ items: [] }); // default findBlock returns null
+  const plan = GoalPlanner.planNextAction({ bot });
+
+  assert.equal(plan.status, 'blocked');
+  assert.equal(plan.reason, 'no_accessible_log_found');
 });
 
 test('GoalPlanner — multi-wood support converts birch_log into birch_planks', () => {
@@ -204,7 +238,7 @@ test('FailureTracker — only actual dispatched actions increment budget, not ob
 // ---------------------------------------------------------------------------
 
 test('SurvivalController — dryRun step mode reports single next intended action without execution', async () => {
-  const bot = createMockBot({ items: [] });
+  const bot = createMockBot({ items: [], findBlock: logFindBlock, blockAt: solidGroundBlockAt });
   const { manager, telemetry } = createMockActionManager(bot);
   const controller = new SurvivalController({
     bot,

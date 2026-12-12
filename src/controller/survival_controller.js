@@ -319,6 +319,19 @@ class SurvivalController {
     this.breachDetected = false;
     this._failedFleeTargets = new Set();
 
+    /** No-progress detector state (Stage 5 v1.1): consecutive dispatches of
+     * the same plan signature that never start an action. */
+    this._lastDispatchedSignature = null;
+    this._noProgressStreak = 0;
+
+    /** Death-recovery state (Stage 5 v1.1): set on death, consumed on respawn. */
+    this._diedAt = null;
+    this._wasActiveAtDeath = false;
+    this._resumePending = false;
+
+    /** Bounded failed_unsafe recovery attempts (Stage 5 v1.1), per run. */
+    this._unsafeRecoveryAttempts = 0;
+
     /** Stage 4 progression milestones */
     this.milestones = {
       woodenPickaxeAchieved: false,
@@ -348,7 +361,47 @@ class SurvivalController {
         saveBlueprint(bp);
       }
       this.shelterSafetyClaim = false;
+      // Stage 5 v1.1 — record that a death happened while the controller
+      // was running, so the respawn handler can resume the run. (A
+      // completed blueprint is left alone here: validateBlueprintIdentity
+      // already rejects completed/stale blueprints when the bot next plans
+      // a shelter, so the old shelter is never silently reused.)
+      this._diedAt = Date.now();
+      this._wasActiveAtDeath = this.active;
       if (this.active) this.stop('died');
+    };
+    // Stage 5 v1.1 — respawn-and-resume. Mineflayer emits 'spawn' again
+    // after a respawn; the controller restarts in the same run instead of
+    // staying stopped. The FailureTracker counts are preserved (a fresh
+    // budget per life would silently raise the per-run cap); life-scoped
+    // state resets in resume().
+    this._onSpawn = () => {
+      if (!this._diedAt || !this._wasActiveAtDeath || this.active || this._resumePending) return;
+      this._resumePending = true;
+      const waitedSince = Date.now();
+      const tryResume = () => {
+        if (this.active) {
+          this._resumePending = false;
+          return;
+        }
+        // Wait until the bot is actually alive with health populated:
+        // 'spawn' fires before the health packet arrives.
+        const alive = this.bot && !this.bot.isDead && (this.bot.health ?? 0) > 0;
+        if (alive) {
+          this._resumePending = false;
+          this.resume();
+          return;
+        }
+        if (Date.now() - waitedSince > 10000) {
+          // Respawn did not complete; give up this attempt (a later
+          // spawn event can retry).
+          this._resumePending = false;
+          return;
+        }
+        const t = setTimeout(tryResume, 100);
+        if (t.unref) t.unref();
+      };
+      tryResume();
     };
     this._onEnd = () => {
       if (this.active) this.stop('disconnected');
@@ -389,6 +442,7 @@ class SurvivalController {
 
     if (this.bot && typeof this.bot.on === 'function') {
       this.bot.on('death', this._onDeath);
+      this.bot.on('spawn', this._onSpawn);
       this.bot.on('end', this._onEnd);
       this.bot.on('blockUpdate', this._onBlockUpdate);
       this.bot.on('entityHurt', this._onEntityHurt);
@@ -581,7 +635,10 @@ class SurvivalController {
       this.currentGoal = 'build_shelter';
       this._scheduleTick(0, runId);
     } else {
-      // During night: transition to failed_unsafe emergency policy
+      // During night: try a bounded recovery first (Stage 5 v1.1 — see
+      // _attemptUnsafeRecovery); only when the recovery budget is spent
+      // enter the terminal failed_unsafe emergency policy.
+      if (this._attemptUnsafeRecovery(runId, 'shelter_breach_night')) return;
       this.status = 'failed_unsafe';
       this.active = false;
       this.telemetry?.emit({
@@ -594,11 +651,64 @@ class SurvivalController {
   }
 
   /**
+   * Stage 5 v1.1 — bounded recovery from failed_unsafe. In v1, once the
+   * controller entered failed_unsafe it only emitted observation ticks
+   * until the run ended (S1, S3): a single failed exit check or gather
+   * failure threw the whole run away. Now it gets up to 2 attempts per
+   * run to re-plan from scratch: abandon the shelter blueprint, clear
+   * the goal stack, and resume from the primary goal in daylight or
+   * build_shelter at dusk/night. Returns true when a recovery started;
+   * false when the budget is spent and the caller must go terminal.
+   *
+   * @param {string} runId
+   * @param {string} trigger - what put the controller into failed_unsafe.
+   * @returns {boolean}
+   */
+  _attemptUnsafeRecovery(runId, trigger) {
+    const MAX_UNSAFE_RECOVERIES = 2;
+    if ((this._unsafeRecoveryAttempts || 0) >= MAX_UNSAFE_RECOVERIES) return false;
+    const rid = runId || this.currentRunId;
+    if (!rid) return false;
+    this._unsafeRecoveryAttempts += 1;
+    const bp = loadBlueprint();
+    if (bp && bp.buildState !== 'completed') {
+      bp.buildState = 'abandoned';
+      saveBlueprint(bp);
+    }
+    this.shelterSafetyClaim = false;
+    this.goalStack = [];
+    this.currentRunId = rid;
+    this.active = true;
+    this.status = 'running';
+    const tod = this.bot?.time?.timeOfDay ?? 0;
+    this.currentGoal = (tod >= SHELTER_PREP_TIME && tod < DAWN_TIME)
+      ? 'build_shelter'
+      : this.primaryGoal;
+    this.telemetry?.emit({
+      event: 'controller_unsafe_recovery',
+      controllerRunId: rid,
+      generation: this.generation,
+      trigger,
+      attempt: this._unsafeRecoveryAttempts,
+      maxAttempts: MAX_UNSAFE_RECOVERIES,
+      goal: this.currentGoal,
+      timeOfDay: tod,
+    });
+    this._scheduleTick(0, rid);
+    return true;
+  }
+
+  /**
    * Starts the controller with the specified goal.
    *
    * @param {string} [goal='wooden_pickaxe']
    * @param {object} [runOptions]
    * @param {boolean|string} [runOptions.dryRun=false] - false | 'simulate' | 'step' | true
+   * @param {boolean} [runOptions.preserveBudget=false] - Stage 5 v1.1: when
+   *   restarting after a reconnect, keep the FailureTracker counts instead
+   *   of resetting them — the budget is per run, and a reconnect must not
+   *   silently grant a fresh allowance. (Death-resume uses resume(),
+   *   which never resets the tracker.)
    * @returns {Promise<object>|object}
    */
   async start(goal = 'wooden_pickaxe', runOptions = {}) {
@@ -607,8 +717,9 @@ class SurvivalController {
       await this.stop('restarted');
     }
 
-    // Reset FailureTracker and run-scoped state
-    if (this.failureTracker && typeof this.failureTracker.reset === 'function') {
+    // Reset FailureTracker and run-scoped state (unless this is a
+    // reconnect restart preserving the per-run budget — see above).
+    if (!runOptions.preserveBudget && this.failureTracker && typeof this.failureTracker.reset === 'function') {
       this.failureTracker.reset();
     }
     this.milestones = {
@@ -626,6 +737,12 @@ class SurvivalController {
     this._fleeAttemptCount = 0;
     this._failedFleeTargets = new Set();
     this.breachDetected = false;
+    this._lastDispatchedSignature = null;
+    this._noProgressStreak = 0;
+    this._diedAt = null;
+    this._wasActiveAtDeath = false;
+    this._resumePending = false;
+    this._unsafeRecoveryAttempts = 0;
     this.goalStack = [];
 
     // Validate any persisted blueprint identity
@@ -750,6 +867,74 @@ class SurvivalController {
       reason,
       status: this.status,
     });
+  }
+
+  /**
+   * Resumes autonomous execution after a respawn, in the SAME run.
+   * Stage 5 v1.1 (death recovery): the bot died and respawned — inventory
+   * is gone (vanilla, no keepInventory), the shelter is abandoned, and the
+   * bot is back at the world spawn, so the run restarts from the primary
+   * goal and re-derives progression from the post-respawn inventory.
+   * Deliberately NOT a fresh start(): the FailureTracker dispatched
+   * counts are preserved, so a death does not silently grant a new
+   * 150-action budget per life, and the damage timeline is kept so the
+   * death stays on the record. Milestones reset (the shelter/night ones
+   * are void after death; the inventory-derived ones re-derive in _tick).
+   *
+   * @returns {object|null} Run handle, or null if the bot is not alive.
+   */
+  resume() {
+    if (this.active) return { controllerRunId: this.currentRunId, status: 'running' };
+    if (!this.bot || this.bot.isDead || (this.bot.health ?? 0) <= 0) return null;
+
+    this._diedAt = null;
+    this._wasActiveAtDeath = false;
+    this._resumePending = false;
+
+    // Reset life-scoped state (same set start() resets).
+    this.milestones = {
+      woodenPickaxeAchieved: false,
+      stonePickaxeAchieved: false,
+      foodReserveAcquired: false,
+      buildingReserveAcquired: false,
+      shelterEnclosed: false,
+      nightSurvived: false,
+      dawnExitCompleted: false,
+    };
+    this._recordedMilestones = new Set();
+    this._dawnWaitStartTime = null;
+    this._shelteredTickCount = 0;
+    this._fleeAttemptCount = 0;
+    this._failedFleeTargets = new Set();
+    this.breachDetected = false;
+    this._lastDispatchedSignature = null;
+    this._noProgressStreak = 0;
+    this._unsafeRecoveryAttempts = 0;
+    this.goalStack = [];
+    this._lastHealth = undefined;
+    this._lastDamageTime = 0;
+    this._activeAggressors.clear();
+    if (this.bot._activeAggressors) this.bot._activeAggressors.clear();
+
+    this.generation += 1;
+    const runId = `controller-run-${this.generation}`;
+    this.currentRunId = runId;
+    this.active = true;
+    this.status = 'running';
+    this.currentGoal = this.primaryGoal;
+    this.shelterSafetyClaim = false;
+
+    this.telemetry?.emit({
+      event: 'controller_resumed',
+      controllerRunId: runId,
+      generation: this.generation,
+      goal: this.currentGoal,
+      reason: 'respawn_after_death',
+      dispatchedActionsPreserved: this.failureTracker.getDispatchedActions(),
+    });
+
+    this._scheduleTick(0, runId);
+    return { controllerRunId: runId, status: 'running' };
   }
 
   /**
@@ -1608,6 +1793,10 @@ class SurvivalController {
 
           // If every direction remains unsafe past overall exitTimeoutMs, stay enclosed
           if (elapsed >= (this.options.exitTimeoutMs || 60000)) {
+            // Stage 5 v1.1 — bounded recovery first (S1: every exit judged
+            // unsafe at TOD ~5859, then the run sat in failed_unsafe for
+            // ~13 minutes). Only go terminal when the budget is spent.
+            if (this._attemptUnsafeRecovery(runId, 'exit_blocked')) return;
             this.telemetry?.emit({
               event: 'controller_stop',
               controllerRunId: runId,
@@ -1720,6 +1909,11 @@ class SurvivalController {
 
     // 7D. Deadline Failure / Unsafe State (Clarification 5 & Request 6)
     if (plan.status === 'failed') {
+      // Stage 5 v1.1 — bounded recovery first (S3: gather failure +
+      // damage during shelter-material gathering went terminal
+      // failed_unsafe and the bot stood outdoors all night). Only go
+      // terminal when the recovery budget is spent.
+      if (this._attemptUnsafeRecovery(runId, plan.reason || 'plan_failed')) return;
       this.status = 'failed_unsafe';
       this.currentGoal = 'failed_unsafe';
       this.shelterSafetyClaim = false;
@@ -1754,11 +1948,8 @@ class SurvivalController {
         args: plan.args,
         reason: plan.reason,
         details: plan.details,
-        dispatchedActions: this.failureTracker.getDispatchedActions() + 1,
+        dispatchedActions: this.failureTracker.getDispatchedActions(),
       });
-
-      // Increment actual dispatched action count
-      this.failureTracker.incrementDispatchedActions(this.currentGoal);
 
       let result;
       try {
@@ -1841,6 +2032,55 @@ class SurvivalController {
         }
       }
 
+      // Stage 5 v1.1 — count only actions that actually started. Primitives
+      // return actionId null when they refuse before ActionManager.run
+      // (e.g. gather with no matching block nearby), so a planned dispatch
+      // that never starts must not consume budget. In v1 the increment ran
+      // before the primitive, so S5 burned all 150 on intents that never
+      // became actions.
+      const actionStarted = Boolean(result && result.actionId);
+      if (actionStarted) {
+        this.failureTracker.incrementDispatchedActions(this.currentGoal);
+      }
+
+      // Stage 5 v1.1 — no-progress detector. The same plan signature
+      // dispatched repeatedly without an action ever starting is a tight
+      // loop (planner/primitive mismatch), not real work: cool the target
+      // down so the next plan picks a different target or returns blocked
+      // and the controller can switch goals, instead of re-issuing the
+      // same intent once a tick forever.
+      const planSignature = `${plan.action}:${plan.targetKey || ''}:${plan.reason || ''}`;
+      if (result.outcome === 'success') {
+        this._noProgressStreak = 0;
+        this._lastDispatchedSignature = planSignature;
+      } else if (!actionStarted) {
+        this._noProgressStreak = (planSignature === this._lastDispatchedSignature)
+          ? this._noProgressStreak + 1
+          : 1;
+        this._lastDispatchedSignature = planSignature;
+        if (this._noProgressStreak >= 10) {
+          if (plan.targetKey) {
+            this.failureTracker.recordFailure(plan.targetKey, 'no_progress_repeated_intent');
+          }
+          if (plan.args?.[0]?.x !== undefined) {
+            const colKey = `gather:col:${Math.floor(plan.args[0].x)},${Math.floor(plan.args[0].z)}`;
+            this.failureTracker.recordFailure(colKey, 'no_progress_column', 30000);
+          }
+          this.telemetry?.emit({
+            event: 'controller_no_progress',
+            controllerRunId: runId,
+            generation: this.generation,
+            signature: planSignature,
+            streak: this._noProgressStreak,
+            reason: plan.reason,
+          });
+          this._noProgressStreak = 0;
+        }
+      } else {
+        this._noProgressStreak = 0;
+        this._lastDispatchedSignature = planSignature;
+      }
+
       // Schedule next observation and planning tick
       this._scheduleTick(this.options.tickIntervalMs, runId);
     }
@@ -1853,6 +2093,7 @@ class SurvivalController {
     this.stop('destroyed');
     if (this.bot) {
       this.bot.removeListener('death', this._onDeath);
+      this.bot.removeListener('spawn', this._onSpawn);
       this.bot.removeListener('end', this._onEnd);
       this.bot.removeListener('blockUpdate', this._onBlockUpdate);
       this.bot.removeListener('entityHurt', this._onEntityHurt);

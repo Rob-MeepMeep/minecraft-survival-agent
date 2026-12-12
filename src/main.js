@@ -3,18 +3,10 @@
 const readline = require('node:readline');
 const { loadConfig, startupMeta } = require('./config');
 const { createTelemetry } = require('./telemetry');
-const { createAgent } = require('./connection');
-const { snapshot } = require('./observer');
-const { ActionManager } = require('./actions/manager');
-const { createNavigator, parseNavigationArgs } = require('./actions/navigate');
-const { createGatherer } = require('./actions/gather');
-const { createCrafter } = require('./actions/craft');
-const { createEquipper } = require('./actions/equip');
-const { createEater } = require('./actions/eat');
-const { createPlacer } = require('./actions/place');
-const { createAttacker } = require('./actions/attack');
+const { buildAgentStack } = require('./agent_stack');
+const { parseNavigationArgs } = require('./actions/navigate');
 const { FailureTracker } = require('./controller/failure_tracker');
-const { SurvivalController } = require('./controller/survival_controller');
+const { snapshot } = require('./observer');
 
 // ---------------------------------------------------------------------------
 // 1. Configuration
@@ -41,60 +33,118 @@ telemetry.emit({ event: 'startup', ...meta });
 telemetry.emit({ event: 'config', config: meta.config });
 
 // ---------------------------------------------------------------------------
-// 3. Agent & Action Management
+// 3. Agent & Action Management (rebuildable — see bootStack)
 // ---------------------------------------------------------------------------
-
-const agent = createAgent(config, telemetry);
-const { bot } = agent;
 
 let paused = false;
 
-// Action manager manages single-flight actions, timeouts, and cancellations.
-const actionManager = new ActionManager({
-  bot,
-  getState: () => ({
-    active: agent.active,
-    ready: agent.ready,
-    sessionId: agent.sessionId,
-  }),
-  telemetry,
-});
+// The goal the autonomous controller was running when a disconnect hit,
+// so it can be restarted after a reconnect. Null when autonomous mode
+// is not running.
+let autoGoal = null;
+let reconnectAttempts = 0;
+let reconnectTimer = null;
 
-const navigator = createNavigator(bot, actionManager);
-const gatherer = createGatherer(bot, actionManager);
-const crafter = createCrafter(bot, actionManager);
-const equipper = createEquipper(bot, actionManager);
-const eater = createEater(bot, actionManager);
-const placer = createPlacer(bot, actionManager);
-const attacker = createAttacker(bot, actionManager);
-
+// One FailureTracker shared across reconnects: the per-run action budget
+// must survive a disconnect, not silently reset to a fresh allowance.
 const failureTracker = new FailureTracker();
-const survivalController = new SurvivalController({
-  bot,
-  actionManager,
-  primitives: {
-    navigator,
-    gatherer,
-    crafter,
-    equipper,
-    eater,
-    placer,
-    attacker,
-  },
-  telemetry,
-  failureTracker,
-});
 
-// Cancel active actions and stop autonomous controller on death or disconnect to invalidate stale continuations.
-bot.on('death', () => {
-  survivalController.stop('died');
-  actionManager.cancel('died');
-});
+// Mutable stack bindings: every reconnect builds a fresh bot + primitives
+// + controller (nothing in the codebase can rebind a stack to a new bot),
+// so the REPL below always talks to the current stack through these.
+let stack = null;
+let agent;
+let bot;
+let actionManager;
+let navigator;
+let gatherer;
+let crafter;
+let equipper;
+let eater;
+let placer;
+let attacker;
+let survivalController;
 
-bot.on('end', () => {
-  survivalController.stop('disconnected');
-  actionManager.cancel('disconnected');
-});
+function printCommands() {
+  console.log('\nTerminal commands:');
+  console.log('  goto <x> <y> <z> [range] [timeoutSec]  (supports ~dx ~dy ~dz)');
+  console.log('  gather <block_name> [maxDistance]      (find, approach, dig, pick up)');
+  console.log('  mine <x> <y> <z> [timeoutSec]          (mine specific coordinate)');
+  console.log('  craft <item_name> [count]              (craft items using 2x2 or 3x3 grid)');
+  console.log('  equip <item_name> [destination]        (equip item to hand, off-hand, head, torso, legs, feet)');
+  console.log('  unequip [destination]                  (unequip item from slot)');
+  console.log('  eat [food_name] [allow_unsafe]         (consume food to restore hunger/saturation)');
+  console.log('  place <x> <y> <z> [block_name]         (place block at (x, y, z))');
+  console.log('  attack <entity_type> [timeoutSec]      (navigate to and kill food animal)');
+  console.log('  auto [goal]                            (start autonomous survival loop, default: wooden_pickaxe)');
+  console.log('  dryrun [goal] [step|simulate]          (evaluate plan without execution)');
+  console.log('  autostop                               (stop autonomous survival loop)');
+  console.log('  stop                                   (cancel active action)');
+  console.log('  status                                 (show state & current action)');
+  console.log('  pause                                  (cancel action & pause agent)');
+  console.log('  resume                                 (unpause agent)');
+  console.log('  quit                                   (clean shutdown)\n');
+}
+
+/**
+ * Builds (or rebuilds after a disconnect) the whole bot stack and wires
+ * its lifecycle handlers. Called once at startup and again by the
+ * reconnect loop.
+ */
+function bootStack() {
+  stack = buildAgentStack({ config, telemetry, failureTracker });
+  ({
+    agent, bot, actionManager, navigator, gatherer, crafter,
+    equipper, eater, placer, attacker, controller: survivalController,
+  } = stack);
+
+  // Cancel active actions on death to invalidate stale continuations.
+  // The controller stops itself on death (its own _onDeath) and resumes
+  // on respawn; main.js must not stop it a second time here.
+  bot.on('death', () => {
+    actionManager.cancel('died');
+  });
+
+  // Stage 5 v1.1 — auto-reconnect. A disconnect no longer exits the
+  // process: the old stack is torn down and a fresh one is built with
+  // capped exponential backoff, and the autonomous loop restarts if it
+  // was running. Deliberate shutdowns (quit / SIGINT / SIGTERM) set
+  // shuttingDown first, so they never reconnect.
+  bot.on('end', () => {
+    actionManager.cancel('disconnected');
+    if (shuttingDown) return;
+    scheduleReconnect();
+  });
+
+  bot.once('spawn', () => {
+    reconnectAttempts = 0;
+    printCommands();
+    if (autoGoal && !survivalController.active) {
+      survivalController.start(autoGoal, { preserveBudget: true }).then((res) => {
+        console.log(`▶️  Controller restarted after reconnect [${res.controllerRunId}] status=${res.status}`);
+      }).catch((err) => {
+        console.log(`❌ Controller restart after reconnect failed: ${err.message}`);
+      });
+    }
+  });
+}
+
+function scheduleReconnect() {
+  if (shuttingDown || reconnectTimer) return;
+  const delayMs = Math.min(60000, 5000 * (2 ** reconnectAttempts));
+  reconnectAttempts += 1;
+  telemetry.emit({ event: 'reconnect_scheduled', attempt: reconnectAttempts, delayMs });
+  console.log(`🔌 Disconnected — reconnecting in ${delayMs / 1000}s (attempt ${reconnectAttempts})...`);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    if (shuttingDown) return;
+    try { stack.destroy(); } catch { /* old stack already dead */ }
+    bootStack();
+  }, delayMs);
+  if (reconnectTimer.unref) reconnectTimer.unref();
+}
+
+bootStack();
 
 
 // Track run statistics for the final summary.
@@ -146,29 +196,6 @@ const rl = readline.createInterface({
   output: process.stdout,
   terminal: false,
 });
-
-// Print available commands on spawn.
-bot.once('spawn', () => {
-  console.log('\nTerminal commands:');
-  console.log('  goto <x> <y> <z> [range] [timeoutSec]  (supports ~dx ~dy ~dz)');
-  console.log('  gather <block_name> [maxDistance]      (find, approach, dig, pick up)');
-  console.log('  mine <x> <y> <z> [timeoutSec]          (mine specific coordinate)');
-  console.log('  craft <item_name> [count]              (craft items using 2x2 or 3x3 grid)');
-  console.log('  equip <item_name> [destination]        (equip item to hand, off-hand, head, torso, legs, feet)');
-  console.log('  unequip [destination]                  (unequip item from slot)');
-  console.log('  eat [food_name] [allow_unsafe]         (consume food to restore hunger/saturation)');
-  console.log('  place <x> <y> <z> [block_name]         (place block at target coordinate)');
-  console.log('  attack <entity_type> [timeoutSec]      (navigate to and kill food animal)');
-  console.log('  auto [goal]                            (start autonomous survival loop, default: wooden_pickaxe)');
-  console.log('  dryrun [goal] [step|simulate]          (evaluate plan without execution)');
-  console.log('  autostop                               (stop autonomous survival loop)');
-  console.log('  stop                                   (cancel active action)');
-  console.log('  status                                 (show state & current action)');
-  console.log('  pause                                  (cancel action & pause agent)');
-  console.log('  resume                                 (unpause agent)');
-  console.log('  quit                                   (clean shutdown)\n');
-});
-
 
 rl.on('line', async (line) => {
   const trimmed = line.trim();
@@ -439,6 +466,7 @@ rl.on('line', async (line) => {
 
       try {
         const res = await survivalController.start(goal);
+        autoGoal = goal;
         console.log(`▶️  Controller started [${res.controllerRunId}] status=${res.status}`);
       } catch (err) {
         console.log(`❌ Controller start error: ${err.message}`);
@@ -473,6 +501,7 @@ rl.on('line', async (line) => {
     }
 
     case 'autostop': {
+      autoGoal = null;
       await survivalController.stop('user_stopped');
       console.log('🛑 Autonomous survival controller stopped.');
       telemetry.emit({ event: 'command', command: 'autostop' });
@@ -481,6 +510,7 @@ rl.on('line', async (line) => {
 
     case 'stop':
     case 'cancel': {
+      autoGoal = null;
       await survivalController.stop('user_cancel');
       const cancelled = actionManager.cancel('user_cancel');
       if (cancelled) {
@@ -521,6 +551,7 @@ rl.on('line', async (line) => {
     case 'pause': {
       const wasPaused = paused;
       paused = true;
+      autoGoal = null;
       // Stop controller and cancel active action on pause.
       await survivalController.stop('paused');
       const actionCancelled = actionManager.cancel('paused');
@@ -566,6 +597,11 @@ let shuttingDown = false;
 async function shutdown(reason = 'unknown') {
   if (shuttingDown) return;
   shuttingDown = true;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  autoGoal = null;
 
   actionManager.cancel(reason);
 
@@ -607,10 +643,7 @@ function formatDuration(ms) {
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-// Handle the bot disconnect so the process exits instead of hanging.
-bot.on('end', () => {
-  if (!shuttingDown) {
-    shutdown('disconnect');
-    process.exitCode = 1;
-  }
-});
+// NOTE (Stage 5 v1.1): there used to be a bot.on('end') handler here that
+// shut the process down on any disconnect. It is gone on purpose: the
+// 'end' handler wired in bootStack() now schedules an auto-reconnect
+// instead, and only a deliberate shutdown (quit / SIGINT / SIGTERM) exits.

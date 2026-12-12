@@ -10,7 +10,21 @@ SERVER_DIR="$BASE/server"
 REPO="$BASE/repo"
 RUNS="$BASE/runs"
 JAVA="$BASE/tools/jdk-21.0.13.1+2/bin/java"
-MATRIX="$RUNS/stage5_matrix.json"
+# Stage 5 v1.1: matrix file and run-output base are overridable so v1.1
+# results never overwrite v1 (defaults keep the v1 behaviour).
+MATRIX="${MATRIX_FILE:-$RUNS/stage5_matrix.json}"
+RUN_BASE="${RUN_BASE:-$RUNS}"
+
+# Stage 5 v1.1 harness gate: fail fast if any script has a syntax error.
+# v1 shipped a broken harness (line-1009 unterminated regex) that aborted
+# the first matrix attempt with no bot run at all.
+echo "Pre-flight: node --check over all scripts (npm run check)"
+if ! (cd "$REPO" && npm run check > "$RUN_BASE/check-v11.log" 2>&1); then
+  echo "PRE-FLIGHT FAILED: a script does not parse — see $RUN_BASE/check-v11.log"
+  cat "$RUN_BASE/check-v11.log"
+  exit 1
+fi
+echo "Pre-flight passed."
 
 ORDER="plains forest desert savanna mountainous"
 N=0
@@ -40,8 +54,11 @@ start_server_for_seed() {
 }
 
 seed_for() {
+  # Stage 5 v1.1: seeds always come from the shared verified file, not
+  # derived from the matrix path (that broke when MATRIX_FILE pointed at
+  # runs/v1.1/stage5_matrix_v1_1.json).
   node -e "
-const d=require('$MATRIX'.replace('stage5_matrix','seeds'));
+const d=require('$RUNS/seeds.json');
 console.log(d.found['$1'].seed);
 "
 }
@@ -63,14 +80,14 @@ m.runs['S$IDX']={biome:'$BIOME',seed:null,status:'missing_seed'}; fs.writeFileSy
     continue
   fi
   echo "===== S$IDX $BIOME seed=$SEED ====="
-  echo "S$IDX $BIOME seed=$SEED status=running started=$(date -u +%FT%TZ)" >> "$RUNS/milestones.log"
+  echo "S$IDX $BIOME seed=$SEED status=running started=$(date -u +%FT%TZ)" >> "$RUN_BASE/milestones.log"
   if ! start_server_for_seed "$SEED"; then
     node -e "
 const fs=require('fs'); const m=JSON.parse(fs.readFileSync('$MATRIX','utf8'));
 m.runs['S$IDX']={biome:'$BIOME',seed:'$SEED',status:'infra_server_failed'}; fs.writeFileSync('$MATRIX',JSON.stringify(m,null,2));"
     continue
   fi
-  OUTDIR="$RUNS/S${IDX}-${BIOME}"
+  OUTDIR="$RUN_BASE/S${IDX}-${BIOME}"
   mkdir -p "$OUTDIR"
   cd "$REPO"
   # Snapshot pre-existing evidence dirs: the repo ships with old Stage 4
@@ -107,7 +124,7 @@ m.runs['S$IDX']=r;
 fs.writeFileSync('$MATRIX',JSON.stringify(m,null,2));
 console.log('S$IDX result:', r.status, 'gates', r.passedGates+'/'+r.totalGates, 'harnessExit', $HARNESS_EXIT);
 "
-  echo "S$IDX $BIOME seed=$SEED status=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$MATRIX','utf8')).runs['S$IDX'].status)") finished=$(date -u +%FT%TZ)" >> "$RUNS/milestones.log"
+  echo "S$IDX $BIOME seed=$SEED status=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$MATRIX','utf8')).runs['S$IDX'].status)") finished=$(date -u +%FT%TZ)" >> "$RUN_BASE/milestones.log"
   stop_server
 done
 

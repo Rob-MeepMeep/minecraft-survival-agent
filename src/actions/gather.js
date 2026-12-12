@@ -270,6 +270,12 @@ function computeInventoryDelta(before, after) {
  * @returns {import('prismarine-block').Block | null}
  */
 function findSafeBlock(bot, matcher, maxDistance = 16, failureTracker = null, options = {}) {
+  // Stage 5 v1.1: a bot without findBlock (mock bots, or a bot whose world
+  // is not loaded yet) must get null, not a thrown TypeError — the planner
+  // calls this during blocked-goal fallback planning, and a throw there
+  // escapes the controller tick.
+  if (!bot || typeof bot.findBlock !== 'function') return null;
+
   // If gathering dirt or grass_block without an explicit elevationRange, do a two-pass search:
   // Pass 1: immediate walkable ground elevation [-2, 2]
   // Pass 2: safe traversable elevation [-6, 4] (allows stepping down off trees/ledges to ground)

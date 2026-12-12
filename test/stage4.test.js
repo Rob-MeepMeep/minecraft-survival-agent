@@ -233,6 +233,10 @@ test('Stage 4 — Bounded Dawn Wait and Exit Blocked Failure', async () => {
     await controller.start('leave_shelter');
     await new Promise(r => setTimeout(r, 60));
 
+    // Stage 5 v1.1: the first exit-blocked expiry attempts a bounded
+    // recovery instead of going terminal, so spend the recovery budget
+    // first to exercise the terminal path.
+    controller._unsafeRecoveryAttempts = 2;
     // Trigger ticks until exitTimeoutMs expires
     controller._dawnWaitStartTime = Date.now() - 150; // force timeout expiry
     await controller._tick(controller.currentRunId);
@@ -241,6 +245,69 @@ test('Stage 4 — Bounded Dawn Wait and Exit Blocked Failure', async () => {
     assert.strictEqual(controller.shelterSafetyClaim, false);
     const stopEvent = events.find(e => e.event === 'controller_stop' && e.reason === 'exit_blocked');
     assert.ok(stopEvent, 'Expected exit_blocked controller_stop event');
+  } finally {
+    delete process.env.SHELTER_BLUEPRINT_PATH;
+    try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
+  }
+});
+
+test('Stage 5 v1.1 — first exit-blocked expiry attempts recovery instead of going terminal', async () => {
+  const tmpBp = path.join(process.cwd(), `.test_bp_dawn_v11_${Date.now()}.json`);
+  process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
+
+  try {
+    const events = [];
+    const telemetry = { emit: (e) => events.push(e) };
+    const center = { x: 10, y: 64, z: 10 };
+    const blueprint = createShelterBlueprint(center, { x: 0, y: 0, z: 1 }, 'dirt');
+    blueprint.buildState = 'waiting';
+    saveBlueprint(blueprint);
+
+    // Bot surrounded by creepers on all 4 landings
+    const bot = {
+      blockAt: () => ({ name: 'dirt', boundingBox: 'block' }),
+      entity: { position: new Vec3(10.5, 64, 10.5) },
+      entities: {
+        1: { id: 1, name: 'creeper', type: 'creeper', position: new Vec3(10, 64, 12) },
+        2: { id: 2, name: 'creeper', type: 'creeper', position: new Vec3(10, 64, 8) },
+        3: { id: 3, name: 'creeper', type: 'creeper', position: new Vec3(12, 64, 10) },
+        4: { id: 4, name: 'creeper', type: 'creeper', position: new Vec3(8, 64, 10) },
+      },
+      inventory: { items: () => [{ name: 'bread', count: 2 }] },
+      food: 20,
+      health: 20,
+      time: { timeOfDay: 23100, age: 30000 },
+    };
+
+    const controller = new SurvivalController({
+      bot,
+      actionManager: { isBusy: false },
+      telemetry,
+      options: {
+        dawnWaitTimeoutMs: 50,
+        exitTimeoutMs: 100,
+      },
+    });
+
+    await controller.start('leave_shelter');
+    await new Promise(r => setTimeout(r, 60));
+
+    controller._dawnWaitStartTime = Date.now() - 150; // force timeout expiry
+    await controller._tick(controller.currentRunId);
+
+    // First expiry: recovery attempt, not terminal.
+    assert.strictEqual(controller.status, 'running');
+    assert.strictEqual(controller._unsafeRecoveryAttempts, 1);
+    const recovery = events.find(e => e.event === 'controller_unsafe_recovery');
+    assert.ok(recovery, 'Expected controller_unsafe_recovery on first exit-blocked expiry');
+    assert.strictEqual(recovery.trigger, 'exit_blocked');
+    assert.ok(!events.some(e => e.event === 'controller_stop' && e.reason === 'exit_blocked'),
+      'No exit_blocked stop event while recovery is still available');
+
+    // Stop the controller so the recovery-scheduled tick does not fire
+    // after the test ends.
+    controller.active = false;
+    if (controller.tickTimer) clearTimeout(controller.tickTimer);
   } finally {
     delete process.env.SHELTER_BLUEPRINT_PATH;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
@@ -447,6 +514,11 @@ test('Recovery 3: daytime threat evasion suspends goal, selects validated safe d
   const resumed = events.find(e => e.event === 'controller_goal_resumed');
   assert.ok(resumed, 'Expected controller_goal_resumed event');
   assert.strictEqual(resumed.goal, 'stone_pickaxe');
+
+  // Stage 5 v1.1: stop the controller so its scheduled tick does not fire
+  // after the test ends (a tick here plans against this mock bot, whose
+  // world has no findBlock).
+  await controller.stop('test_cleanup');
 });
 
 test('Recovery 4: larger detection range for ranged mobs (pillagers/skeletons) than melee mobs (zombies/creepers)', () => {
@@ -568,4 +640,8 @@ test('Recovery 6: repeated threat events do not duplicate goal-stack frames or c
   // Should exhaust flee attempts and safely resume goal without infinite loop!
   assert.strictEqual(controller.currentGoal, 'stone_pickaxe', 'Should exhaust flee attempts and resume stack goal');
   assert.strictEqual(controller.goalStack.length, 0);
+
+  // Stage 5 v1.1: stop the controller so its scheduled tick does not fire
+  // after the test ends.
+  await controller.stop('test_cleanup');
 });

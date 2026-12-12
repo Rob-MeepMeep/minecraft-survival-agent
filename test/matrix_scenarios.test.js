@@ -213,19 +213,34 @@ test('Matrix Scenario 4 — Controlled Shelter Breach Recovery (Instant Night Br
   controller.currentGoal = 'wait_out_night';
   controller.shelterSafetyClaim = true;
 
-  // Simulate block broken in shelter wall at night
+  // Simulate block broken in shelter wall at night.
+  // Stage 5 v1.1: the first breach attempts a bounded recovery instead of
+  // going terminal — the run gets a chance to re-plan the shelter phase.
   const breachPos = new Vec3(21, 64, 20);
   controller._handleShelterBreach(breachPos, 'creeper_explosion', 'breach-run');
 
   assert.strictEqual(controller.shelterSafetyClaim, false, 'Shelter safety claim must be revoked on breach');
   assert.strictEqual(controller.breachDetected, true, 'breachDetected must be true');
-  assert.strictEqual(controller.status, 'failed_unsafe', 'Night breach must transition to failed_unsafe');
-  assert.strictEqual(controller.active, false, 'Controller must halt active progression');
+  assert.strictEqual(controller.status, 'running', 'First night breach must attempt recovery, not go terminal');
+  assert.strictEqual(controller.active, true, 'Controller must stay active during recovery');
+  assert.strictEqual(controller._unsafeRecoveryAttempts, 1, 'One recovery attempt must be recorded');
+  assert.ok(events.some(e => e.event === 'controller_unsafe_recovery'),
+    'Expected controller_unsafe_recovery on first night breach');
 
   // Verify blueprint was updated to remove broken coordinate
   const updatedBp = loadBlueprint();
   const hasBreachCoord = updatedBp.verifiedCoordinates.includes(`${breachPos.x},${breachPos.y},${breachPos.z}`);
   assert.strictEqual(hasBreachCoord, false, 'Breached coordinate must be removed from verified coordinates');
+
+  // With the recovery budget spent, a further breach goes terminal.
+  controller._unsafeRecoveryAttempts = 2;
+  controller._handleShelterBreach(breachPos, 'creeper_explosion', 'breach-run');
+
+  assert.strictEqual(controller.status, 'failed_unsafe', 'Night breach must transition to failed_unsafe once the recovery budget is spent');
+  assert.strictEqual(controller.active, false, 'Controller must halt active progression');
+
+  // Prevent the recovery-scheduled tick from firing after the test ends.
+  if (controller.tickTimer) clearTimeout(controller.tickTimer);
 
   clearBlueprint();
 });

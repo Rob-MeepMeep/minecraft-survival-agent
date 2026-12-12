@@ -20,3 +20,12 @@ artifacts/stage5-runs/**
 !artifacts/stage5-runs/stress/
 !artifacts/stage5-runs/stress/*
 !artifacts/stage5-runs/milestones.log
+!artifacts/stage5-runs-v1.1/
+artifacts/stage5-runs-v1.1/**
+!artifacts/stage5-runs-v1.1/*/
+!artifacts/stage5-runs-v1.1/*/*.json
+!artifacts/stage5-runs-v1.1/*/*.gz
+!artifacts/stage5-runs-v1.1/stress/
+!artifacts/stage5-runs-v1.1/stress/*
+!artifacts/stage5-runs-v1.1/milestones.log
+!artifacts/stage5-runs-v1.1/stage5_matrix_v1_1.json

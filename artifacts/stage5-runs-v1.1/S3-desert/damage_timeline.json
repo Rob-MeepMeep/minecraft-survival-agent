@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp": "2026-12-12T10:31:16.345Z",
+    "timeOfDay": 22419,
+    "worldAge": 22419,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "failed_unsafe",
+    "damageAmount": 4.17,
+    "previousHealth": 20,
+    "currentHealth": 15.83,
+    "position": {
+      "x": -33.5,
+      "y": 67,
+      "z": -7.55
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-12T10:31:30.461Z",
+    "timeOfDay": 22699,
+    "worldAge": 22699,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 4,
+    "previousHealth": 20,
+    "currentHealth": 16,
+    "position": {
+      "x": -59.56,
+      "y": 63,
+      "z": -14.34
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]
