@@ -3,6 +3,88 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v1.4 — 13 Dec 2026
+
+- Bot fixes, all with WHY comments citing the v1.3 run evidence:
+  1. Crafting-table fallback (S5 killer): the planner now consults the
+     navigate blacklist before issuing a navigate-to-table intent, so a
+     table the bot has failed to reach 3+ times is never navigated to
+     again — the bot gathers logs and crafts a fresh table where it
+     stands instead. Plus: a navigate that fails in under 100 ms no
+     longer consumes action budget (S5's navigates failed in ~40 ms
+     without the bot moving, yet each STARTED navigate consumed budget
+     until 331 of them exhausted the 300-action cap in ~60 s). The
+     failure is still recorded, so the blacklist accrues. The action cap
+     is NOT raised (Rob's decision, 12 Dec 2026): fix the waste, not
+     the cap.
+  2. Flee guard (S4 killer): in daylight, flee on proximity only for an
+     imminent threat (nearest hostile within 10 m — a creeper about to
+     fuse, a pillager/skeleton already in range); beyond 10 m, flee only
+     when actually damaged. Damage still always flees; the threat-only
+     trigger stays at night. The 10 m line keeps the Stage 4 Recovery
+     3/6 behaviour (pillager at 8 m, creeper at 4 m still flee on
+     proximity). **The guard applies to BOTH flee triggers**: 0B (idle)
+     and section 1 (busy-branch preemption). The first draft only guarded
+     0B, and the S4 validation run repeated the v1.3 pattern within 2
+     minutes (58 evade intents, HP 20/20, flee_threat for the whole first
+     10%, zero damage) — section 1 is the trigger that actually fired in
+     S4 v1.3 (the 18:39:02Z preemption cancelling a craft), so it was
+     guarded too, the validation was aborted, and it is being re-run.
+     Matrix Scenario 1 was updated to the new behaviour: a skeleton at
+     15 m in daylight no longer interrupts work until it lands a hit,
+     then the damage preempts immediately (the evasion itself is
+     unchanged). And failed flee destinations are no longer cleared when
+     flee ends by exhaustion — S4 v1.3 spun 227 evade intents re-trying
+     the same unreachable destinations; the blacklist now survives for
+     the run and is cleared only when the threat genuinely clears.
+  3. Post-exit threat response (S1 killer): the controller no longer
+     stops when the primary goal completes after the night is survived
+     (S1 v1.3 completed at 18:10:42.456, stopped 1 ms later, and the bot
+     stood idle while a hostile hit it −3 HP/s until death at 18:11:14
+     with no reaction — no tick loop was running). It now switches to
+     observe_daylight, keeping the tick loop, damage check and threat
+     preemption live until the harness ends the run at 24,000 ticks.
+     Pre-night completion is unchanged.
+  4. Drowning burst (S2 killer): the entityHurt handler now reacts
+     synchronously with the damage packet — a real HP drop cancels the
+     in-flight action and forces an immediate tick, instead of waiting
+     up to 100 ms for the next tick (S2 v1.3: 8 hits in a 31 ms wall-time
+     burst while a gather was in flight; the tick loop never got a
+     chance to preempt before the connection died). Fleeing and shelter
+     goals are excluded (the flee navigate IS the escape; shelter damage
+     is owned by the breach handler).
+- Refinement found by the test suite: the first draft of Fix 2
+  (daylight flee only on damage, no exceptions) broke two Stage 4
+  tests — Recovery 3 (pillager at 8 m) and Recovery 6 (creeper at 4 m).
+  Both encode the designed behaviour that a close ranged/explosive
+  threat in daylight must flee on proximity; waiting for the damage
+  there means taking a crossbow volley / the full explosion. The 10 m
+  imminent line above is the fix, backed by the S4 snapshots (no
+  threats within 16 m 5 s before or after the flee — the trigger was a
+  transient edge-of-range mob, most plausibly a burning undead at dawn).
+- Tests 292/292 (was 278/278); `npm run check` clean. New
+  `test/v1_4_fixes.test.js` (14 tests, incl. 3 for the section-1
+  busy-branch flee guard); `test/matrix_scenarios.test.js` Scenario 1
+  updated to the v1.4 flee rule (see Fix 2 above).
+- Result: matrix **1/5** (S1 plains 15/15 PASS — first clean plains pass in
+  Stage 5; S2 forest 8/15, infra abort on EPIPE at 1,820 ticks, same as
+  v1.3, bot healthy; S3 desert 14/15, only Tool Progression — the known
+  stone gap, out of scope; S4 savanna 9/15, the flee loop returned in a
+  new form — 1,197 evade intents, bot ping-ponged in a ~4x4 area all day
+  and never worked; S5 mountainous 9/15, the table loop is gone but the
+  shelter-return navigate has the same shape and tripped failed_unsafe
+  at dusk). Every seed improved or held except S5 (10/15 → 9/15).
+  S4 validation before the matrix was 13/15: the flee cycle was broken
+  (16 evades) but one −18.77 hit (most likely a point-blank creeper
+  explosion, not the ledge fall the v1.3 report assumed) cost both
+  health gates. Full per-run root causes in `STAGE_5_REPORT.md`.
+- Both stress tests PASSED (death: died 63.8 s, respawned 64.2 s, 33
+  actions after; disconnect: disconnected 98.8 s, reconnected 145.9 s,
+  13 actions after). A VM restart killed the combined stress script
+  between the two tests; the disconnect test was re-run alone and
+  passed.
+- Pushed to main as [to be added].
+
 ## Stage 5 v1.3 — 12 Dec 2026
 
 - Bot fixes: stone craft handoff (planner navigates back to a placed
@@ -39,9 +121,12 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   default paths; it overwrote `runs/S1-plains/harness.log` (v1 S1
   harness log lost; v1 evidence `result.json` survives) — never pass
   stray arguments to `run-matrix.sh`.
-- Pushed to main as [to be added] (text files; the telemetry /
-  transcript `.gz` files stay local — the GitHub connector takes
-  UTF-8 only).
+- Pushed to main as `1117438a0891e46837b5b753d31e68471dcd3254` (270 text
+  files; the telemetry / transcript `.gz` files stay local — the GitHub
+  connector takes UTF-8 only). Note: the pushed snapshot's own
+  copy of this file still says "[to be added]" for the SHA line — a
+  snapshot cannot contain its own push SHA; this line was filled in
+  locally afterwards (local commit `d54e7f9`, amended).
 
 ## Stage 4 — signed off 28 Sep 2026
 

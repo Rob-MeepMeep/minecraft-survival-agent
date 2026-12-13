@@ -1,0 +1,18 @@
+{
+  "totalAttempted": 104,
+  "succeeded": 93,
+  "failed": 11,
+  "actions": {
+    "gather": 47,
+    "craft": 9,
+    "place": 26,
+    "equip": 1,
+    "navigate": 21
+  },
+  "failures": {
+    "gather:could_not_reach_block": 2,
+    "gather:drop_not_collected": 1,
+    "gather:hostile_threat_nearby": 5,
+    "navigate:hostile_threat_nearby": 3
+  }
+}

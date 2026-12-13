@@ -1484,14 +1484,30 @@ class GoalPlanner {
               const farTable = findNearbyCraftingTable(bot, 128, failureTracker);
               if (farTable) {
                 const targetKey = FailureTracker.makeKey('navigate', farTable.position);
-                return {
-                  status: 'action_required',
-                  action: 'navigate',
-                  args: [farTable.position.x, farTable.position.y, farTable.position.z, 2],
-                  reason: 'navigate_to_crafting_table',
-                  details: { table: farTable.position },
-                  targetKey,
-                };
+                // Stage 5 v1.4 — do NOT navigate to a table the bot has
+                // already failed to reach 3+ times. S5 v1.3 dispatched 280
+                // navigates to the same table at (9,66,-116) in ~59 s
+                // (19:03:55–19:04:54Z), each failing in ~40 ms through
+                // impassable mountain terrain; every one STARTED, so all
+                // 331 navigates consumed the 300-action budget in ~60 s and
+                // the controller stopped with the bot idle. The failure is
+                // recorded under this navigate targetKey by _dispatchAction,
+                // so isBlacklisted() is the guard the v1.3 branch never
+                // consulted (findNearbyCraftingTable only checks a different
+                // 'crafting_table:' cooldown key). Blacklisted here, the
+                // planner falls through to gathering logs within 32 blocks
+                // or blocked, and the next ticks craft a fresh table where
+                // the bot stands instead of walking back to the old one.
+                if (!failureTracker || !failureTracker.isBlacklisted(targetKey)) {
+                  return {
+                    status: 'action_required',
+                    action: 'navigate',
+                    args: [farTable.position.x, farTable.position.y, farTable.position.z, 2],
+                    reason: 'navigate_to_crafting_table',
+                    details: { table: farTable.position },
+                    targetKey,
+                  };
+                }
               }
             }
             // Stage 5 v1.1 — same never-start trap as gather_logs_for_planks

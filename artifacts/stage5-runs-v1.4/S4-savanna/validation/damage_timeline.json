@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-12-13T01:52:06.693Z",
+    "timeOfDay": 2519,
+    "worldAge": 2519,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 18.77,
+    "previousHealth": 20,
+    "currentHealth": 1.23,
+    "position": {
+      "x": 41.81,
+      "y": 73.32,
+      "z": 91.47
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  }
+]

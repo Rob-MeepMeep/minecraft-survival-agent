@@ -1,0 +1,16 @@
+{
+  "totalAttempted": 99,
+  "succeeded": 56,
+  "failed": 42,
+  "actions": {
+    "gather": 77,
+    "place": 18,
+    "navigate": 4
+  },
+  "failures": {
+    "gather:block_not_broken": 7,
+    "gather:drop_not_collected": 16,
+    "gather:could_not_reach_block": 17,
+    "gather:hostile_threat_nearby": 2
+  }
+}

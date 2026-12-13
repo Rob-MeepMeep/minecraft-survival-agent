@@ -1,0 +1,19 @@
+{
+  "totalAttempted": 890,
+  "succeeded": 44,
+  "failed": 846,
+  "actions": {
+    "gather": 78,
+    "navigate": 812
+  },
+  "failures": {
+    "gather:drop_not_collected": 1,
+    "gather:unsafe_pit_hazard": 6,
+    "gather:hostile_threat_nearby": 30,
+    "navigate:Exceeded timeout of 6000ms": 3,
+    "gather:could_not_reach_block": 7,
+    "navigate:No path to the goal!": 111,
+    "gather:cannot_dig_block": 2,
+    "navigate:destination_distance_exceeded": 686
+  }
+}

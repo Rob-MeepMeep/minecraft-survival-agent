@@ -1,0 +1,72 @@
+[
+  {
+    "timestamp": "2026-12-13T03:23:11.325Z",
+    "timeOfDay": 3779,
+    "worldAge": 3779,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 3.67,
+    "previousHealth": 20,
+    "currentHealth": 16.33,
+    "position": {
+      "x": -34.48,
+      "y": 106,
+      "z": 46.5
+    },
+    "attacker": {
+      "id": 110,
+      "name": "skeleton",
+      "position": {
+        "x": -40.83,
+        "y": 105,
+        "z": 50.01
+      },
+      "distance": 7.32
+    },
+    "nearbyThreats": [
+      {
+        "id": 110,
+        "name": "skeleton",
+        "distance": 7.32
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T03:23:16.508Z",
+    "timeOfDay": 3879,
+    "worldAge": 3879,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 3.5,
+    "previousHealth": 17.33,
+    "currentHealth": 13.83,
+    "position": {
+      "x": -38.57,
+      "y": 105.54,
+      "z": 35.52
+    },
+    "attacker": {
+      "id": 110,
+      "name": "skeleton",
+      "position": {
+        "x": -44.54,
+        "y": 105.42,
+        "z": 48.3
+      },
+      "distance": 14.11
+    },
+    "nearbyThreats": [
+      {
+        "id": 110,
+        "name": "skeleton",
+        "distance": 14.11
+      }
+    ],
+    "reason": "tick",
+    "healthState": "warning"
+  }
+]

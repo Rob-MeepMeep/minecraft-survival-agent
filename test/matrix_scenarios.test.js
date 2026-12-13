@@ -21,6 +21,16 @@ const {
 } = require('../src/actions/shelter');
 
 test('Matrix Scenario 1 — Early Ranged Hostile (Skeleton / Pillager at 16m)', async () => {
+  // Stage 5 v1.4 — this scenario's expectation changed with the flee guard.
+  // S4 v1.3 fled on mere threat proximity at TOD 1279 with HP 20/20, walked
+  // off a ledge (-18.9 fall), then spent the day re-fleeing (227 evade
+  // intents): a distant daylight threat that has not landed a hit is not
+  // urgent danger. A skeleton at 15 m in daylight must NOT interrupt work
+  // until it actually shoots the bot — then the damage preempts immediately
+  // (and Fix 4's synchronous hurt handler cancels even faster). The evasion
+  // itself is unchanged: once damage lands, the in-flight action is
+  // cancelled, the goal switches to flee_threat, and the original goal is
+  // saved on the stack.
   const events = [];
   const telemetry = { emit: (e) => events.push(e) };
   const failureTracker = new FailureTracker();
@@ -63,9 +73,16 @@ test('Matrix Scenario 1 — Early Ranged Hostile (Skeleton / Pillager at 16m)', 
   controller.currentRunId = 'ranged-test-run';
   controller.currentGoal = 'wooden_pickaxe';
 
+  // Part 1: distant daylight threat, no damage — work must NOT be interrupted.
+  await controller._tick('ranged-test-run');
+  assert.strictEqual(cancelledAction, null, 'A distant daylight threat that has not hit the bot must not cancel in-flight work');
+  assert.strictEqual(controller.currentGoal, 'wooden_pickaxe', 'Goal must stay on progression until the threat lands a hit');
+
+  // Part 2: the skeleton's arrow lands — damage must preempt immediately.
+  bot.health = 18;
   await controller._tick('ranged-test-run');
 
-  assert.strictEqual(cancelledAction, 'hostile_threat_nearby', 'In-flight gathering must be cancelled by early ranged threat');
+  assert.strictEqual(cancelledAction, 'hostile_threat_nearby', 'In-flight gathering must be cancelled once the ranged threat lands a hit');
   assert.strictEqual(controller.currentGoal, 'flee_threat', 'Goal must switch to flee_threat');
   assert.strictEqual(controller.goalStack[0].goal, 'wooden_pickaxe', 'Original progression goal must be saved on stack');
 

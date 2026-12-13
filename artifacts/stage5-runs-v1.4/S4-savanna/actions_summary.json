@@ -1,0 +1,17 @@
+{
+  "totalAttempted": 1215,
+  "succeeded": 1205,
+  "failed": 9,
+  "actions": {
+    "gather": 10,
+    "craft": 6,
+    "place": 1,
+    "equip": 1,
+    "navigate": 1197
+  },
+  "failures": {
+    "gather:hostile_threat_nearby": 7,
+    "navigate:Exceeded timeout of 6000ms": 1,
+    "navigate:Took to long to decide path to goal!": 1
+  }
+}

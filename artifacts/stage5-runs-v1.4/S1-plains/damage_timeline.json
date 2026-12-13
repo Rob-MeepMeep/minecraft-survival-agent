@@ -1,0 +1,37 @@
+[
+  {
+    "timestamp": "2026-12-13T02:31:26.056Z",
+    "timeOfDay": 23279,
+    "worldAge": 23279,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2.5,
+    "previousHealth": 20,
+    "currentHealth": 17.5,
+    "position": {
+      "x": 204.68,
+      "y": 64,
+      "z": 524.68
+    },
+    "attacker": {
+      "id": 2131,
+      "name": "skeleton",
+      "position": {
+        "x": 218.37,
+        "y": 67,
+        "z": 532.82
+      },
+      "distance": 16.21
+    },
+    "nearbyThreats": [
+      {
+        "id": 2131,
+        "name": "skeleton",
+        "distance": 16.21
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]

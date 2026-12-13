@@ -407,11 +407,33 @@ class SurvivalController {
       if (this.active) this.stop('disconnected');
     };
 
-    // Attach entityHurt listener for damage recording
+    // Attach entityHurt listener for damage recording AND immediate reaction.
     this._onEntityHurt = (entity) => {
       if (!this.active || !this.bot) return;
       if (entity === this.bot.entity) {
-        this._checkAndRecordDamage('entity_hurt_event');
+        // Stage 5 v1.4 — react synchronously with the damage packet, do not
+        // wait for the next 100 ms tick. S2 v1.3: 8 damage hits arrived in a
+        // 31 ms wall-time burst (18:15:23.394–.425Z) while a gather was in
+        // flight; the tick-start HP check alone never got a chance to
+        // preempt — the connection died ~230 ms later and the harness
+        // aborted on the stall. Damage can arrive faster than the tick
+        // interval (and the tick loop can be frozen inside the 0A flee
+        // navigate await for up to 6 s), so a real HP drop now cancels the
+        // in-flight action and forces an immediate tick, which runs the
+        // damage/threat preemption. Fleeing is excluded — the flee navigate
+        // IS the escape, cancelling it would stop the getaway — and so are
+        // shelter goals / the shelter safety claim, whose damage is owned by
+        // the breach handler, not by fleeing.
+        const record = this._checkAndRecordDamage('entity_hurt_event');
+        if (record && this.currentGoal !== 'flee_threat' && !this.shelterSafetyClaim) {
+          const isShelterGoal = this.currentGoal === 'build_shelter' ||
+            this.currentGoal === 'wait_out_night' ||
+            this.currentGoal === 'leave_shelter';
+          if (!isShelterGoal && this.actionManager?.isBusy) {
+            this.actionManager.cancel('damage_received');
+            this._scheduleTick(0, this.currentRunId);
+          }
+        }
       }
     };
 
@@ -1019,7 +1041,25 @@ class SurvivalController {
       if (!isShelterGoal && !this.shelterSafetyClaim && this.bot?.entities && this.bot?.entity?.position) {
         const threats = this._getNearbyThreats(14.0);
 
-        if (threats.length > 0 || tookDamage) {
+        // Stage 5 v1.4 — the SAME flee guard as 0B below: in daylight, a
+        // nearby threat preempts an in-flight action ONLY if it is imminent
+        // (nearest hostile within 10 m) or the bot was actually damaged.
+        // This branch is the one that fired in S4 v1.3 — the 18:39:02Z
+        // preemption that cancelled a craft and started the all-day flee —
+        // and the first draft of Fix 2 only guarded 0B (the idle trigger),
+        // so the S4 v1.4 validation run repeated the pattern within 2
+        // minutes: 58 evade intents, HP 20/20 throughout, goal flee_threat
+        // for the whole first 10% of the run, zero damage. A distant
+        // daylight threat is not urgent danger: the action finishes, and if
+        // the threat then lands a hit, tookDamage preempts immediately
+        // (and Fix 4's synchronous hurt handler cancels even faster).
+        const tod = this.bot?.time?.timeOfDay ?? null;
+        const isDaylight = tod !== null && (tod < 12000 || tod >= 23000);
+        const nearestThreatDist = threats.length > 0
+          ? this.bot.entity.position.distanceTo(threats[0].position)
+          : null;
+        const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= 10;
+        if (tookDamage || (threats.length > 0 && (!isDaylight || imminentThreat))) {
           const actionName = this.actionManager.currentAction?.actionName;
           const isEvading = this.currentGoal === 'flee_threat' && actionName === 'navigate';
           if (!isEvading) {
@@ -1115,7 +1155,15 @@ class SurvivalController {
       const isCleared = threats.length === 0 && !recentDamage && fleeAttempts >= 1;
 
       if (isCleared || fleeAttempts >= 10) {
-        if (this._failedFleeTargets) this._failedFleeTargets.clear();
+        // Stage 5 v1.4 — only clear the failed-destination blacklist when
+        // the threat genuinely cleared. On exhaustion the destinations
+        // FAILED (unreachable); clearing here re-proposed the same ones
+        // next cycle — S4 v1.3 spun 227 evade intents re-trying unreachable
+        // flee destinations all day. Keeping them blacklisted for the run
+        // is safe: candidates are generated near the bot's current position,
+        // so a stale entry is simply never proposed again, while a fresh
+        // flee cycle is forced to pick somewhere new.
+        if (isCleared && this._failedFleeTargets) this._failedFleeTargets.clear();
         this._fleeCooldownUntil = Date.now() + 2000;
         if (this.goalStack.length > 0) {
           const restored = this.goalStack.pop();
@@ -1256,7 +1304,31 @@ class SurvivalController {
       const threats = this._getNearbyThreats(16.0);
       const canFlee = !this._fleeCooldownUntil || Date.now() >= this._fleeCooldownUntil || tookDamage;
 
-      if ((threats.length > 0 && canFlee) || tookDamage) {
+      // Stage 5 v1.4 — flee guard: in daylight, flee on mere proximity ONLY
+      // for an imminent threat (nearest hostile within 10 m — a creeper
+      // about to fuse, a pillager/skeleton already in range). Beyond 10 m,
+      // flee ONLY when actually damaged. S4 v1.3 fled on threat proximity
+      // at TOD 1279 with HP 20/20, walked off a ledge 58 s later (single
+      // -18.9 fall at 18:40:02Z, no attacker, no threats nearby), then spent
+      // the day stuck in flee_threat at critical HP — 227 evade intents in
+      // the run. The trigger was transient: the snapshots 5 s before and
+      // after the flee list no threats within 16 m, and a creeper only shows
+      // at 11 m a minute later — an edge-of-range mob (a burning undead at
+      // dawn fits: it dies within seconds) that the bot then kept
+      // re-fleeing from all day as new mobs wandered into the 16 m radius.
+      // Daytime hostiles (zombies/skeletons burn, spiders go neutral)
+      // rarely justify abandoning the goal from beyond 10 m; damage still
+      // always flees, and the threat-only trigger stays at night, when the
+      // bot may be caught outside the shelter. The 10 m line is deliberate:
+      // it keeps the Stage 4 Recovery 3/6 behaviour (pillager at 8 m,
+      // creeper at 4 m must still flee on proximity — waiting for the damage
+      // there means taking a crossbow volley / the full explosion).
+      const isDaylight = timeOfDay !== null && (timeOfDay < 12000 || timeOfDay >= 23000);
+      const nearestThreatDist = threats.length > 0 && this.bot.entity?.position
+        ? this.bot.entity.position.distanceTo(threats[0].position)
+        : null;
+      const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= 10;
+      if ((threats.length > 0 && canFlee && (!isDaylight || imminentThreat)) || tookDamage) {
         const nearest = threats[0];
         const nearestDist = nearest ? this.bot.entity.position.distanceTo(nearest.position) : null;
 
@@ -1735,6 +1807,34 @@ class SurvivalController {
         }
       }
 
+      // Stage 5 v1.4 — do NOT stop when the primary goal completes after
+      // the night is survived. S1 v1.3: stone_pickaxe completed at
+      // 18:10:42.456, the controller stopped reason=completed 1 ms later,
+      // and the bot stood idle outside the shelter while a hostile hit it
+      // -3 HP/s from 18:11:07 until death at 18:11:14 — no damage telemetry,
+      // no preemption, no flee, because no tick loop was running to detect
+      // any of it. The harness ends the run itself at 24,000 ticks
+      // (stop('verification_completed')), so nothing requires the controller
+      // to stop here. Switch to observe_daylight instead: the planner
+      // returns 'waiting' for it and section 7B keeps the tick loop alive,
+      // so the tick-start damage check and the threat/damage preemption
+      // stay live until the run ends. Pre-night completion is untouched:
+      // the branch above still routes to reserve/food/observe, and the
+      // stop below still applies when the night has not been survived.
+      if (this.milestones.nightSurvived) {
+        this.currentGoal = 'observe_daylight';
+        this.telemetry?.emit({
+          event: 'controller_post_completion_watch',
+          controllerRunId: runId,
+          generation: this.generation,
+          goal: this.currentGoal,
+          reason: 'goal_completed_after_night_survived',
+          message: 'Primary goal complete after night survived; staying alive and watching instead of stopping.',
+        });
+        this._scheduleTick(1000, runId);
+        return;
+      }
+
       await this.stop('completed');
       return;
     }
@@ -2112,7 +2212,24 @@ class SurvivalController {
       // before the primitive, so S5 burned all 150 on intents that never
       // became actions.
       const actionStarted = Boolean(result && result.actionId);
-      if (actionStarted) {
+      // Stage 5 v1.4 — an instantly-failed navigate is a pathfinding
+      // rejection, not an attempted action. S5 v1.3's navigates to the
+      // table at (9,66,-116) each failed in ~40 ms without the bot moving,
+      // yet every STARTED navigate consumed budget until 331 of them
+      // exhausted the 300-action cap in ~60 s. A navigate/goto that fails
+      // in under 100 ms never did any work, so it must not consume budget.
+      // The failure is still recorded above, so the blacklist (3 strikes)
+      // accrues and the planner stops re-issuing the intent — the budget
+      // stays a tripwire for real repeated work, not for instant rejections.
+      // Scoped to navigate/goto only: other primitives failing fast (e.g. a
+      // craft refused at the table) are genuine attempts. The cap itself is
+      // NOT raised (v1.4 brief): fix the waste, not the cap.
+      const isInstantNavigateFailure =
+        (plan.action === 'navigate' || plan.action === 'goto') &&
+        result.outcome !== 'success' &&
+        typeof result.durationMs === 'number' &&
+        result.durationMs < 100;
+      if (actionStarted && !isInstantNavigateFailure) {
         this.failureTracker.incrementDispatchedActions(this.currentGoal);
       }
 
