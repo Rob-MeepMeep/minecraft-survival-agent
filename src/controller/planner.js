@@ -977,14 +977,78 @@ class GoalPlanner {
         const distToCenter = bpos ? Math.hypot(bpos.x - centerTarget.x, bpos.z - centerTarget.z) : 0;
         if (distToCenter > 0.4) {
           const targetKey = FailureTracker.makeKey('navigate', blueprint.center);
-          return {
-            status: 'action_required',
-            action: 'navigate',
-            args: [centerTarget.x, centerTarget.y, centerTarget.z, 0.2],
-            reason: 'navigate_to_shelter_center',
-            details: { center: blueprint.center, target: centerTarget },
-            targetKey,
-          };
+          // Stage 5 v1.5 — generalise the v1.4 crafting-table fallback
+          // to the shelter return. S5 v1.4: the table loop was gone,
+          // but navigate_to_shelter_center failed instantly ~7x/sec
+          // (12.9 blocks through mountain terrain), tripped unsafe
+          // recovery twice, then failed_unsafe at dusk — no shelter,
+          // night spent fleeing. An unreachable shelter is useless
+          // however well sited: after 3 failed navigates (blacklist),
+          // abandon it and re-site where the bot stands (nearest safe
+          // site to the bot, old centre cooled down so it is not
+          // re-picked), capped at 3 re-sites per run so a bot in truly
+          // impassable terrain fails honestly instead of re-siting
+          // forever. Same shape audited elsewhere: reserve/stone
+          // gathers already cool their target column down on failure
+          // and pick a new target; the exit landing tries alternatives
+          // below; the crafting table got this treatment in v1.4.
+          if (failureTracker && failureTracker.isBlacklisted(targetKey)) {
+            const resiteKey = 'shelter_resite';
+            if (!failureTracker.isBlacklisted(resiteKey)) {
+              failureTracker.recordFailure(resiteKey, 'shelter_center_unreachable', 60000);
+              failureTracker.recordFailure(
+                `shelter_site_${blueprint.center.x}_${blueprint.center.y}_${blueprint.center.z}`,
+                'shelter_center_unreachable', 300000);
+              const siteResult = findSafeShelterSite(bot, failureTracker, 16);
+              if (siteResult) {
+                blueprint = createShelterBlueprint(siteResult.center, siteResult.exitDirection, blueprint.material, {
+                  server: getServerFingerprint(bot),
+                  dimension: bot?.game?.dimension || 'overworld',
+                  mcVersion: bot?.version || '1.20',
+                });
+                saveBlueprint(blueprint);
+                const newCenter = {
+                  x: blueprint.center.x + 0.5,
+                  y: blueprint.center.y,
+                  z: blueprint.center.z + 0.5,
+                };
+                const newDist = bpos ? Math.hypot(bpos.x - newCenter.x, bpos.z - newCenter.z) : 0;
+                if (newDist > 0.4) {
+                  return {
+                    status: 'action_required',
+                    action: 'navigate',
+                    args: [newCenter.x, newCenter.y, newCenter.z, 0.2],
+                    reason: 'navigate_to_resited_shelter_center',
+                    details: { center: blueprint.center, target: newCenter, resited: true },
+                    targetKey: FailureTracker.makeKey('navigate', blueprint.center),
+                  };
+                }
+                // Bot already stands at the new centre: fall through to
+                // the coordinate loop and start placing.
+              } else {
+                return {
+                  status: 'failed',
+                  reason: 'shelter_center_unreachable_no_resite',
+                  message: 'Shelter centre unreachable and no safe re-site near the bot.',
+                };
+              }
+            } else {
+              return {
+                status: 'failed',
+                reason: 'shelter_center_unreachable',
+                message: 'Shelter centre unreachable after repeated re-sites.',
+              };
+            }
+          } else {
+            return {
+              status: 'action_required',
+              action: 'navigate',
+              args: [centerTarget.x, centerTarget.y, centerTarget.z, 0.2],
+              reason: 'navigate_to_shelter_center',
+              details: { center: blueprint.center, target: centerTarget },
+              targetKey,
+            };
+          }
         }
       }
 
@@ -1244,15 +1308,31 @@ class GoalPlanner {
         const distToLanding = bpos ? Math.hypot(bpos.x - landing.x, bpos.z - landing.z) : 0;
 
         if (distToLanding > 0.6) {
-          const targetKey = FailureTracker.makeKey('navigate', landing);
-          return {
-            status: 'action_required',
-            action: 'navigate',
-            args: [landing.x, landing.y, landing.z, 0.4],
-            reason: 'step_outside_shelter',
-            details: { landing },
-            targetKey,
-          };
+          // Stage 5 v1.5 — same unreachable-target audit as the shelter
+          // return: if the landing navigate is blacklisted, try the
+          // other doorway landings instead of re-issuing it until the
+          // run expires inside the shelter (the S3 v1.3 dawn-exit
+          // stall shape). Doorway is already cleared at this point, so
+          // if every landing is unreachable the bot is not trapped —
+          // complete and let the next goal walk it out.
+          const landings = [landing,
+            { x: blueprint.center.x + blueprint.exitDirection.x * 3 + 0.5, y: blueprint.center.y, z: blueprint.center.z + blueprint.exitDirection.z * 3 + 0.5 },
+            { x: blueprint.center.x + blueprint.exitDirection.z * 2 + 0.5, y: blueprint.center.y, z: blueprint.center.z + blueprint.exitDirection.x * 2 + 0.5 },
+            { x: blueprint.center.x - blueprint.exitDirection.z * 2 + 0.5, y: blueprint.center.y, z: blueprint.center.z - blueprint.exitDirection.x * 2 + 0.5 },
+          ];
+          for (const candidate of landings) {
+            const targetKey = FailureTracker.makeKey('navigate', candidate);
+            if (failureTracker && failureTracker.isBlacklisted(targetKey)) continue;
+            return {
+              status: 'action_required',
+              action: 'navigate',
+              args: [candidate.x, candidate.y, candidate.z, 0.4],
+              reason: 'step_outside_shelter',
+              details: { landing: candidate },
+              targetKey,
+            };
+          }
+          // All landings blacklisted: fall through to completion.
         }
       }
 
@@ -1331,6 +1411,32 @@ class GoalPlanner {
                   targetKey,
                 };
               }
+            }
+            // Stage 5 v1.5 — desert stone (Rob approved the scope).
+            // S3 has failed only Tool Progression at 14/15 in v1.3 and
+            // v1.4: no exposed stone within 64 blocks of the desert
+            // spawn, so the stone pickaxe can never be crafted and the
+            // seed is capped below a pass however well the bot plays.
+            // When the reserve is met (shelter not at risk) and it is
+            // morning (time to dig AND climb back before dusk), dig a
+            // staircase down to buried stone instead of giving up.
+            // The staircase is its own way back up — no pillaring, no
+            // vertical shaft to get trapped in. Capped by the failure
+            // tracker: a failed dig cools down / blacklists, so the
+            // planner returns blocked rather than re-digging forever.
+            const tod = bot?.time?.timeOfDay ?? 0;
+            const digKey = FailureTracker.makeKey('dig_staircase', 'stone');
+            const reserveMet = getExpendableBuildingBlocks(items) >= (targetReserve || 30);
+            if (reserveMet && (tod < 8000 || tod >= DAWN_TIME) && failureTracker &&
+                !failureTracker.isOnCooldown(digKey) && !failureTracker.isBlacklisted(digKey)) {
+              return {
+                status: 'action_required',
+                action: 'dig_staircase',
+                args: [{ neededCobblestone: 3 - totalCobble, maxDepth: 18, timeoutMs: 120000 }],
+                reason: 'dig_staircase_for_stone',
+                details: { currentCobblestone: totalCobble, neededCobblestone: 3 - totalCobble },
+                targetKey: digKey,
+              };
             }
             return {
               status: 'blocked',
@@ -1681,6 +1787,44 @@ class GoalPlanner {
       // 0 actions, bot never moved). Return blocked so the controller
       // switches to maintain_building_reserve and a dirt shelter.
       if (!simulatedState && !targetPos) {
+        // Stage 5 v1.5 — desert wood (found by S3 validation): the
+        // desert seed has no logs within 128 blocks of spawn either,
+        // so the bot never made a wooden pickaxe and the staircase
+        // dig (which needs a pickaxe to drop cobblestone) could never
+        // start. Digging alone does not fix desert tool progression;
+        // the bot must travel further for wood. Morning only, capped
+        // at 5 legs of 64 blocks in one direction, re-searching
+        // 128 blocks after each leg. The building reserve is sand/
+        // dirt available almost anywhere, and the shelter re-sites
+        // where the bot stands, so exploring before the reserve is
+        // gathered does not strand the night plan. After the cap (or
+        // late morning) it returns blocked as before and the reserve/
+        // shelter sequence proceeds.
+        const tod = bot?.time?.timeOfDay ?? 0;
+        const attempts = bot._exploreForWoodAttempts || 0;
+        // S3 validation 2: one 96-block east leg found no logs within
+        // 128 either (the desert is large), and rotating direction
+        // then failed to path at all. Continue in ONE direction in
+        // shorter 64-block legs (pathfinder handles them; each leg
+        // re-searches 128 blocks), up to 5 legs.
+        if (bot?.entity?.position && tod < 6000 && attempts < 5) {
+          bot._exploreForWoodAttempts = attempts + 1;
+          const d = { x: 1, z: 0 };
+          const pos = bot.entity.position;
+          const target = {
+            x: Math.floor(pos.x) + d.x * 64 + 0.5,
+            y: Math.floor(pos.y),
+            z: Math.floor(pos.z) + d.z * 64 + 0.5,
+          };
+          return {
+            status: 'action_required',
+            action: 'navigate',
+            args: [target.x, target.y, target.z, 2, 60000],
+            reason: 'explore_for_wood',
+            details: { attempt: attempts + 1, target },
+            targetKey: FailureTracker.makeKey('navigate', target),
+          };
+        }
         return {
           status: 'blocked',
           reason: 'no_accessible_log_found',

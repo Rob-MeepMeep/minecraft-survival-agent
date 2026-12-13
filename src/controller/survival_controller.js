@@ -141,14 +141,25 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
   // Vertical offsets covering natural jumpable inclines (0, +1) and descents (-1 to -3)
   const verticalOffsets = [0, 1, -1, -2, -3];
 
-  // Try standard flee distances first, then shorter emergency burst distances if terrain is constrained
+  // Stage 5 v1.5 — minimum flee distance is a floor, not a suggestion.
+  // S4 v1.4 ping-ponged between four spots ~4 blocks apart for 1,197
+  // evades: when the threat momentarily left range the no-threats tier
+  // [6,8,4,10] proposed 4 m hops, and the threat tier fell back to
+  // [10,8,6], so each "escape" landed still inside the 10 m imminent
+  // radius and immediately re-triggered flee. A flee that does not clear
+  // the trigger radius is not an escape. Short tiers are gone: with
+  // threats present the shortest hop is 10 m (and it must still gain
+  // distance from the nearest threat, checked below); with no threats
+  // (environmental hazard) the shortest is 8 m. If terrain offers
+  // nothing that far, return null and let the controller stand ground /
+  // defend instead of hopping in a pen.
   const distanceTiers = validThreats.length > 0
     ? [
         [minFleeDist, 14, (minFleeDist + maxFleeDist) / 2, 16, maxFleeDist],
-        [10, 8, 6],
+        [10],
       ]
     : [
-        [6, 8, 4, 10],
+        [8, 10, 12],
       ];
 
   for (const distances of distanceTiers) {
@@ -189,7 +200,14 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
             const currentDist = botPos.distanceTo(t.position);
             const candidateDist = candidatePos.distanceTo(t.position);
             const isRanged = RANGED_HOSTILES.has(t.name || t.type);
-            const dangerReach = isRanged ? 8.0 : 4.5;
+            // Stage 5 v1.5 — creeper danger reach is its blast radius,
+            // not melee reach. The S4 v1.4 validation -18.77 hit (and
+            // S4 v1.3's -18.9) had attacker None, bot at y~71-73 with no
+            // ~22-block drop: a point-blank creeper explosion, not a
+            // ledge fall. A flee destination 5 m from a creeper is still
+            // inside lethal blast range, so candidates must clear 10 m
+            // from any creeper (or at least gain distance, checked above).
+            const dangerReach = (t.name || t.type) === 'creeper' ? 10.0 : (isRanged ? 8.0 : 4.5);
 
             // If candidate is within danger reach and gets closer, reject
             if (candidateDist < dangerReach && candidateDist <= currentDist) {
@@ -317,7 +335,18 @@ class SurvivalController {
     this._shelteredTickCount = 0;
 
     this.breachDetected = false;
-    this._failedFleeTargets = new Set();
+    // Stage 5 v1.5 — failed flee destinations are timestamped (Map
+    // key -> failedAt) so entries expire. v1.4 kept them for the whole
+    // run to stop re-proposing unreachable destinations (S4 v1.3), but
+    // in S4 v1.4 the ever-growing blacklist may have corralled the bot:
+    // every failed spot stayed banned, the valid set shrank to nearby
+    // spots, and the bot ping-ponged in a ~4x4 pen for 1,197 evades.
+    // 60 s expiry keeps the v1.3 protection (no instant re-proposal)
+    // without permanently fencing the bot in.
+    this._failedFleeTargets = new Map();
+    /** Stage 5 v1.5 — flee persistence: episode start times + stand-ground window. */
+    this._fleeEpisodeStarts = [];
+    this._standGroundUntil = 0;
 
     /** No-progress detector state (Stage 5 v1.1): consecutive dispatches of
      * the same plan signature that never start an action. */
@@ -506,6 +535,65 @@ class SurvivalController {
   }
 
   /**
+   * Stage 5 v1.5 — prune expired flee-blacklist entries (60 s). Accepts
+   * the legacy Set shape (tests / older state) by converting it.
+   */
+  _pruneFleeBlacklist(now = Date.now()) {
+    if (this._failedFleeTargets instanceof Set) {
+      const converted = new Map();
+      for (const k of this._failedFleeTargets) converted.set(k, now);
+      this._failedFleeTargets = converted;
+    }
+    if (this._failedFleeTargets instanceof Map) {
+      for (const [k, ts] of this._failedFleeTargets.entries()) {
+        if (now - ts > 60000) this._failedFleeTargets.delete(k);
+      }
+    }
+    return this._failedFleeTargets;
+  }
+
+  /**
+   * Stage 5 v1.5 — record a flee episode and decide whether fleeing has
+   * become the failure mode. S4 v1.4: the v1.4 guard fixed the trigger
+   * but not persistence — mobs persistently chased, the bot fled,
+   * resumed, immediately re-fled (threat still within 10 m), 1,197
+   * evades, no work done all day. Three flee episodes inside 90 s
+   * without the threat clearing means fleeing is not working: enter a
+   * 60 s stand-ground window (resume work, attack melee threats in
+   * reach, flee only for a creeper or at low health — see the trigger
+   * guards). Returns true when stand-ground was entered.
+   */
+  _noteFleeEpisode(now = Date.now()) {
+    this._fleeEpisodeStarts = (this._fleeEpisodeStarts || []).filter(t => now - t < 90000);
+    this._fleeEpisodeStarts.push(now);
+    if (this._fleeEpisodeStarts.length >= 3) {
+      this._standGroundUntil = now + 60000;
+      this._fleeEpisodeStarts = [];
+      this.telemetry?.emit({
+        event: 'controller_stand_ground',
+        controllerRunId: this.currentRunId,
+        generation: this.generation,
+        reason: 'flee_persistence',
+        standGroundMs: 60000,
+      });
+      return true;
+    }
+    return false;
+  }
+
+  /** Stage 5 v1.5 — is the stand-ground window active and safe to honour? */
+  _standGroundActive(threats) {
+    if (!this._standGroundUntil || Date.now() >= this._standGroundUntil) return false;
+    // Never stand ground at low health, and never against a creeper:
+    // a creeper blast is the one hit fleeing reliably prevents
+    // (S4 v1.4 validation -18.77, attacker None — point-blank creeper).
+    if ((this.bot.health ?? 20) <= HEALTH_THRESHOLDS.DANGER) return false;
+    const pos = this.bot.entity?.position;
+    if (pos && (threats || []).some(t => (t.name || t.type) === 'creeper' && pos.distanceTo(t.position) <= 7)) return false;
+    return true;
+  }
+
+  /**
    * Finds nearby hostile threats, including active aggressors and ranged mobs.
    *
    * @param {number} [maxDist=18.0]
@@ -533,6 +621,12 @@ class SurvivalController {
       if (isMelee && Math.abs(botPos.y - e.position.y) > 4.5) {
         return false;
       }
+      // Stage 5 v1.5 — creepers are detected further out (12 m): the
+      // guard must react BEFORE the fuse starts (~3 m, 1.5 s to blast).
+      // S4 v1.4 validation took -18.77 in one hit with no attacker
+      // recorded — by the time damage registers, a creeper has already
+      // detonated. Other melee hostiles keep the 10 m cap.
+      if (type === 'creeper') return d <= Math.min(12.0, Math.max(maxDist, 12.0));
       return d <= (isRanged ? Math.max(16.0, maxDist) : Math.min(10.0, maxDist));
     });
     return threats.sort((a, b) => botPos.distanceTo(a.position) - botPos.distanceTo(b.position));
@@ -757,7 +851,9 @@ class SurvivalController {
     this._dawnWaitStartTime = null;
     this._shelteredTickCount = 0;
     this._fleeAttemptCount = 0;
-    this._failedFleeTargets = new Set();
+    this._failedFleeTargets = new Map();
+    this._fleeEpisodeStarts = [];
+    this._standGroundUntil = 0;
     this.breachDetected = false;
     this._lastDispatchedSignature = null;
     this._noProgressStreak = 0;
@@ -927,7 +1023,9 @@ class SurvivalController {
     this._dawnWaitStartTime = null;
     this._shelteredTickCount = 0;
     this._fleeAttemptCount = 0;
-    this._failedFleeTargets = new Set();
+    this._failedFleeTargets = new Map();
+    this._fleeEpisodeStarts = [];
+    this._standGroundUntil = 0;
     this.breachDetected = false;
     this._lastDispatchedSignature = null;
     this._noProgressStreak = 0;
@@ -1059,7 +1157,18 @@ class SurvivalController {
           ? this.bot.entity.position.distanceTo(threats[0].position)
           : null;
         const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= 10;
-        if (tookDamage || (threats.length > 0 && (!isDaylight || imminentThreat))) {
+        // Stage 5 v1.5 — stand-ground suppresses this preemption too
+        // (S4 v1.4's loop ran through BOTH triggers; guarding only the
+        // idle trigger would repeat the v1.4 section-1 mistake). A
+        // creeper within 7 m always preempts: flee sooner/further is
+        // the chosen creeper guard — attack-and-retreat keeps the bot
+        // inside blast radius while the fuse burns, and the evidence
+        // hit (-18.77, attacker None) is what standing near a creeper
+        // costs. _standGroundActive already returns false for that case.
+        const creeperClose = threats.some(t => (t.name || t.type) === 'creeper' &&
+          this.bot.entity.position.distanceTo(t.position) <= 7);
+        if (!this._standGroundActive(threats) &&
+            (creeperClose || tookDamage || (threats.length > 0 && (!isDaylight || imminentThreat)))) {
           const actionName = this.actionManager.currentAction?.actionName;
           const isEvading = this.currentGoal === 'flee_threat' && actionName === 'navigate';
           if (!isEvading) {
@@ -1085,6 +1194,7 @@ class SurvivalController {
 
             this.currentGoal = 'flee_threat';
             this._fleeAttemptCount = 0;
+            this._noteFleeEpisode();
             this._scheduleTick(0, runId);
             return;
           }
@@ -1154,7 +1264,17 @@ class SurvivalController {
       const fleeAttempts = this._fleeAttemptCount || 0;
       const isCleared = threats.length === 0 && !recentDamage && fleeAttempts >= 1;
 
-      if (isCleared || fleeAttempts >= 10) {
+      // Stage 5 v1.5 — persistence cap inside one episode: 4 flee
+      // navigates without the threat clearing is enough (v1.4 allowed
+      // 10, then a 2 s cooldown, then re-entry — 1,197 evades in S4).
+      // Exit into stand-ground instead of exhausting: resume work for
+      // 60 s, attacking melee threats in reach. Low health keeps the
+      // old behaviour (fleeing is still right when hurt).
+      const persistenceExit = !isCleared && fleeAttempts >= 4 &&
+        currentHealth > HEALTH_THRESHOLDS.SAFE_MINIMUM &&
+        !threats.some(t => (t.name || t.type) === 'creeper');
+      if (persistenceExit) { this._noteFleeEpisode(); this._standGroundUntil = Date.now() + 60000; }
+      if (isCleared || fleeAttempts >= 10 || persistenceExit) {
         // Stage 5 v1.4 — only clear the failed-destination blacklist when
         // the threat genuinely cleared. On exhaustion the destinations
         // FAILED (unreachable); clearing here re-proposed the same ones
@@ -1176,7 +1296,7 @@ class SurvivalController {
             goal: restored.goal,
             predicate: restored.completionPredicate,
             stackDepth: this.goalStack.length,
-            reason: isCleared ? 'threat_cleared' : 'flee_attempts_exhausted',
+            reason: isCleared ? 'threat_cleared' : (persistenceExit ? 'flee_persistence_stand_ground' : 'flee_attempts_exhausted'),
           });
           this._scheduleTick(0, runId);
           return;
@@ -1189,7 +1309,12 @@ class SurvivalController {
       }
 
       this._fleeAttemptCount = fleeAttempts + 1;
-      const safeTarget = findSafeFleeDestination(this.bot, threats, 12, 18, this._failedFleeTargets);
+      // Stage 5 v1.5 — creeper flee goes further (16-24 m): a 12 m hop
+      // from a fusing creeper can still land inside blast range if the
+      // creeper follows. Other threats keep 12-18 m.
+      const creeperThreat = threats.some(t => (t.name || t.type) === 'creeper');
+      const safeTarget = findSafeFleeDestination(this.bot, threats,
+        creeperThreat ? 16 : 12, creeperThreat ? 24 : 18, this._pruneFleeBlacklist());
 
       if (safeTarget && this.primitives?.navigator) {
         this.telemetry?.emit({
@@ -1216,9 +1341,9 @@ class SurvivalController {
           });
         }
         if (!navResult || navResult.outcome !== 'success') {
-          if (!this._failedFleeTargets) this._failedFleeTargets = new Set();
+          this._pruneFleeBlacklist();
           const candKey = `${Math.floor(safeTarget.x)},${Math.floor(safeTarget.y)},${Math.floor(safeTarget.z)}`;
-          this._failedFleeTargets.add(candKey);
+          this._failedFleeTargets.set(candKey, Date.now());
         }
         if (!this.active || this.currentRunId !== runId) return;
         this._scheduleTick(100, runId);
@@ -1281,7 +1406,7 @@ class SurvivalController {
       const bp = loadBlueprint();
       const isEnclosed = bp && (bp.buildState === 'enclosed' || bp.buildState === 'waiting');
       const threats = this._getNearbyThreats(16.0);
-      const safeFleeDest = findSafeFleeDestination(this.bot, threats, 12, 18, this._failedFleeTargets);
+      const safeFleeDest = findSafeFleeDestination(this.bot, threats, 12, 18, this._pruneFleeBlacklist());
 
       if (!isEnclosed && !safeFood && (snap.food ?? 20) < HEALTH_THRESHOLDS.REGEN_FOOD_THRESHOLD && currentExpendable < 25 && (threats.length > 0 && !safeFleeDest)) {
         this.status = 'critical_health_no_recovery';
@@ -1328,7 +1453,34 @@ class SurvivalController {
         ? this.bot.entity.position.distanceTo(threats[0].position)
         : null;
       const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= 10;
-      if ((threats.length > 0 && canFlee && (!isDaylight || imminentThreat)) || tookDamage) {
+      // Stage 5 v1.5 — creeper guard + stand-ground (see busy branch).
+      // A creeper within 7 m flees on proximity regardless of daylight,
+      // cooldown or stand-ground; stand-ground otherwise suppresses
+      // flee and the bot attacks a melee threat in reach, then falls
+      // through to normal planning so work resumes (S4 v1.4 did no
+      // work all day). Attacking a creeper is never chosen: it keeps
+      // the bot in blast radius while the fuse burns.
+      const creeperClose = threats.some(t => (t.name || t.type) === 'creeper' &&
+        this.bot.entity.position.distanceTo(t.position) <= 7);
+      if (this._standGroundActive(threats) && !creeperClose) {
+        const nearestMelee = threats.find(t => (t.name || t.type) !== 'creeper' &&
+          this.bot.entity.position.distanceTo(t.position) <= 3.5);
+        if (nearestMelee && typeof this.bot.attack === 'function') {
+          try {
+            if (typeof this.bot.lookAt === 'function' && nearestMelee.position.offset) {
+              const eyeY = nearestMelee.height ? nearestMelee.height * 0.8 : 1.4;
+              await this.bot.lookAt(nearestMelee.position.offset(0, eyeY, 0));
+            }
+            this.bot.attack(nearestMelee);
+          } catch {}
+          this.telemetry?.emit({
+            event: 'controller_stand_ground_attack',
+            controllerRunId: runId,
+            generation: this.generation,
+            threat: nearestMelee.name || nearestMelee.type,
+          });
+        }
+      } else if (creeperClose || (threats.length > 0 && canFlee && (!isDaylight || imminentThreat)) || tookDamage) {
         const nearest = threats[0];
         const nearestDist = nearest ? this.bot.entity.position.distanceTo(nearest.position) : null;
 
@@ -1357,6 +1509,7 @@ class SurvivalController {
 
         this.currentGoal = 'flee_threat';
         this._fleeAttemptCount = 0;
+        this._noteFleeEpisode();
         this._scheduleTick(0, runId);
         return;
       }
@@ -2132,6 +2285,11 @@ class SurvivalController {
             break;
           case 'gather':
             result = await this.primitives.gatherer.gather(...plan.args);
+            break;
+          case 'dig_staircase':
+            // Stage 5 v1.5 — desert stone: staircase dig to buried stone
+            // when no exposed stone exists (see gather.js).
+            result = await this.primitives.gatherer.digStaircaseForStone(...plan.args);
             break;
           case 'craft':
             result = await this.primitives.crafter.craft(...plan.args);

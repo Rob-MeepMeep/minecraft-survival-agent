@@ -1,0 +1,15 @@
+{
+  "totalAttempted": 13,
+  "succeeded": 11,
+  "failed": 2,
+  "actions": {
+    "gather": 5,
+    "craft": 6,
+    "place": 1,
+    "equip": 1
+  },
+  "failures": {
+    "gather:hostile_threat_nearby": 1,
+    "gather:damage_received": 1
+  }
+}

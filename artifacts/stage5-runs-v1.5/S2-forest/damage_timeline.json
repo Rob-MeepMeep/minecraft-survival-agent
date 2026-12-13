@@ -1,0 +1,242 @@
+[
+  {
+    "timestamp": "2026-12-13T20:42:52.024Z",
+    "timeOfDay": 2179,
+    "worldAge": 2179,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 20,
+    "currentHealth": 18,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T20:42:53.157Z",
+    "timeOfDay": 2199,
+    "worldAge": 2199,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 19.5,
+    "currentHealth": 17.5,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T20:42:54.161Z",
+    "timeOfDay": 2219,
+    "worldAge": 2219,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 18.33,
+    "currentHealth": 16.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.845Z",
+    "timeOfDay": 2259,
+    "worldAge": 2259,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 1.67,
+    "previousHealth": 16.83,
+    "currentHealth": 15.17,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.870Z",
+    "timeOfDay": 2279,
+    "worldAge": 2279,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 1.83,
+    "previousHealth": 15.17,
+    "currentHealth": 13.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.872Z",
+    "timeOfDay": 2299,
+    "worldAge": 2299,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 13.33,
+    "currentHealth": 11.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.875Z",
+    "timeOfDay": 2319,
+    "worldAge": 2319,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 11.33,
+    "currentHealth": 9.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.877Z",
+    "timeOfDay": 2339,
+    "worldAge": 2339,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 9.33,
+    "currentHealth": 7.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.879Z",
+    "timeOfDay": 2359,
+    "worldAge": 2359,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 1,
+    "previousHealth": 7.33,
+    "currentHealth": 6.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.881Z",
+    "timeOfDay": 2379,
+    "worldAge": 2379,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 6.33,
+    "currentHealth": 4.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.883Z",
+    "timeOfDay": 2399,
+    "worldAge": 2399,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 4.33,
+    "currentHealth": 2.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-13T20:43:30.885Z",
+    "timeOfDay": 2419,
+    "worldAge": 2419,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 2.33,
+    "currentHealth": 0.33,
+    "position": {
+      "x": 9.5,
+      "y": 58,
+      "z": 28.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "terminal_critical"
+  }
+]

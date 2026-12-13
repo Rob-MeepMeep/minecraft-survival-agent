@@ -1,0 +1,17 @@
+{
+  "totalAttempted": 303,
+  "succeeded": 14,
+  "failed": 289,
+  "actions": {
+    "navigate": 4,
+    "gather": 291,
+    "craft": 6,
+    "place": 1,
+    "equip": 1
+  },
+  "failures": {
+    "navigate:Took to long to decide path to goal!": 1,
+    "navigate:No path to the goal!": 3,
+    "gather:could_not_reach_block": 285
+  }
+}

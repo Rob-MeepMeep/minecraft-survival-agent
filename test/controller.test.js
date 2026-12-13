@@ -127,6 +127,11 @@ test('GoalPlanner — exact 5-plank reservation (2 logs) when crafting table alr
 // 150-action budget in forest/mountainous.
 test('GoalPlanner — returns blocked with no_accessible_log_found when no log is in range', () => {
   const bot = createMockBot({ items: [] }); // default findBlock returns null
+  // Stage 5 v1.5 — morning with no logs now explores outward first
+  // (desert validation: no wood within 128 of spawn). The v1.1 intent
+  // still holds: never a bare-log gather intent. Blocked returns once
+  // the explore cap is spent.
+  bot._exploreForWoodAttempts = 5;
   const plan = GoalPlanner.planNextAction({ bot });
 
   assert.equal(plan.status, 'blocked');

@@ -1,0 +1,292 @@
+[
+  {
+    "timestamp": "2026-12-13T21:10:42.023Z",
+    "timeOfDay": 5839,
+    "worldAge": 5839,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 15.02,
+    "previousHealth": 20,
+    "currentHealth": 4.98,
+    "position": {
+      "x": -24.5,
+      "y": 72,
+      "z": 82.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:16.807Z",
+    "timeOfDay": 23339,
+    "worldAge": 23339,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 7.48,
+    "currentHealth": 4.48,
+    "position": {
+      "x": -19.5,
+      "y": 72,
+      "z": 85.44
+    },
+    "attacker": {
+      "id": 2523,
+      "name": "zombie",
+      "position": {
+        "x": -18.12,
+        "y": 72,
+        "z": 85.19
+      },
+      "distance": 1.4
+    },
+    "nearbyThreats": [
+      {
+        "id": 2523,
+        "name": "zombie",
+        "distance": 1.4
+      },
+      {
+        "id": 2228,
+        "name": "creeper",
+        "distance": 2.06
+      }
+    ],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:30.061Z",
+    "timeOfDay": 23599,
+    "worldAge": 23599,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 1,
+    "previousHealth": 20,
+    "currentHealth": 19,
+    "position": {
+      "x": 15.5,
+      "y": 72,
+      "z": -6.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:34.102Z",
+    "timeOfDay": 23679,
+    "worldAge": 23679,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 19.33,
+    "currentHealth": 17.33,
+    "position": {
+      "x": 14.8,
+      "y": 72,
+      "z": -13.13
+    },
+    "attacker": {
+      "id": 2524,
+      "name": "spider",
+      "position": {
+        "x": 13.24,
+        "y": 72,
+        "z": -12.52
+      },
+      "distance": 1.68
+    },
+    "nearbyThreats": [
+      {
+        "id": 2524,
+        "name": "spider",
+        "distance": 1.68
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:35.281Z",
+    "timeOfDay": 23699,
+    "worldAge": 23699,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 18.33,
+    "currentHealth": 16.33,
+    "position": {
+      "x": 14.51,
+      "y": 72,
+      "z": -13.46
+    },
+    "attacker": {
+      "id": 2524,
+      "name": "spider",
+      "position": {
+        "x": 13.87,
+        "y": 72.36,
+        "z": -11.84
+      },
+      "distance": 1.78
+    },
+    "nearbyThreats": [
+      {
+        "id": 2524,
+        "name": "spider",
+        "distance": 1.78
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:43.045Z",
+    "timeOfDay": 23859,
+    "worldAge": 23859,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 17.33,
+    "currentHealth": 15.33,
+    "position": {
+      "x": 6.41,
+      "y": 71,
+      "z": -30.59
+    },
+    "attacker": {
+      "id": 2524,
+      "name": "spider",
+      "position": {
+        "x": 7.89,
+        "y": 71.64,
+        "z": -28.99
+      },
+      "distance": 2.27
+    },
+    "nearbyThreats": [
+      {
+        "id": 2524,
+        "name": "spider",
+        "distance": 2.27
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:45.685Z",
+    "timeOfDay": 23919,
+    "worldAge": 23919,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 15.33,
+    "currentHealth": 13.33,
+    "position": {
+      "x": 1.63,
+      "y": 71,
+      "z": -33.52
+    },
+    "attacker": {
+      "id": 2524,
+      "name": "spider",
+      "position": {
+        "x": 3.1,
+        "y": 71.36,
+        "z": -33.51
+      },
+      "distance": 1.52
+    },
+    "nearbyThreats": [
+      {
+        "id": 2524,
+        "name": "spider",
+        "distance": 1.52
+      }
+    ],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:50.423Z",
+    "timeOfDay": 19,
+    "worldAge": 24019,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 13.33,
+    "currentHealth": 11.33,
+    "position": {
+      "x": -1.6,
+      "y": 71,
+      "z": -36.23
+    },
+    "attacker": {
+      "id": 2524,
+      "name": "spider",
+      "position": {
+        "x": -0.18,
+        "y": 71.64,
+        "z": -35.47
+      },
+      "distance": 1.73
+    },
+    "nearbyThreats": [
+      {
+        "id": 2524,
+        "name": "spider",
+        "distance": 1.73
+      }
+    ],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-13T21:25:51.670Z",
+    "timeOfDay": 39,
+    "worldAge": 24039,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 2,
+    "previousHealth": 11.33,
+    "currentHealth": 9.33,
+    "position": {
+      "x": -2.37,
+      "y": 71,
+      "z": -35.38
+    },
+    "attacker": {
+      "id": 2524,
+      "name": "spider",
+      "position": {
+        "x": -0.67,
+        "y": 71.36,
+        "z": -35.33
+      },
+      "distance": 1.74
+    },
+    "nearbyThreats": [
+      {
+        "id": 2524,
+        "name": "spider",
+        "distance": 1.74
+      }
+    ],
+    "reason": "tick",
+    "healthState": "danger"
+  }
+]

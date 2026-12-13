@@ -406,10 +406,14 @@ test('v1.2 — stone blocked in daytime with reserve met waits for dusk instead 
     if (controller.tickTimer) clearTimeout(controller.tickTimer);
     controller.active = false;
 
-    assert.equal(controller.currentGoal, 'observe_daylight');
-    const switched = events.find((e) => e.event === 'controller_goal_switched'
-      && e.reason === 'stone_blocked_reserve_met_wait_for_dusk');
-    assert.ok(switched, 'Expected daytime wait-for-dusk switch, not a morning shelter build');
+    // Stage 5 v1.5 — expectation changed with the desert-stone dig:
+    // no exposed stone + reserve met + morning now digs a staircase
+    // to buried stone (S3 desert was capped at 14/15) instead of
+    // waiting for dusk. The v1.2 intent still holds: no morning
+    // shelter build (asserted below).
+    assert.equal(controller.currentGoal, 'stone_pickaxe');
+    assert.ok(events.some((e) => e.event === 'controller_intent' && e.action === 'dig_staircase'),
+      'Expected a staircase dig intent, not a morning shelter build');
     assert.ok(!events.some((e) => e.event === 'controller_goal_switched' && e.to === 'build_shelter'),
       'Must not switch to build_shelter in the morning');
   } finally {

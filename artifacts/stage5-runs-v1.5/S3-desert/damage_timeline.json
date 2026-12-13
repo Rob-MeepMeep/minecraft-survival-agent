@@ -1,0 +1,267 @@
+[
+  {
+    "timestamp": "2026-12-13T21:04:17.200Z",
+    "timeOfDay": 23659,
+    "worldAge": 23659,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 1,
+    "previousHealth": 20,
+    "currentHealth": 19,
+    "position": {
+      "x": 330.5,
+      "y": 68,
+      "z": 20.49
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:04:40.027Z",
+    "timeOfDay": 119,
+    "worldAge": 24119,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 3,
+    "previousHealth": 20,
+    "currentHealth": 17,
+    "position": {
+      "x": 323.39,
+      "y": 64,
+      "z": -8.25
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 324.8,
+        "y": 65.8,
+        "z": -6.72
+      },
+      "distance": 2.75
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 2.75
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:04:52.327Z",
+    "timeOfDay": 359,
+    "worldAge": 24359,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 3,
+    "previousHealth": 20,
+    "currentHealth": 17,
+    "position": {
+      "x": 302.16,
+      "y": 63,
+      "z": -2.3
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 303.39,
+        "y": 64,
+        "z": -2.68
+      },
+      "distance": 1.63
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 1.63
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-13T21:04:52.828Z",
+    "timeOfDay": 359,
+    "worldAge": 24359,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 3,
+    "previousHealth": 17,
+    "currentHealth": 14,
+    "position": {
+      "x": 302.14,
+      "y": 63,
+      "z": -2.28
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 302.7,
+        "y": 63.54,
+        "z": -2.69
+      },
+      "distance": 0.88
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 0.88
+      }
+    ],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-13T21:04:54.033Z",
+    "timeOfDay": 399,
+    "worldAge": 24399,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 14,
+    "currentHealth": 11,
+    "position": {
+      "x": 302.5,
+      "y": 63,
+      "z": -2.5
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 302.65,
+        "y": 63,
+        "z": -3
+      },
+      "distance": 0.52
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 0.52
+      }
+    ],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-13T21:05:01.382Z",
+    "timeOfDay": 539,
+    "worldAge": 24539,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 11,
+    "currentHealth": 8,
+    "position": {
+      "x": 289.5,
+      "y": 62.72,
+      "z": -2.57
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 291.35,
+        "y": 63,
+        "z": -1.78
+      },
+      "distance": 2.03
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 2.03
+      }
+    ],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-13T21:05:01.848Z",
+    "timeOfDay": 539,
+    "worldAge": 24539,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 8,
+    "currentHealth": 5,
+    "position": {
+      "x": 289.5,
+      "y": 62.33,
+      "z": -2.39
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 290.45,
+        "y": 62.54,
+        "z": -2.54
+      },
+      "distance": 0.99
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 0.99
+      }
+    ],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-13T21:05:02.850Z",
+    "timeOfDay": 559,
+    "worldAge": 24559,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 5,
+    "currentHealth": 2,
+    "position": {
+      "x": 289.5,
+      "y": 62.63,
+      "z": -2.28
+    },
+    "attacker": {
+      "id": 2753,
+      "name": "husk",
+      "position": {
+        "x": 290.21,
+        "y": 62,
+        "z": -2.8
+      },
+      "distance": 1.08
+    },
+    "nearbyThreats": [
+      {
+        "id": 2753,
+        "name": "husk",
+        "distance": 1.08
+      }
+    ],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  }
+]

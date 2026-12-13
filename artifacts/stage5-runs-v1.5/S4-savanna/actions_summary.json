@@ -1,0 +1,15 @@
+{
+  "totalAttempted": 136,
+  "succeeded": 91,
+  "failed": 44,
+  "actions": {
+    "gather": 79,
+    "navigate": 32,
+    "place": 25
+  },
+  "failures": {
+    "navigate:Exceeded timeout of 6000ms": 1,
+    "gather:hostile_threat_nearby": 42,
+    "gather:controller_died": 1
+  }
+}

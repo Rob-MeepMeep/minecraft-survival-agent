@@ -1230,8 +1230,181 @@ function createGatherer(bot, actionManager) {
     return findSafeBlock(bot, first, second);
   }
 
+  /**
+   * Stage 5 v1.5 — dig a staircase down to buried stone and climb back.
+   *
+   * Why: S3 desert has no exposed stone within 64 blocks of spawn and
+   * failed only Tool Progression at 14/15 in v1.3 and v1.4 — the seed
+   * is capped below a pass however well the bot plays. Rob approved
+   * digging down for stone in v1.5.
+   *
+   * Shape: a 1-wide staircase, one block forward and one down per
+   * step. The staircase is its own way back up (walkable steps), so
+   * there is no vertical shaft to get trapped in and no pillaring.
+   * Each step digs the front column at feet and head-of-lower-step
+   * level; falling sand/gravel refills the cell and is dug again
+   * (bounded) until it clears — digging sand from the side is the
+   * v1.2 canDigUnderGravityOverhead case, the bot never stands under
+   * the falling column. Stone exposed in the stair walls/floor is
+   * mined with the pickaxe until enough cobblestone is held.
+   *
+   * Safety bounds: max depth, abort on fluid/void ahead, abort signal
+   * honoured between digs, and every exit path (success, failure,
+   * abort) attempts the climb back to the start column first. The
+   * trade-off: this is slower and more exposed than mining exposed
+   * stone, so the planner only chooses it when no exposed stone
+   * exists, the building reserve is already met, and it is morning.
+   */
+  async function digStaircaseForStone(options = {}) {
+    const needed = options.neededCobblestone ?? 3;
+    const maxDepth = options.maxDepth ?? 18;
+    const timeoutMs = options.timeoutMs ?? 180000;
+    return actionManager.run('dig_staircase', { neededCobblestone: needed }, timeoutMs, async (signal) => {
+      const startPos = bot.entity.position.floored();
+      const cobbleCount = () => (bot.inventory?.items() || [])
+        .filter(i => i.name === 'cobblestone').reduce((sum, i) => sum + i.count, 0);
+      const startCobble = cobbleCount();
+      const stairColumns = [{ x: startPos.x, y: startPos.y, z: startPos.z }];
+      let failureReason = null;
+
+      const isFluid = (b) => b && FLUID_BLOCK_NAMES.has(b.name);
+      const isSolid = (b) => b && b.boundingBox === 'block';
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+      async function digCell(pos) {
+        // Dig one cell, re-digging gravity refills (sand falling in)
+        // a bounded number of times until the cell is air.
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const block = bot.blockAt(pos);
+          if (!isSolid(block)) return true;
+          if (isFluid(block)) return false;
+          if (isDirectlyUnderFeet(bot, pos)) return false;
+          await equipTool(block);
+          try {
+            if (bot.canDigBlock && !bot.canDigBlock(block)) return false;
+            await bot.dig(block);
+          } catch {
+            return false;
+          }
+          await sleep(120); // let gravity blocks fall / drops settle
+        }
+        return !isSolid(bot.blockAt(pos));
+      }
+
+      async function mineStoneNearby() {
+        // Mine stone exposed around the current stair column until
+        // enough cobblestone is held. Never dig the floor underfoot
+        // or the step the bot needs to climb back on.
+        const pos = bot.entity.position.floored();
+        const candidates = [];
+        for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[1,1,0],[-1,1,0],[0,1,1],[0,1,-1],[1,-1,0],[-1,-1,0],[0,-1,1],[0,-1,-1]]) {
+          const p = new Vec3(pos.x + dx, pos.y + dy, pos.z + dz);
+          const b = bot.blockAt(p);
+          if (b && b.name === 'stone') candidates.push(p);
+        }
+        for (const p of candidates) {
+          if (cobbleCount() - startCobble >= needed) return true;
+          if (signal.aborted) return false;
+          const pick = (bot.inventory?.items() || []).find(i => i.name.endsWith('_pickaxe'));
+          if (pick && bot.heldItem?.name !== pick.name) {
+            try { await bot.equip(pick, 'hand'); } catch {}
+          }
+          if (await digCell(p)) {
+            await sleep(300);
+            // Walk onto the drop if it fell beside the stair.
+            try {
+              bot.pathfinder.setMovements(getMovements());
+              await bot.pathfinder.goto(new goals.GoalNear(p.x + 0.5, pos.y, p.z + 0.5, 0.5));
+            } catch {}
+            await sleep(200);
+          }
+        }
+        return cobbleCount() - startCobble >= needed;
+      }
+
+      async function climbBack() {
+        // Walk the staircase back up, column by column (reverse), so a
+        // single pathfinder failure does not strand the bot below.
+        try { bot.pathfinder.setMovements(getMovements()); } catch {}
+        for (let i = stairColumns.length - 1; i >= 0; i--) {
+          const c = stairColumns[i];
+          const cur = bot.entity.position;
+          if (Math.abs(cur.y - c.y) < 0.6 && Math.hypot(cur.x - (c.x + 0.5), cur.z - (c.z + 0.5)) < 1.2) continue;
+          try {
+            await bot.pathfinder.goto(new goals.GoalNear(c.x + 0.5, c.y, c.z + 0.5, 0.5));
+          } catch { /* keep trying the next column up */ }
+        }
+      }
+
+      // Choose a dig direction: solid floor ahead, no fluid in the
+      // first columns, headroom to start the stair.
+      const dirs = [{ x: 1, z: 0 }, { x: -1, z: 0 }, { x: 0, z: 1 }, { x: 0, z: -1 }];
+      let dir = null;
+      for (const d of dirs) {
+        const aheadFloor = bot.blockAt(new Vec3(startPos.x + d.x, startPos.y - 1, startPos.z + d.z));
+        const aheadFeet = bot.blockAt(new Vec3(startPos.x + d.x, startPos.y, startPos.z + d.z));
+        const aheadHead = bot.blockAt(new Vec3(startPos.x + d.x, startPos.y + 1, startPos.z + d.z));
+        if (isSolid(aheadFloor) && !isFluid(aheadFeet) && !isFluid(aheadHead)) { dir = d; break; }
+      }
+      if (!dir) {
+        return { outcome: 'failed', reason: 'no_safe_dig_direction' };
+      }
+
+      try {
+        for (let depth = 0; depth < maxDepth; depth++) {
+          if (signal.aborted) { failureReason = 'aborted'; break; }
+          if (await mineStoneNearby()) break;
+          const cur = bot.entity.position.floored();
+          const front = { x: cur.x + dir.x, z: cur.z + dir.z };
+          // Void/fluid check: the new step's floor must be solid, or
+          // the stair would open into a cave/drop with no way back.
+          const newFloor = bot.blockAt(new Vec3(front.x, cur.y - 2, front.z));
+          if (!isSolid(newFloor) || isFluid(newFloor)) { failureReason = 'unsafe_void_ahead'; break; }
+          let fluidNear = false;
+          for (const dy of [0, -1, -2]) {
+            for (const [ox, oz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) {
+              if (isFluid(bot.blockAt(new Vec3(front.x + ox, cur.y + dy, front.z + oz)))) fluidNear = true;
+            }
+          }
+          if (fluidNear) { failureReason = 'fluid_near_dig_site'; break; }
+          // Dig the front column: head-of-lower-step (cur.y) then
+          // feet-of-lower-step (cur.y - 1).
+          if (!await digCell(new Vec3(front.x, cur.y, front.z))) { failureReason = 'dig_blocked_head'; break; }
+          if (!await digCell(new Vec3(front.x, cur.y - 1, front.z))) { failureReason = 'dig_blocked_feet'; break; }
+          // Step down into the new column.
+          stairColumns.push({ x: front.x, y: cur.y - 1, z: front.z });
+          try {
+            bot.pathfinder.setMovements(getMovements());
+            await bot.pathfinder.goto(new goals.GoalNear(front.x + 0.5, cur.y - 1, front.z + 0.5, 0.3));
+          } catch {
+            failureReason = 'stair_step_unreachable';
+            break;
+          }
+          await sleep(150);
+        }
+        if (!failureReason && cobbleCount() - startCobble < needed) {
+          await mineStoneNearby();
+        }
+      } catch (err) {
+        failureReason = failureReason || (err.message || 'dig_staircase_error');
+      }
+
+      const gained = cobbleCount() - startCobble;
+      await climbBack();
+      if (gained >= needed) {
+        return { outcome: 'success', reason: 'cobblestone_dug', details: { gained, depth: stairColumns.length - 1 } };
+      }
+      return {
+        outcome: 'failed',
+        reason: failureReason || 'stone_not_reached',
+        details: { gained, depth: stairColumns.length - 1 },
+      };
+    });
+  }
+
   return {
     gather,
+    digStaircaseForStone,
     findSafeBlock: boundFindSafeBlock,
   };
 }

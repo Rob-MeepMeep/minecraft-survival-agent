@@ -3,6 +3,64 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v1.5 — 13 Dec 2026
+
+- Scope approved by Rob 13 Dec: core three fixes PLUS creeper guard
+  and desert stone. Same five seeds, same 15 gates, same >=4/5 bar.
+  Action cap NOT raised.
+- Bot fixes, all with WHY comments citing the v1.4 run evidence:
+  1. Flee persistence (S4 killer): the v1.4 guard fixed the trigger
+     but not persistence — 1,197 evades ping-ponging in a ~4x4 pen.
+     Now: a flee episode exits into a 60 s stand-ground window after
+     4 attempts without the threat clearing (resume work, attack
+     melee threats in reach; never at low health, never vs creeper);
+     3 flee episodes in 90 s also enter stand-ground; both flee
+     triggers honour it. Failed-destination blacklist entries expire
+     after 60 s (run-long blacklist may have corralled S4). Minimum
+     flee distance is a floor: short tiers removed (no-threat tier
+     proposed 4 m hops, still inside the trigger radius).
+  2. Unreachable-target fallback generalised (S5 killer): a
+     blacklisted navigate_to_shelter_center now abandons the shelter
+     and re-sites where the bot stands (old centre cooled down, max
+     3 re-sites), instead of failing ~7x/sec into failed_unsafe at
+     dusk. Exit landing tries alternative doorways when blacklisted.
+     Reserve/stone gathers already cool targets down; table done v1.4.
+  3. Forest EPIPE diagnosis (S2): run-matrix/run-seeds now preserve
+     each seed's server.log + infra diagnostics before the next seed
+     truncates it (S2 aborted at 2,020 ticks v1.3 and 1,820 v1.4,
+     bot healthy, evidence overwritten both times).
+  4. Creeper guard: flee sooner/further, chosen over
+     attack-and-retreat (attacking keeps the bot in blast radius
+     while the fuse burns; S4 v1.4 validation -18.77, attacker None,
+     was a point-blank creeper). Creepers detected at 12 m, flee on
+     proximity within 7 m regardless of daylight/cooldown/
+     stand-ground, flee destinations 16-24 m and >=10 m from creeper.
+  5. Desert stone: no exposed stone within 64 blocks caps S3 at
+     14/15. When reserve is met and it is morning, the bot digs a
+     1-wide staircase down to buried stone (max 18 deep, fluid/void
+     aborts, gravity refills re-dug), mines cobblestone from the
+     stair walls, and climbs the stairs back up — the staircase is
+     its own way out, no shaft to get trapped in.
+- Validation-driven addition: desert validation showed no logs
+  within 128 blocks of spawn either (no wooden pickaxe, so the dig
+  could never start). Explore-for-wood added: morning only, 5 legs
+  of 64 blocks east, re-searching 128 after each. Bot travelled
+  ~320 blocks east in validation/matrix and still found no wood.
+- Tests: 302/302 pass (10 new in test/v1_5_fixes.test.js; v1.2 and
+  controller expectations updated for dig/explore, intent preserved),
+  check clean.
+- Matrix: **1/5 passed — bar NOT met** (same tally as v1.4).
+  S1 plains 15/15 PASS (HP 20/20), S2 forest 5/15 (drowned, EPIPE
+  client-side; preserved server log proves server stayed alive),
+  S3 desert 12/15 (shelter/night clean at explored site, husk death
+  post-dawn, tool progression still blocked by wood), S4 savanna
+  11/15 (flee loop broken: 30 evades vs 1,197; creeper blast during
+  timed-out flee, death post-dawn), S5 mountainous 9/15 (explore
+  loop, no shelter attempted, re-site unexercised live).
+- Stress tests: **both PASSED** (death: 48 actions after;
+  disconnect: reconnected 199.6 s, running at end).
+- Pushed to main as [to be added].
+
 ## Stage 5 v1.4 — 13 Dec 2026
 
 - Bot fixes, all with WHY comments citing the v1.3 run evidence:
@@ -83,7 +141,15 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   13 actions after). A VM restart killed the combined stress script
   between the two tests; the disconnect test was re-run alone and
   passed.
-- Pushed to main as [to be added].
+- Pushed to main as `3eb15b4066596639a348f13b4b664f798ff2ff29` (317 text
+  files; the telemetry / transcript `.gz` files stay local — the GitHub
+  connector takes UTF-8 only). Note: the pushed snapshot's own
+  copy of this file still says "[to be added]" for the SHA line — a
+  snapshot cannot contain its own push SHA; this line was filled in
+  locally afterwards. Retry: the first attempt failed after approval
+  with "failed to update reference: Object does not exist" (nothing
+  landed, main stayed at `1117438a`); the identical second attempt
+  landed in ~11 s.
 
 ## Stage 5 v1.3 — 12 Dec 2026
 

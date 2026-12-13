@@ -392,3 +392,74 @@ Driver: `scripts/stress-recovery.js`, launched by `runs/v1.4/run-stress.sh` (bot
 4. **Creeper guard (S4 validation):** the −18.77 hit is most likely a point-blank creeper explosion. Options: flee further/sooner from creepers specifically, or attack-and-retreat. This is a scope decision — the validation run's health gates were lost to one hit, and the matrix run's S4 failure is the flee loop, not the creeper, so a creeper guard is not the top item.
 5. **Desert stone:** unchanged from v1.3 — no exposed stone near the desert spawn; Tool Progression cannot pass there without a new behaviour (digging down, or travelling further). Still a scope decision, not a bug fix.
 6. Re-run the full matrix on the same five seeds against the same 15 gates and ≥4/5 bar after fixes (no seed-shopping). No gate changes. Do NOT raise the action cap.
+
+
+# Stage 5 v1.5 — Flee persistence, shelter re-site, EPIPE diagnosis, creeper guard, desert stone
+
+**Date:** 13 Dec 2026
+**Spec:** `STAGE_5_SPEC.md` v0.1 (same 5 seeds, same 15 gates, same ≥4/5 bar — nothing changed)
+**Scope:** approved by Rob 13 Dec ~19:54 GMT: core three fixes PLUS creeper guard and desert stone.
+**Code:** commits `be6be85` (five fixes), `c7b9ce7` + `df6ba46` (explore-for-wood, from desert validation), `a714cd0` (test expectation). Tests 302/302, `npm run check` clean. New `test/v1_5_fixes.test.js` (10 tests).
+**Full data:** `runs/v1.5/stage5_matrix_v1_5.json`, per-run evidence in `runs/v1.5/S<1-5>-<biome>/evidence/`, preserved `server.log` + `infra-diagnostics.txt` per seed (new in v1.5). Evidence copy in `artifacts/stage5-runs-v1.5/` (`.gz` telemetry stays local).
+
+## Verdict: FAILED — 1 of 5 seeds passed (threshold was ≥4/5) — same tally as v1.4
+
+| Run | Biome | Seed | Result | Gates | Ticks | Min HP | Final HP | vs v1.4 |
+|-----|-------|------|--------|-------|-------|--------|----------|---------|
+| S1 | plains | 7 | **passed** | 15/15 | 24,000 | 20 | 20 | 15/15 → 15/15 |
+| S2 | forest | 2 | failed | 5/15 | 2,060 | 0 | 0 | 8/15 → 5/15 |
+| S3 | desert | -1004380134897917446 | failed | 12/15 | 24,000 | 0 | 20 | 14/15 → 12/15 |
+| S4 | savanna | 9039730026618633103 | failed | 11/15 | 24,000 | 0 | 9.33 | 9/15 → 11/15 |
+| S5 | mountainous | 20 | failed | 9/15 | 24,000 | 20 | 20 | 9/15 → 9/15 |
+
+The flee loop is broken (S4: 30 evades, was 1,197) and plains held its clean pass, but three seeds lost health/death gates to single events (drowning burst, post-dawn husk, creeper blast) and desert/mountainous tool progression is blocked by wood scarcity, not stone.
+
+## Fixes implemented (with reasoning)
+
+1. **Flee persistence (S4 v1.4 killer) — worked.** A flee episode exits into a 60 s stand-ground window after 4 attempts without the threat clearing (resume work, attack melee threats in reach; never at low health, never vs a creeper); 3 flee episodes in 90 s also enter stand-ground; BOTH flee triggers honour it (guarding one trigger was the v1.4 section-1 mistake). Failed-destination blacklist entries expire after 60 s (the run-long blacklist may have corralled S4 v1.4). Minimum flee distance is a floor: short tiers removed (the no-threat tier proposed 4 m hops, still inside the 10 m trigger radius). S4 matrix: 30 evade intents total, stand-ground fired, bot worked and sheltered — the 1,197-evade ping-pong did not recur.
+2. **Unreachable-target fallback generalised (S5 v1.4 killer) — implemented, not exercised.** A blacklisted `navigate_to_shelter_center` now abandons the shelter and re-sites where the bot stands (old centre cooled down so it is not re-picked, max 3 re-sites), instead of failing ~7×/sec into `failed_unsafe` at dusk. Exit landing tries alternative doorways when blacklisted. Reserve/stone gathers already cool their targets down; the crafting table got this in v1.4. In the S5 matrix run no shelter was ever attempted (see below), so the re-site path is covered by unit test only — not yet proven live.
+3. **Forest EPIPE diagnosis (S2) — diagnosed.** `run-matrix.sh`/`run-seeds.sh` now preserve each seed's `server.log` plus infra diagnostics before the next seed truncates it. S2 v1.5: the preserved log shows the server stayed alive (process alive at harness exit, ~545 MB available, no OOM) and recorded "SurvivalAgent drowned" — the EPIPE is client-side, after the bot drowns and the connection stalls/times out. It is not a server death. The underlying bot failure is the drowning itself (same spot as v1.2: (9.5,58,28.5), damage arriving as a wall-time burst).
+4. **Creeper guard — fired, escape too slow.** Flee sooner/further was chosen over attack-and-retreat (attacking keeps the bot in blast radius while the fuse burns; the S4 v1.4 validation −18.77 hit, attacker None, was a point-blank creeper). Creepers are detected at 12 m, flee on proximity within 7 m regardless of daylight/cooldown/stand-ground, flee destinations 16–24 m and ≥10 m from the creeper. In S4 the guard fired and the bot fled, but the flee navigate timed out after ~9 m and the creeper detonated at the destination for −17.9 HP. Detection and trigger work; escape speed/pathing does not yet.
+5. **Desert stone — dig implemented, never reached; wood is the real blocker.** Staircase dig (1-wide, max 18 deep, fluid/void aborts, gravity refills re-dug, climb back up the stairs) is implemented and unit-tested at planner level. Desert validation showed the bot has no wooden pickaxe either: no logs within 128 blocks of spawn, so cobblestone cannot drop and the dig cannot start. Explore-for-wood was added (morning only, 5 legs of 64 blocks east, re-searching 128 after each): the bot travelled ~320 blocks east in validation and matrix and still found no logs. Desert tool progression needs wood from much further away, a different direction, or a non-tree wood source — a scope decision for v1.6, not solved here.
+
+## Per-run root causes (v1.5)
+
+### S1 — plains: 15/15 PASS
+Clean pass held, HP 20/20 throughout, progression complete before dusk, shelter + dawn exit clean. Second consecutive plains pass.
+
+### S2 — forest: 5/15, drowned at 2,060 ticks (worse than v1.4's 8/15 abort)
+Same drowning spot as v1.2 (9.5,58,28.5). Damage arrived as a wall-time burst (−2 HP hits compressed into ~20 ms), the bot died, then EPIPE. Preserved server log proves the server did not die: it recorded the drowning and a later client timeout, process alive, memory fine. In v1.4 the harness aborted with the bot alive (8/15); this time the bot actually died (5/15). The fix needed is water avoidance / drowning escape that survives tick bursts, not infra.
+
+### S3 — desert: 12/15 (was 14/15)
+Explored 5 legs east (~320 blocks), found no wood, gathered sand reserve at the explored site, sheltered and survived the night cleanly there — then was slain by a husk just after dawn exit at run end. Failed: Zero Deaths, Minimum Health, Tool Progression. The explore did not break the shelter/night sequence, but the post-dawn death cost two gates the seed previously passed; whether the explored location is husk-heavier or this is variance is not established from one run.
+
+### S4 — savanna: 11/15 (was 9/15), flee loop broken
+30 evade intents (was 1,197), stand-ground fired twice, bot worked, emergency-sheltered at low HP, survived the night. Losses: creeper blast −17.9 HP during a timed-out flee navigate (min health), HP stuck at 7.48 with food 17 (below the 18 regen threshold, no safe food eaten), death post-dawn while gathering at low HP. Failed: Zero Deaths, Minimum/Final Health, Tool Progression.
+
+### S5 — mountainous: 9/15 (held), explore loop instead of shelter loop
+HP 20/20, 0 evades, full 24,000 ticks — but no reserve, no shelter. Explore-for-wood took the bot ~200 blocks east (mountainous also has no logs within 128 of spawn), then 285 bare-log `gather_wood_for_table` intents looped without starting; dusk preemption never produced a shelter. The shelter re-site fix was never exercised because no shelter was attempted. Explore helps only if wood exists within reach; here it traded the v1.4 shelter-return failure for a wood-search failure at the same gate count.
+
+## Dominant remaining failure
+
+**Wood scarcity and single-event health losses.** Two seeds (desert, mountainous) cannot start tool progression for lack of reachable wood; three seeds lost death/health gates to one event each (drowning burst, post-dawn husk, creeper blast during a slow flee). The v1.4 binding constraints (flee persistence, unreachable shelter return) are fixed or unexercised; the binding constraints now are: (1) wood acquisition in wood-scarce biomes, (2) drowning/water escape under tick bursts, (3) post-dawn/low-HP safety, (4) flee escape speed vs creepers.
+
+## Stress tests (separate from the survival rate — both PASSED)
+
+Driver: `scripts/stress-recovery.js` via `runs/v1.5/run-stress.sh` (both modes, 240 s window). Recorded in `runs/v1.5/stage5_matrix_v1_5.json` under `stress`.
+
+- **Death recovery: PASSED.** Died 63.6 s, respawned 63.8 s, controller resumed, **48 actions** after death, running at end. RunId `stress-death-1797198506530`.
+- **Connection failure: PASSED.** Disconnected 137.5 s, reconnected 199.6 s, controller resumed and running at end (1 action after reconnect in the remaining window). RunId `stress-disconnect-1797198788187`.
+
+## Environment notes (v1.5)
+
+- Desert validation ran three times before the matrix (each killed once it had answered its question): validation 1 showed the dig window was missed because the bot had no wooden pickaxe; validation 2 showed one 96-block east leg found no wood and rotating legs failed to path; validation 3 travelled ~320 blocks east, still no wood, reserve/shelter sequence intact at the explored site.
+- `stage4_live_results.json` reverted to the committed Stage 4 record after the matrix, as in previous rounds. `.shelter_blueprint.json` cleared.
+- Server logs preserved per seed from this round on (`runs/v1.5/S*/server.log`).
+
+## Recommended next steps (v1.6 — PROPOSAL ONLY, not agreed with Rob)
+
+1. **Wood acquisition:** desert/mountainous need a wood strategy beyond 5 east legs — different direction, longer explore with shelter-first sequencing, dead-bush sticks, or accepting tool progression cannot pass in desert and re-scoping the seed/bar with Rob. Also fix the bare-log gather loop (285 intents): if a log is in findBlock range but gather refuses pre-start, cool it down and move on.
+2. **Drowning escape:** avoid pathing/gathering through deep water at the forest stone site; synchronous swim-up/escape on oxygen/damage that survives tick bursts.
+3. **Post-dawn / low-HP safety:** do not resume gathering at HP < 12 with hostiles near; eat to regen threshold when food is held (S4 sat at food 17, HP 7.48).
+4. **Creeper escape speed:** sprint flee / shorter validated destination the bot can actually reach before the fuse, rather than a 16 m destination it times out reaching.
+5. Re-run the full matrix on the same five seeds, same 15 gates, ≥4/5 bar. No gate changes. Do NOT raise the action cap.

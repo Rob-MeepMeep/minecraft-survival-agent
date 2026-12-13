@@ -1,0 +1,15 @@
+{
+  "totalAttempted": 71,
+  "succeeded": 70,
+  "failed": 1,
+  "actions": {
+    "gather": 38,
+    "craft": 7,
+    "place": 23,
+    "equip": 1,
+    "navigate": 2
+  },
+  "failures": {
+    "navigate:Exceeded timeout of 20000ms": 1
+  }
+}

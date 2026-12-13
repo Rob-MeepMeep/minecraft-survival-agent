@@ -1,0 +1,23 @@
+[
+  {
+    "milestone": "wooden_pickaxe",
+    "timestamp": "2026-12-13T20:42:03.745Z",
+    "worldAge": 1199,
+    "timeOfDay": 1199,
+    "worldAgeDelta": 560,
+    "expectedModularTimeOfDay": 1199,
+    "drift": 0,
+    "position": {
+      "x": -27.3,
+      "y": 67,
+      "z": -3.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  }
+]

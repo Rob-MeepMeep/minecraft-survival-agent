@@ -1,0 +1,18 @@
+{
+  "totalAttempted": 117,
+  "succeeded": 58,
+  "failed": 58,
+  "actions": {
+    "navigate": 12,
+    "gather": 90,
+    "place": 15
+  },
+  "failures": {
+    "navigate:destination_distance_exceeded": 1,
+    "navigate:Path was stopped before it could be completed! Thus, the desired goal was not reached.": 1,
+    "gather:block_not_broken": 7,
+    "gather:hostile_threat_nearby": 43,
+    "gather:fluid_exposure_hazard": 5,
+    "gather:controller_died": 1
+  }
+}
