@@ -347,6 +347,8 @@ class SurvivalController {
     /** Stage 5 v1.5 — flee persistence: episode start times + stand-ground window. */
     this._fleeEpisodeStarts = [];
     this._standGroundUntil = 0;
+    /** Stage 5 v1.6 — swim-up (jump) held during drowning escape. */
+    this._swimUpHeld = false;
 
     /** No-progress detector state (Stage 5 v1.1): consecutive dispatches of
      * the same plan signature that never start an action. */
@@ -454,6 +456,20 @@ class SurvivalController {
         // shelter goals / the shelter safety claim, whose damage is owned by
         // the breach handler, not by fleeing.
         const record = this._checkAndRecordDamage('entity_hurt_event');
+        // Stage 5 v1.6 — drowning burst: if the head is underwater and
+        // air is draining, swim up NOW, synchronously with the damage
+        // packet, and force a tick. S2 v1.5 took -2 HP hits compressed
+        // into ~20 ms and died before any tick ran; waiting for the
+        // tick loop is exactly what failed. The tick's drowning check
+        // then routes the bot to a dry flee destination.
+        if (this._drowningRisk()) {
+          this._setSwimUp(true);
+          if (this.currentGoal !== 'flee_threat' && this.actionManager?.isBusy) {
+            this.actionManager.cancel('drowning_escape');
+          }
+          this._scheduleTick(0, this.currentRunId);
+          return;
+        }
         if (record && this.currentGoal !== 'flee_threat' && !this.shelterSafetyClaim) {
           const isShelterGoal = this.currentGoal === 'build_shelter' ||
             this.currentGoal === 'wait_out_night' ||
@@ -594,6 +610,45 @@ class SurvivalController {
   }
 
   /**
+   * Stage 5 v1.6 — is the bot's head underwater? Eye height is ~1.62,
+   * so the head block is floor(y + 1.62). Drowning damage only starts
+   * once air runs out, so head-in-water is the early signal; damage
+   * events are the late one (S2 drowned at (9.5,58,28.5) in v1.2,
+   * v1.3 and v1.5, with damage arriving as a wall-time burst that
+   * outran the 100 ms tick loop and the v1.4 synchronous hurt handler
+   * alike — by the time HP drops in a burst, there may be no tick
+   * left to react in).
+   */
+  _isHeadInWater() {
+    const pos = this.bot?.entity?.position;
+    if (!pos || typeof this.bot.blockAt !== 'function') return false;
+    const head = this.bot.blockAt(new Vec3(Math.floor(pos.x), Math.floor(pos.y + 1.62), Math.floor(pos.z)));
+    return Boolean(head && (head.name === 'water' || head.name === 'flowing_water'));
+  }
+
+  /**
+   * Stage 5 v1.6 — drowning risk: head underwater AND air actually
+   * draining (oxygenLevel < 20, mineflayer's breath plugin) or HP
+   * already dropping. Head-in-water alone can be a brief dip while
+   * pathing through a stream, which must not abort every action; air
+   * below full means the bot is staying under.
+   */
+  _drowningRisk() {
+    if (!this._isHeadInWater()) return false;
+    const oxygen = this.bot?.oxygenLevel;
+    if (typeof oxygen === 'number' && oxygen < 20) return true;
+    const recentDamage = this._lastDamageTime && (Date.now() - this._lastDamageTime < 2500);
+    return Boolean(recentDamage);
+  }
+
+  /** Stage 5 v1.6 — hold/release swim-up (jump) control. */
+  _setSwimUp(held) {
+    if (held === Boolean(this._swimUpHeld)) return;
+    this._swimUpHeld = held;
+    try { this.bot?.setControlState?.('jump', held); } catch {}
+  }
+
+  /**
    * Finds nearby hostile threats, including active aggressors and ranged mobs.
    *
    * @param {number} [maxDist=18.0]
@@ -627,7 +682,15 @@ class SurvivalController {
       // recorded — by the time damage registers, a creeper has already
       // detonated. Other melee hostiles keep the 10 m cap.
       if (type === 'creeper') return d <= Math.min(12.0, Math.max(maxDist, 12.0));
-      return d <= (isRanged ? Math.max(16.0, maxDist) : Math.min(10.0, maxDist));
+      // Stage 5 v1.6 — melee detection widens at low health. The 10 m
+      // melee cap meant the low-HP imminent-radius widening in the
+      // flee triggers could never fire for a melee mob: a husk at
+      // 13 m was not even a tracked threat, so a hurt bot resumed
+      // gathering beside it (S3 v1.5 husk kill after dawn exit).
+      // Healthy bots keep the 10 m cap (night flee behaviour
+      // unchanged); at HP <= 14 melee hostiles are tracked to 16 m.
+      const meleeCap = (this.bot.health ?? 20) <= HEALTH_THRESHOLDS.SAFE_MINIMUM ? 16.0 : 10.0;
+      return d <= (isRanged ? Math.max(16.0, maxDist) : meleeCap);
     });
     return threats.sort((a, b) => botPos.distanceTo(a.position) - botPos.distanceTo(b.position));
   }
@@ -1129,6 +1192,52 @@ class SurvivalController {
     const damageRecord = this._checkAndRecordDamage('tick');
     const tookDamage = Boolean(damageRecord || (this._lastDamageTime && Date.now() - this._lastDamageTime < 2500));
 
+    // Stage 5 v1.6 — drowning escape, checked every tick BEFORE the
+    // busy branch, on head-in-water + draining air rather than on
+    // damage alone. S2 drowned at the same forest spot in v1.2, v1.3
+    // and v1.5: the bot walked down a slope into deep water while
+    // gathering stone and damage arrived as a burst that beat both
+    // the tick loop and the synchronous hurt handler. Air draining is
+    // detectable seconds before HP drops, so: hold swim-up, cancel
+    // whatever non-flee action walked the bot in, and route to
+    // flee_threat, whose destination picker already rejects water
+    // footing — the escape goes to dry land. Shelter goals keep their
+    // goal (a flooded shelter is the breach handler's problem) but
+    // still swim up. Jump is released as soon as the head is clear.
+    if (this._drowningRisk()) {
+      this._setSwimUp(true);
+      const shelterGoal = this.currentGoal === 'build_shelter' ||
+        this.currentGoal === 'wait_out_night' ||
+        this.currentGoal === 'leave_shelter';
+      if (!shelterGoal && this.currentGoal !== 'flee_threat') {
+        if (this.actionManager?.isBusy) this.actionManager.cancel('drowning_escape');
+        this.goalStack.push({
+          goal: this.currentGoal,
+          args: [],
+          trigger: 'drowning_escape',
+          completionPredicate: { type: 'damage_cleared' },
+          controllerRunId: runId,
+        });
+        this.telemetry?.emit({
+          event: 'controller_drowning_escape',
+          controllerRunId: runId,
+          generation: this.generation,
+          oxygenLevel: this.bot?.oxygenLevel ?? null,
+          health: this.bot?.health ?? null,
+        });
+        this.currentGoal = 'flee_threat';
+        this._fleeAttemptCount = 0;
+        this._scheduleTick(0, runId);
+        return;
+      }
+    } else if (!this._isHeadInWater()) {
+      if (this._swimUpHeld) this._setSwimUp(false);
+      if (this._swimForwardHeld) {
+        this._swimForwardHeld = false;
+        try { this.bot?.setControlState?.('forward', false); } catch {}
+      }
+    }
+
     // 1. Single-Flight Concurrency Guarantee: Yield if action is in progress, but preempt on urgent danger
     if (this.actionManager && this.actionManager.isBusy) {
       const isShelterGoal = this.currentGoal === 'build_shelter' ||
@@ -1156,7 +1265,14 @@ class SurvivalController {
         const nearestThreatDist = threats.length > 0
           ? this.bot.entity.position.distanceTo(threats[0].position)
           : null;
-        const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= 10;
+        // Stage 5 v1.6 — low health widens "imminent" to the full
+        // 16 m detection radius. The 10 m daylight line assumes a
+        // healthy bot can afford one hit while finishing an action;
+        // at HP <= 14 it cannot (S4 v1.5 died post-dawn gathering at
+        // HP 7.48; S3 v1.5 was husk-killed just after dawn exit).
+        // Post-dawn is not safe just because the night is survived.
+        const imminentRadius = (this.bot.health ?? 20) <= HEALTH_THRESHOLDS.SAFE_MINIMUM ? 16 : 10;
+        const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= imminentRadius;
         // Stage 5 v1.5 — stand-ground suppresses this preemption too
         // (S4 v1.4's loop ran through BOTH triggers; guarding only the
         // idle trigger would repeat the v1.4 section-1 mistake). A
@@ -1262,7 +1378,14 @@ class SurvivalController {
       const threats = this._getNearbyThreats(18.0);
       const recentDamage = this._lastDamageTime && (Date.now() - this._lastDamageTime < 5000);
       const fleeAttempts = this._fleeAttemptCount || 0;
-      const isCleared = threats.length === 0 && !recentDamage && fleeAttempts >= 1;
+      // Stage 5 v1.6 — a drowning flee is not "cleared" while the
+      // head is still underwater. S3 matrix attempt 1: threats=0 and
+      // no recent damage yet, so the flee exited after one attempt,
+      // resumed stone_pickaxe, re-triggered drowning escape, and
+      // looped ~2x/sec in the water until the bot drowned. The
+      // hazard is the water, not a mob: cleared means head clear.
+      const isCleared = threats.length === 0 && !recentDamage && fleeAttempts >= 1 &&
+        !this._isHeadInWater();
 
       // Stage 5 v1.5 — persistence cap inside one episode: 4 flee
       // navigates without the threat clearing is enough (v1.4 allowed
@@ -1272,6 +1395,7 @@ class SurvivalController {
       // old behaviour (fleeing is still right when hurt).
       const persistenceExit = !isCleared && fleeAttempts >= 4 &&
         currentHealth > HEALTH_THRESHOLDS.SAFE_MINIMUM &&
+        !this._isHeadInWater() &&
         !threats.some(t => (t.name || t.type) === 'creeper');
       if (persistenceExit) { this._noteFleeEpisode(); this._standGroundUntil = Date.now() + 60000; }
       if (isCleared || fleeAttempts >= 10 || persistenceExit) {
@@ -1309,12 +1433,21 @@ class SurvivalController {
       }
 
       this._fleeAttemptCount = fleeAttempts + 1;
-      // Stage 5 v1.5 — creeper flee goes further (16-24 m): a 12 m hop
-      // from a fusing creeper can still land inside blast range if the
-      // creeper follows. Other threats keep 12-18 m.
+      // Stage 5 v1.6 — creeper flee destination is REACHABLE first,
+      // far second. v1.5 sent the bot 16-24 m with a 6 s navigate
+      // timeout; in S4 the navigate timed out after ~9 m and the
+      // creeper detonated for -17.9 HP — a far destination the bot
+      // cannot reach before the fuse (1.5 s) plus follow time is
+      // worse than a nearer one it actually arrives at, because the
+      // timeout stops it mid-escape. 12-16 m still clears the 10 m
+      // blast-reach the destination picker enforces from any creeper,
+      // the arrival range is looser (3 m: distance from the creeper
+      // is the goal, not the exact spot), the timeout scales to the
+      // escape (9 s), and sprint is held during the navigate. Other
+      // threats keep 12-18 m / 6 s.
       const creeperThreat = threats.some(t => (t.name || t.type) === 'creeper');
       const safeTarget = findSafeFleeDestination(this.bot, threats,
-        creeperThreat ? 16 : 12, creeperThreat ? 24 : 18, this._pruneFleeBlacklist());
+        creeperThreat ? 12 : 12, creeperThreat ? 16 : 18, this._pruneFleeBlacklist());
 
       if (safeTarget && this.primitives?.navigator) {
         this.telemetry?.emit({
@@ -1326,11 +1459,18 @@ class SurvivalController {
           details: { attempt: this._fleeAttemptCount, target: safeTarget },
         });
         let navResult = null;
+        const fleeRange = creeperThreat ? 3.0 : 2.0;
+        const fleeTimeoutMs = creeperThreat ? 9000 : 6000;
         try {
+          // Stage 5 v1.6 — sprint the escape (see destination note
+          // above). Pathfinder may set sprint itself on straight
+          // segments; holding it covers the rest. Released in finally
+          // so normal work never inherits a stuck sprint key.
+          if (creeperThreat) { try { this.bot?.setControlState?.('sprint', true); } catch {} }
           if (this.primitives.navigator.goto) {
-            navResult = await this.primitives.navigator.goto({ x: safeTarget.x, y: safeTarget.y, z: safeTarget.z, range: 2.0 }, 6000);
+            navResult = await this.primitives.navigator.goto({ x: safeTarget.x, y: safeTarget.y, z: safeTarget.z, range: fleeRange }, fleeTimeoutMs);
           } else if (this.primitives.navigator.navigate) {
-            navResult = await this.primitives.navigator.navigate(safeTarget.x, safeTarget.y, safeTarget.z, 2.0, 6000);
+            navResult = await this.primitives.navigator.navigate(safeTarget.x, safeTarget.y, safeTarget.z, fleeRange, fleeTimeoutMs);
           }
         } catch (err) {
           this.telemetry?.emit({
@@ -1339,6 +1479,8 @@ class SurvivalController {
             warning: 'evasion_navigation_failed',
             error: err.message,
           });
+        } finally {
+          if (creeperThreat) { try { this.bot?.setControlState?.('sprint', false); } catch {} }
         }
         if (!navResult || navResult.outcome !== 'success') {
           this._pruneFleeBlacklist();
@@ -1351,7 +1493,7 @@ class SurvivalController {
       } else {
         // Safe destination could not be found
         // If at terminal critical health with no recovery options, enter explicit bounded critical_health_no_recovery
-        if (currentHealth <= HEALTH_THRESHOLDS.TERMINAL_CRITICAL) {
+        if (!this._isHeadInWater() && currentHealth <= HEALTH_THRESHOLDS.TERMINAL_CRITICAL) {
           const expendable = getExpendableBuildingBlocks(items);
           const safeFood = items.find(i => SAFE_FOODS.has(i.name) && i.count > 0);
           if (!safeFood && (this.bot.food ?? 20) < HEALTH_THRESHOLDS.REGEN_FOOD_THRESHOLD && expendable < 25) {
@@ -1385,6 +1527,16 @@ class SurvivalController {
           }
         }
 
+        // Stage 5 v1.6 — no validated dry destination while drowning
+        // (S3 attempt 1: water hole, picker returned null repeatedly):
+        // swim forward and up rather than treading water in place.
+        // Forward is released by the tick's drowning check once the
+        // head is clear.
+        if (this._isHeadInWater()) {
+          this._setSwimUp(true);
+          try { this.bot?.setControlState?.('forward', true); } catch {}
+          this._swimForwardHeld = true;
+        }
         this.telemetry?.emit({
           event: 'controller_warning',
           controllerRunId: runId,
@@ -1400,7 +1552,13 @@ class SurvivalController {
     }
 
     // 0AA. Terminal Critical Health Check: Bounded transition to critical_health_no_recovery if unrecoverable
-    if (snap.health !== null && snap.health <= HEALTH_THRESHOLDS.TERMINAL_CRITICAL) {
+    // Stage 5 v1.6 — never while drowning: S3 attempt 1 stopped the
+    // controller critical_health_no_recovery at HP<=6 in the water
+    // 3 s before death, which also disabled death-resume (controller
+    // was already inactive at death, so the respawned bot idled).
+    // Escaping the water is always a recovery option; the terminal
+    // check can run once the head is clear.
+    if (!this._isHeadInWater() && snap.health !== null && snap.health <= HEALTH_THRESHOLDS.TERMINAL_CRITICAL) {
       const currentExpendable = getExpendableBuildingBlocks(items);
       const safeFood = items.find(i => SAFE_FOODS.has(i.name) && i.count > 0);
       const bp = loadBlueprint();
@@ -1452,7 +1610,12 @@ class SurvivalController {
       const nearestThreatDist = threats.length > 0 && this.bot.entity?.position
         ? this.bot.entity.position.distanceTo(threats[0].position)
         : null;
-      const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= 10;
+      // Stage 5 v1.6 — same low-health widening as the busy branch:
+      // HP <= 14 treats any detected hostile (16 m) as imminent in
+      // daylight, so a hurt bot does not resume gathering next to a
+      // mob that then kills it (S3/S4 v1.5 post-dawn deaths).
+      const imminentRadius = (this.bot.health ?? 20) <= HEALTH_THRESHOLDS.SAFE_MINIMUM ? 16 : 10;
+      const imminentThreat = nearestThreatDist !== null && nearestThreatDist <= imminentRadius;
       // Stage 5 v1.5 — creeper guard + stand-ground (see busy branch).
       // A creeper within 7 m flees on proximity regardless of daylight,
       // cooldown or stand-ground; stand-ground otherwise suppresses
@@ -1519,7 +1682,17 @@ class SurvivalController {
     // Note: Eating does NOT directly restore health; it restores food/saturation to enable vanilla Minecraft natural regeneration.
     const needsEmergencyFood = snap.food !== null && snap.food <= (this.options.eatThreshold || 14);
     const needsRegenFood = snap.food !== null && snap.food < HEALTH_THRESHOLDS.REGEN_FOOD_THRESHOLD && (snap.health ?? 20) < HEALTH_THRESHOLDS.OPTIMAL;
-    if (needsEmergencyFood || needsRegenFood) {
+    // Stage 5 v1.6 — eat-to-regen top-up at low health. Regen needs
+    // food >= 18 and drains saturation/food as it heals, so a hurt
+    // bot sitting at food 17-18 stalls below the threshold and never
+    // recovers (S4 v1.5: HP stuck at 7.48, food 17, died post-dawn;
+    // S4 v1.4 validation: food 17, final HP 6.40). At HP <= 14, eat
+    // held safe food whenever food < 20 — topping saturation is what
+    // keeps regen running until HP is safe. Still gated below on no
+    // immediate threat and on actually holding safe food.
+    const needsRegenTopUp = snap.food !== null && snap.food < 20 &&
+      (snap.health ?? 20) <= HEALTH_THRESHOLDS.SAFE_MINIMUM;
+    if (needsEmergencyFood || needsRegenFood || needsRegenTopUp) {
       const nearbyImmediateThreat = snap.nearbyThreats?.some(t => t.distance <= 3.0);
       if (!nearbyImmediateThreat) {
         const safeFood = items.find(i => SAFE_FOODS.has(i.name) && i.count > 0);
@@ -1530,7 +1703,7 @@ class SurvivalController {
             generation: this.generation,
             action: 'eat',
             args: [safeFood.name],
-            reason: needsRegenFood ? 'natural_regeneration_food_threshold' : (this.status === 'failed_unsafe' ? 'emergency_eat_in_failed_unsafe' : 'emergency_eat_low_hunger'),
+            reason: (needsRegenFood || needsRegenTopUp) ? 'natural_regeneration_food_threshold' : (this.status === 'failed_unsafe' ? 'emergency_eat_in_failed_unsafe' : 'emergency_eat_low_hunger'),
             details: { food: snap.food, health: snap.health, item: safeFood.name },
           });
           try {

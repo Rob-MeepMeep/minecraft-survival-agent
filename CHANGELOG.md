@@ -3,6 +3,67 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v1.6 — 14 Dec 2026
+
+- Scope approved by Rob 14 Dec after his generalisation question
+  ("are we tailoring solutions to these 5 specific seeds?"): general
+  fixes only, no seed-tailoring or overengineering, PLUS a held-out
+  generalisation check on fresh seeds (one per biome, spawn verified
+  on the 1.21.11 server, never used to tune fixes). Same five matrix
+  seeds, same 15 gates, same >=4/5 bar. Action cap NOT raised.
+- Bot fixes, all with WHY comments citing run evidence:
+  1. Wood acquisition: v1.5's one-direction east legs (seed
+     geography, still no wood in ~320 blocks) replaced with a
+     budgeted expanding square spiral — all four headings, legs
+     lengthen, morning only, max 8 legs, then blocked and the bot
+     shelters with what it has.
+  2. Drowning escape: head-in-water + draining air (oxygenLevel)
+     triggers swim-up + cancel + dry-land flee every tick and
+     synchronously on hurt, instead of damage alone (S2 drowned at
+     the same spot v1.2/v1.3/v1.5; burst outran the tick loop).
+  3. Post-dawn/low-HP safety: HP <= 14 widens melee detection and
+     the daylight imminent radius to 16 m (S3/S4 v1.5 post-dawn
+     deaths), and held safe food is eaten to top up regen whenever
+     food < 20 at low HP (S4 sat at HP 7.48, food 17).
+  4. Creeper escape speed: destination 12-16 m (reachable) instead
+     of 16-24 m, arrival range 3 m, timeout 9 s, sprint held
+     (S4 v1.5 navigate timed out at ~9 m, blast -17.9 HP).
+  5. Bare-log gather loop: planner consults the blacklist before
+     re-issuing a bare-log gather (S5 v1.5: 285 intents, never
+     started, no shelter).
+  6. Shelter re-site live validation: checked in matrix evidence.
+- Matrix attempt 1 killed and discarded: S1/S2 passed, but S3's wood
+  search found mineshaft logs at y=-15 under the desert, the bot
+  travelled ~140 blocks to stand above them, fell into a water hole,
+  the drowning flee cleared/resumed in a loop, and the controller
+  critical-stopped in the water 3 s before the drowning death
+  (disabling death-resume). Revision (local commit 55a4682): reject
+  logs >12 below the bot, drowning flee never clears underwater,
+  swim forward+up when no dry destination validates, never
+  critical-stop while drowning. +3 regression tests; 313/313 pass.
+- Result (full matrix re-run on revised code): **1/5 passed** (bar
+  >=4/5 not met), gates 52/75 -> 67/75 — plains 14/15 (Tool
+  Progression only; 15/15 in attempt 1, variance), forest 12/15
+  (drowning escape worked once, planner re-sent bot to same water
+  stone site, drowned; death recovery worked), desert 12/15 (spiral
+  found surface wood, sheltered, died near run end to one -8.5 hit),
+  savanna 14/15 (no death, min HP 13.33; Tool only), mountainous
+  **15/15** (first pass, HP 20/20, bare-log loop gone; first attempt
+  killed by VM restart at 75%, re-run same commit). Shelter re-site
+  did not fire live (centre reachable) — still unit-test only.
+- Both stress tests **passed** (death: respawn 63.7 s, 47 actions
+  after; disconnect: reconnect 200.9 s, 15 actions after).
+- Held-out generalisation check (fresh verified seeds, never tuned
+  against; same 15 gates, reported separately): **2/5 passed**,
+  62/75 gates — plains 13/15, forest 7/15 (died, no shelter
+  sequence), desert 12/15, savanna 15/15, mountainous 15/15.
+  Comparable to the matrix: not seed memorisation, not yet general
+  reliability. Forest weakest on both sets.
+- Pushed to main as [to be added] (text files; telemetry/transcript
+  `.gz` stay local — connector takes UTF-8 only). The pushed
+  snapshot's own copy of this file says "to be added" for the SHA
+  line, filled in locally afterwards, as before.
+
 ## Stage 5 v1.5 — 13 Dec 2026
 
 - Scope approved by Rob 13 Dec: core three fixes PLUS creeper guard
@@ -59,7 +120,12 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   loop, no shelter attempted, re-site unexercised live).
 - Stress tests: **both PASSED** (death: 48 actions after;
   disconnect: reconnected 199.6 s, running at end).
-- Pushed to main as [to be added].
+- Pushed to main as `de25e82e15ad41b738759d1d07466ffa328cac3c` (362 text
+  files; the telemetry / transcript `.gz` files stay local — the GitHub
+  connector takes UTF-8 only). Note: the pushed snapshot's own copy of
+  this file still says "[to be added]" for the SHA line — a snapshot
+  cannot contain its own push SHA; this line was filled in locally
+  afterwards.
 
 ## Stage 5 v1.4 — 13 Dec 2026
 

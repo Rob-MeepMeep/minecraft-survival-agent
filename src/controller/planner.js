@@ -1498,6 +1498,15 @@ class GoalPlanner {
         // falls back to the building reserve / shelter.
         if (!simulatedState && bot?.findBlock) {
           const stickLogIds = LOG_TYPES.map(name => bot.registry?.blocksByName?.[name]?.id).filter(Boolean);
+          // Stage 5 v1.6 — bare-log loop tripwire (see gather_wood_for_table
+          // below): a blacklisted bare-log gather must not be re-issued.
+          if (failureTracker && failureTracker.isBlacklisted(FailureTracker.makeKey('gather', 'oak_log'))) {
+            return {
+              status: 'blocked',
+              reason: 'no_accessible_log_found',
+              message: 'Bare-log gather repeatedly failed to start; treating wood as inaccessible from here.',
+            };
+          }
           if (!bot.findBlock({ matching: stickLogIds, maxDistance: 32 })) {
             return {
               status: 'blocked',
@@ -1621,6 +1630,23 @@ class GoalPlanner {
             // gather when a log block is actually in range.
             if (!simulatedState && bot?.findBlock) {
               const tableLogIds = LOG_TYPES.map(name => bot.registry?.blocksByName?.[name]?.id).filter(Boolean);
+              // Stage 5 v1.6 — bare-log loop tripwire. S5 v1.5 issued 285
+              // identical gather_wood_for_table intents that never started:
+              // a log EXISTED within 32 blocks (so the existence check below
+              // passed) but the gather primitive refused it pre-start every
+              // time. The controller's no-progress detector recorded the
+              // failures, but this branch never consulted the blacklist, so
+              // the loop spun until dusk with no reserve and no shelter.
+              // General rule, same as the v1.4 table fallback: a target
+              // failed 3+ times is not re-issued; return blocked so the
+              // controller falls back to reserve/shelter instead.
+              if (failureTracker && failureTracker.isBlacklisted(FailureTracker.makeKey('gather', 'oak_log'))) {
+                return {
+                  status: 'blocked',
+                  reason: 'no_accessible_log_found',
+                  message: 'Bare-log gather repeatedly failed to start; treating wood as inaccessible from here.',
+                };
+              }
               if (!bot.findBlock({ matching: tableLogIds, maxDistance: 32 })) {
                 return {
                   status: 'blocked',
@@ -1704,6 +1730,16 @@ class GoalPlanner {
 
         const isLogReachable = (b) => {
           if (!b || !b.position) return false;
+          // Stage 5 v1.6 — underground logs are not trees. S3 matrix
+          // attempt 1: the 128-block search found oak_log at y=-15
+          // (mineshaft timbers ~78 blocks below the desert surface);
+          // the stand check passed underground, so the bot travelled
+          // ~140 blocks to stand on the surface above a mineshaft,
+          // gather failed repeatedly, and it ended up drowning in a
+          // water hole there. A log far below the bot is not
+          // reachable wood for a bot with no pickaxe — reject logs
+          // more than 12 below (or 24 above) the bot in every pass.
+          if (botY !== undefined && (b.position.y < botY - 12 || b.position.y > botY + 24)) return false;
           const colKey = `gather:col:${Math.floor(b.position.x)},${Math.floor(b.position.z)}`;
           if (failureTracker && failureTracker.isOnCooldown(colKey)) return false;
           const key = FailureTracker.makeKey('gather', { x: b.position.x, y: b.position.y, z: b.position.z, block: b.name });
@@ -1792,9 +1828,9 @@ class GoalPlanner {
         // so the bot never made a wooden pickaxe and the staircase
         // dig (which needs a pickaxe to drop cobblestone) could never
         // start. Digging alone does not fix desert tool progression;
-        // the bot must travel further for wood. Morning only, capped
-        // at 5 legs of 64 blocks in one direction, re-searching
-        // 128 blocks after each leg. The building reserve is sand/
+        // the bot must travel further for wood. (v1.5 explored east
+        // in 5 legs; v1.6 replaced that with the budgeted spiral
+        // below.) The building reserve is sand/
         // dirt available almost anywhere, and the shelter re-sites
         // where the bot stands, so exploring before the reserve is
         // gathered does not strand the night plan. After the cap (or
@@ -1802,26 +1838,42 @@ class GoalPlanner {
         // shelter sequence proceeds.
         const tod = bot?.time?.timeOfDay ?? 0;
         const attempts = bot._exploreForWoodAttempts || 0;
-        // S3 validation 2: one 96-block east leg found no logs within
-        // 128 either (the desert is large), and rotating direction
-        // then failed to path at all. Continue in ONE direction in
-        // shorter 64-block legs (pathfinder handles them; each leg
-        // re-searches 128 blocks), up to 5 legs.
-        if (bot?.entity?.position && tod < 6000 && attempts < 5) {
+        // Stage 5 v1.6 — budgeted GENERAL search, replacing v1.5's
+        // one-direction east legs. Rob's direction (14 Dec): fix
+        // generally, do not tailor to a seed. "Walk east" was tuned to
+        // one desert's geography (and still found no wood in ~320
+        // blocks, S3 v1.5); a search that only works if trees happen to
+        // lie east is not a survival mechanism. This is an expanding
+        // square spiral: legs rotate through all four headings (start
+        // heading arbitrary) and lengthen every two legs, re-searching
+        // 128 blocks for logs after each leg, so coverage grows in
+        // every direction from wherever the bot spawned. Budget is
+        // explicit and finite: morning only (TOD < 6000, so the
+        // reserve/shelter sequence still owns the afternoon) and at
+        // most 8 legs; a leg that fails to path still spends budget,
+        // and the next leg tries a different heading rather than
+        // re-issuing the same target. When the budget runs out the
+        // plan returns blocked below and the bot shelters with what it
+        // has — if a biome truly has no reachable wood, that failure
+        // is honest data about the bot, not something to engineer
+        // around per-seed.
+        if (bot?.entity?.position && tod < 6000 && attempts < 8) {
           bot._exploreForWoodAttempts = attempts + 1;
-          const d = { x: 1, z: 0 };
+          const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
+          const d = headings[attempts % 4];
+          const legLength = 64 * (Math.floor(attempts / 2) + 1);
           const pos = bot.entity.position;
           const target = {
-            x: Math.floor(pos.x) + d.x * 64 + 0.5,
+            x: Math.floor(pos.x) + d.x * legLength + 0.5,
             y: Math.floor(pos.y),
-            z: Math.floor(pos.z) + d.z * 64 + 0.5,
+            z: Math.floor(pos.z) + d.z * legLength + 0.5,
           };
           return {
             status: 'action_required',
             action: 'navigate',
-            args: [target.x, target.y, target.z, 2, 60000],
+            args: [target.x, target.y, target.z, 2, Math.min(120000, legLength * 1000)],
             reason: 'explore_for_wood',
-            details: { attempt: attempts + 1, target },
+            details: { attempt: attempts + 1, legLength, heading: d, target },
             targetKey: FailureTracker.makeKey('navigate', target),
           };
         }

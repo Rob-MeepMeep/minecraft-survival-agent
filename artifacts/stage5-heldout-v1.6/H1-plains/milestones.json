@@ -1,0 +1,107 @@
+[
+  {
+    "milestone": "wooden_pickaxe",
+    "timestamp": "2026-12-14T13:21:32.933Z",
+    "worldAge": 2119,
+    "timeOfDay": 2119,
+    "worldAgeDelta": 1480,
+    "expectedModularTimeOfDay": 2119,
+    "drift": 0,
+    "position": {
+      "x": -16.5,
+      "y": 71,
+      "z": 6.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "stone_pickaxe",
+    "timestamp": "2026-12-14T13:22:01.134Z",
+    "worldAge": 2699,
+    "timeOfDay": 2699,
+    "worldAgeDelta": 2060,
+    "expectedModularTimeOfDay": 2699,
+    "drift": 0,
+    "position": {
+      "x": -14.6,
+      "y": 71,
+      "z": 8.6
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "building_reserve_acquired",
+    "timestamp": "2026-12-14T13:22:59.354Z",
+    "worldAge": 3859,
+    "timeOfDay": 3859,
+    "worldAgeDelta": 3220,
+    "expectedModularTimeOfDay": 3859,
+    "drift": 0,
+    "position": {
+      "x": -13.5,
+      "y": 70,
+      "z": 7.3
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "maintain_building_reserve",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "shelter_enclosed",
+    "timestamp": "2026-12-14T13:28:24.437Z",
+    "worldAge": 10359,
+    "timeOfDay": 10359,
+    "worldAgeDelta": 9720,
+    "expectedModularTimeOfDay": 10359,
+    "drift": 0,
+    "position": {
+      "x": -13.5,
+      "y": 70,
+      "z": 6.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "build_shelter",
+    "goalStackDepth": 1
+  },
+  {
+    "milestone": "night_survived",
+    "timestamp": "2026-12-14T13:38:57.383Z",
+    "worldAge": 23019,
+    "timeOfDay": 23019,
+    "worldAgeDelta": 22380,
+    "expectedModularTimeOfDay": 23019,
+    "drift": 0,
+    "position": {
+      "x": -13.5,
+      "y": 70,
+      "z": 6.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "wait_out_night",
+    "goalStackDepth": 1
+  }
+]

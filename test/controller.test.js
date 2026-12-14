@@ -130,8 +130,8 @@ test('GoalPlanner — returns blocked with no_accessible_log_found when no log i
   // Stage 5 v1.5 — morning with no logs now explores outward first
   // (desert validation: no wood within 128 of spawn). The v1.1 intent
   // still holds: never a bare-log gather intent. Blocked returns once
-  // the explore cap is spent.
-  bot._exploreForWoodAttempts = 5;
+  // the explore budget is spent (v1.6: 8 spiral legs).
+  bot._exploreForWoodAttempts = 8;
   const plan = GoalPlanner.planNextAction({ bot });
 
   assert.equal(plan.status, 'blocked');

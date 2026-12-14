@@ -1,0 +1,482 @@
+[
+  {
+    "timestamp": "2026-12-14T11:29:29.279Z",
+    "timeOfDay": 2599,
+    "worldAge": 2599,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 20,
+    "currentHealth": 18,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:30.270Z",
+    "timeOfDay": 2619,
+    "worldAge": 2619,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 19.5,
+    "currentHealth": 17.5,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:31.269Z",
+    "timeOfDay": 2639,
+    "worldAge": 2639,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 18.33,
+    "currentHealth": 16.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:32.269Z",
+    "timeOfDay": 2659,
+    "worldAge": 2659,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 16.83,
+    "currentHealth": 14.83,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:33.268Z",
+    "timeOfDay": 2679,
+    "worldAge": 2679,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 15.17,
+    "currentHealth": 13.17,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:34.268Z",
+    "timeOfDay": 2699,
+    "worldAge": 2699,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 13.33,
+    "currentHealth": 11.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:35.268Z",
+    "timeOfDay": 2719,
+    "worldAge": 2719,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 11.33,
+    "currentHealth": 9.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:36.310Z",
+    "timeOfDay": 2739,
+    "worldAge": 2739,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 9.33,
+    "currentHealth": 7.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:37.268Z",
+    "timeOfDay": 2759,
+    "worldAge": 2759,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 7.33,
+    "currentHealth": 5.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:38.268Z",
+    "timeOfDay": 2779,
+    "worldAge": 2779,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 6.33,
+    "currentHealth": 4.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:39.268Z",
+    "timeOfDay": 2799,
+    "worldAge": 2799,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 4.33,
+    "currentHealth": 2.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:29:40.268Z",
+    "timeOfDay": 2819,
+    "worldAge": 2819,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 2.33,
+    "currentHealth": 0.33,
+    "position": {
+      "x": 5.3,
+      "y": 56,
+      "z": 23.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:48.970Z",
+    "timeOfDay": 5379,
+    "worldAge": 5379,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 20,
+    "currentHealth": 18,
+    "position": {
+      "x": 11.7,
+      "y": 52.31,
+      "z": 22.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:49.968Z",
+    "timeOfDay": 5399,
+    "worldAge": 5399,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 19.5,
+    "currentHealth": 17.5,
+    "position": {
+      "x": 11.7,
+      "y": 51.81,
+      "z": 21.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:50.968Z",
+    "timeOfDay": 5419,
+    "worldAge": 5419,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 18.33,
+    "currentHealth": 16.33,
+    "position": {
+      "x": 11.7,
+      "y": 51.31,
+      "z": 21.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:51.969Z",
+    "timeOfDay": 5439,
+    "worldAge": 5439,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 16.83,
+    "currentHealth": 14.83,
+    "position": {
+      "x": 11.7,
+      "y": 50.81,
+      "z": 20.33
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:52.968Z",
+    "timeOfDay": 5459,
+    "worldAge": 5459,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 15.17,
+    "currentHealth": 13.17,
+    "position": {
+      "x": 11.7,
+      "y": 50.31,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:53.969Z",
+    "timeOfDay": 5479,
+    "worldAge": 5479,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 13.33,
+    "currentHealth": 11.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:54.968Z",
+    "timeOfDay": 5499,
+    "worldAge": 5499,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 11.33,
+    "currentHealth": 9.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:55.969Z",
+    "timeOfDay": 5519,
+    "worldAge": 5519,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 9.33,
+    "currentHealth": 7.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:56.969Z",
+    "timeOfDay": 5539,
+    "worldAge": 5539,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 7.33,
+    "currentHealth": 5.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:57.968Z",
+    "timeOfDay": 5559,
+    "worldAge": 5559,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 6.33,
+    "currentHealth": 4.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:58.969Z",
+    "timeOfDay": 5579,
+    "worldAge": 5579,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 4.33,
+    "currentHealth": 2.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  },
+  {
+    "timestamp": "2026-12-14T11:31:59.970Z",
+    "timeOfDay": 5599,
+    "worldAge": 5599,
+    "controllerRunId": "controller-run-2",
+    "generation": 2,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 2.33,
+    "currentHealth": 0.33,
+    "position": {
+      "x": 11.7,
+      "y": 50,
+      "z": 20.3
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  }
+]

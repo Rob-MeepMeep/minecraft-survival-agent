@@ -1,0 +1,19 @@
+{
+  "totalAttempted": 94,
+  "succeeded": 90,
+  "failed": 3,
+  "actions": {
+    "gather": 47,
+    "craft": 7,
+    "place": 26,
+    "equip": 4,
+    "attack": 3,
+    "dig_staircase": 2,
+    "navigate": 5
+  },
+  "failures": {
+    "attack:population_preservation_limit": 1,
+    "dig_staircase:hostile_threat_nearby": 1,
+    "dig_staircase:stone_not_reached": 1
+  }
+}

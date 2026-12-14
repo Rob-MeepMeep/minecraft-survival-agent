@@ -1,0 +1,13 @@
+{
+  "totalAttempted": 129,
+  "succeeded": 92,
+  "failed": 36,
+  "actions": {
+    "gather": 96,
+    "navigate": 6,
+    "place": 27
+  },
+  "failures": {
+    "gather:hostile_threat_nearby": 36
+  }
+}

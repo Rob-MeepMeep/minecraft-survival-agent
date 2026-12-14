@@ -1,0 +1,117 @@
+[
+  {
+    "timestamp": "2026-12-14T14:04:58.802Z",
+    "timeOfDay": 3179,
+    "worldAge": 3179,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 1,
+    "previousHealth": 20,
+    "currentHealth": 19,
+    "position": {
+      "x": 13.07,
+      "y": 65,
+      "z": -4.6
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T14:22:16.618Z",
+    "timeOfDay": 23919,
+    "worldAge": 23919,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 4.17,
+    "previousHealth": 20,
+    "currentHealth": 15.83,
+    "position": {
+      "x": -235.5,
+      "y": 72,
+      "z": 80.5
+    },
+    "attacker": {
+      "id": 2883,
+      "name": "creeper",
+      "position": {
+        "x": -236.55,
+        "y": 71,
+        "z": 78.25
+      },
+      "distance": 2.68
+    },
+    "nearbyThreats": [
+      {
+        "id": 2883,
+        "name": "creeper",
+        "distance": 2.68
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T14:22:16.640Z",
+    "timeOfDay": 23939,
+    "worldAge": 23939,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 6.35,
+    "previousHealth": 15.83,
+    "currentHealth": 9.48,
+    "position": {
+      "x": -235.5,
+      "y": 71.54,
+      "z": 80.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T14:22:23.342Z",
+    "timeOfDay": 59,
+    "worldAge": 24059,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 3,
+    "previousHealth": 10.65,
+    "currentHealth": 7.65,
+    "position": {
+      "x": -239.5,
+      "y": 71,
+      "z": 75.68
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T14:22:28.589Z",
+    "timeOfDay": 179,
+    "worldAge": 24179,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 5,
+    "previousHealth": 8.65,
+    "currentHealth": 3.65,
+    "position": {
+      "x": -239.39,
+      "y": 71,
+      "z": 82.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "terminal_critical"
+  }
+]

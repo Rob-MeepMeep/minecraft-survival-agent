@@ -1,0 +1,13 @@
+{
+  "totalAttempted": 300,
+  "succeeded": 0,
+  "failed": 300,
+  "actions": {
+    "gather": 300
+  },
+  "failures": {
+    "gather:drop_not_collected": 5,
+    "gather:could_not_reach_block": 100,
+    "gather:cannot_dig_block": 195
+  }
+}

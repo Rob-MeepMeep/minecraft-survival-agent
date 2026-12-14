@@ -463,3 +463,150 @@ Driver: `scripts/stress-recovery.js` via `runs/v1.5/run-stress.sh` (both modes, 
 3. **Post-dawn / low-HP safety:** do not resume gathering at HP < 12 with hostiles near; eat to regen threshold when food is held (S4 sat at food 17, HP 7.48).
 4. **Creeper escape speed:** sprint flee / shorter validated destination the bot can actually reach before the fuse, rather than a 16 m destination it times out reaching.
 5. Re-run the full matrix on the same five seeds, same 15 gates, ≥4/5 bar. No gate changes. Do NOT raise the action cap.
+
+---
+
+# Stage 5 v1.6 appendix — 14 Dec 2026
+
+Scope approved by Rob 14 Dec after asking whether fixes were being
+tailored to the five matrix seeds: **general fixes only, no
+seed-tailoring or overengineering**, plus a held-out generalisation
+check on fresh seeds. Same five matrix seeds, same 15 gates, same
+>=4/5 bar, action cap not raised. Local commits `4af1c66` (fixes)
+and `55a4682` (revision after matrix attempt 1, below). Tests
+313/313, `npm run check` clean.
+
+## Fixes (all general mechanisms, WHY comments in code)
+
+1. **Wood acquisition:** one-direction east legs replaced with a
+   budgeted expanding square spiral (E/N/W/S rotating, legs lengthen
+   64/64/128/128..., max 8 legs, morning only TOD<6000, failed leg
+   spends budget, then blocked and shelter with what the bot has).
+2. **Drowning escape:** head-in-water + draining air
+   (`oxygenLevel<20`) or recent damage triggers swim-up (jump held),
+   cancels non-flee work, suspends the goal and flees to dry land —
+   checked every tick and synchronously on hurt, not damage alone.
+3. **Post-dawn/low-HP safety:** HP<=14 widens melee detection and the
+   daylight imminent radius to 16 m; held safe food is eaten to top
+   food up to the regen threshold whenever HP is low.
+4. **Creeper escape speed:** flee destination 12-16 m (reachable)
+   instead of 16-24 m, arrival range 3 m, timeout 9 s, sprint held.
+5. **Bare-log loop:** planner consults the failure blacklist before
+   re-issuing a bare-log gather; >=3 recorded failures = blocked.
+6. **Shelter re-site live check:** did not fire in the matrix (S5
+   shelter centre was reachable first try). Still unit-test-proven
+   only; stated plainly rather than claimed.
+
+## Matrix attempt 1 — killed, discarded (problem surfaced same day)
+
+S1 15/15, S2 15/15, then S3 spiral found `oak_log` at y=-15 —
+mineshaft timbers ~78 blocks under the desert. The reachability
+stand-check passed underground, the bot travelled ~140 blocks to
+stand above a mineshaft, gathers failed, it ended in a water hole.
+The drowning flee then cleared/resumed in a ~2x/sec loop (flee
+"cleared" ignored head-in-water), and the controller terminal-stopped
+`critical_health_no_recovery` in the water 3 s before the drowning
+death, which also disabled death-resume. General revision fixes
+(`55a4682`, +3 regression tests): reject logs >12 below (or >24
+above) the bot in every search pass; a drowning flee never clears or
+persistence-exits while the head is underwater; swim forward+up when
+no dry destination validates; never critical-stop while drowning.
+Attempt 1 archived locally (`runs/v1.6-attempt1/`), passes not
+counted; full matrix re-run on the revised code.
+
+## Matrix result (re-run): 1/5 passed (bar >=4/5 NOT met)
+
+| Seed | Biome | v1.5 | v1.6 | Min HP | Final HP | Ticks | Failed gates |
+|---|---|---|---|---|---|---|---|
+| S1 7 | plains | 15/15 | 14/15 | 19 | 20 | 24020 | Tool Progression |
+| S2 2 | forest | 5/15 | 12/15 | 0 | 20 | 24000 | Deaths, Min Health, Tool Progression |
+| S3 -1004380134897917446 | desert | 12/15 | 12/15 | 0 | 20 | 24000 | Deaths, Min Health, Tool Progression |
+| S4 9039730026618633103 | savanna | 11/15 | 14/15 | 13.33 | 16.33 | 24000 | Tool Progression |
+| S5 20 | mountainous | 9/15 | **15/15** | 20 | 20 | 24000 | — |
+
+Gate totals rose (52/75 -> 67/75) but the pass count did not: four
+seeds now fail on one or two gates each. Variance is large — S1 was
+15/15 in attempt 1 and 14/15 in the re-run on near-identical code.
+
+- **S1 plains 14/15:** survived cleanly (min 19); stone pickaxe not
+  causally verified this run.
+- **S2 forest 12/15:** drowning escape fired and the first escape
+  worked (navigated out, resumed). The planner then sent the bot
+  back to the same water stone site; in deep water the flee picker
+  found no validated dry destination, attempts exhausted/resumed in
+  a loop, and the bot drowned. Death recovery worked (final HP 20).
+  Remaining general gaps: cool down a stone site after a drowning
+  escape there; flee destination search must look upward for shore
+  from deep water.
+- **S3 desert 12/15:** spiral ran 8 legs, found a surface log at
+  (220,65,-32), sheltered and survived the night; died near run end
+  to a single -8.5 hit at (-77,74,300). Tool progression still not
+  verified — wood found too late/far to complete the chain.
+- **S4 savanna 14/15:** no death, min HP 13.33 (was death + HP 7.48
+  stuck in v1.5). Only Tool Progression failed.
+- **S5 mountainous 15/15:** first mountainous pass, HP 20/20.
+  Bare-log loop gone (0 intents). First S5 attempt was killed by a
+  VM restart at 75% (17,980 ticks, sheltered, HP 20); re-run clean
+  on the same commit.
+
+## Stress tests (both PASSED)
+
+- **Death recovery: PASSED.** Died 63.4 s, respawned 63.7 s,
+  47 actions after death, running at end.
+  RunId `stress-death-1797253737920`.
+- **Connection failure: PASSED.** Disconnected 138.2 s, reconnected
+  200.9 s, 15 actions after reconnect, running at end.
+  RunId `stress-disconnect-1797254018109`.
+
+## Held-out generalisation check (measurement only, never tuned against)
+
+Fresh seeds, one per biome, different from the matrix seeds. Sources:
+sequential probing checked list (plains/forest), minecraft-guides.com
+published desert seed, ezseed 1.21.11 savanna/windswept seeds. Every
+spawn biome verified by generating the world on the vanilla 1.21.11
+server (`probe-spawn.js`) before running; recorded in
+`artifacts/stage5-heldout-v1.6/heldout-seeds.json`. Same 15 gates;
+the >=4/5 bar applies to the matrix, these are generalisation
+evidence only. No fix was developed or tuned against these seeds.
+
+| Run | Biome | Seed | Spawn | Result | Min/Final HP | Failed gates |
+|---|---|---|---|---|---|---|
+| H1 | plains | 9 | plains (-2.5,71,-2.5) | 13/15 | 20/20 | Safe Dawn Exit, Progression Resumption |
+| H2 | forest | 5 | forest (6.5,65,8.5) | 7/15 | 0/20 | Deaths, Min Health, Tool, Reserve, Shelter, Night Integrity, Dawn Exit, Resumption |
+| H3 | desert | -8647751576211178654 | desert (8.5,65,-9.5) | 12/15 | 0/20 | Deaths, Min Health, Tool Progression |
+| H4 | savanna | 2212213750112143082 | savanna (1.5,77,-6.5) | **15/15** | 20/20 | — |
+| H5 | mountainous | 6156808765062772374 | windswept_hills (2.5,82,-4.5) | **15/15** | 20/20 | — |
+
+Held-out: **2/5 passed**, 62/75 gates — comparable to the matrix
+(1/5, 67/75), which is the point of the check: the bot is not merely
+memorising five seeds, but it is also not yet generally reliable.
+Forest is the weakest biome on both sets (died on H2 with no shelter
+sequence completed; matrix S2 drowned). Savanna and mountainous
+passed cleanly held-out. H4/H5 were re-run after a VM restart killed
+the H4 start; the resume script mislabelled them H1/H2 and overwrote
+those JSON entries — the held-out JSON was rebuilt by hand from the
+intact per-run evidence `result.json` files and says so in its spec
+field. Evidence in `artifacts/stage5-heldout-v1.6/`.
+
+## Environment notes (v1.6)
+
+- Two VM restarts killed runs mid-flight (matrix S5 at 75%, held-out
+  H4 at start); both re-run cleanly on the same commit `55a4682`.
+- `stage4_live_results.json` reverted to the committed Stage 4
+  record; `.shelter_blueprint.json` cleared.
+- Telemetry/transcript `.gz` files stay local (connector is UTF-8
+  text only), as in previous rounds.
+
+## Recommended next steps (v1.7 — PROPOSAL ONLY, not agreed with Rob)
+
+1. **Tool progression is now the binding gate** (failed on S1/S2/S3/
+   S4 matrix, H2/H3 held-out): stone pickaxe craft not causally
+   verified even when the bot survives. Diagnose the gather-to-craft
+   handoff generally before adding features.
+2. **Water stone sites:** cool down a gather site after a drowning
+   escape there; flee destination search upward for shore in deep
+   water (S2 matrix).
+3. **Forest generally:** weakest on both seed sets; investigate why
+   the shelter sequence does not complete there (H2).
+4. Re-run matrix + held-out on the same seeds/gates/bar; keep
+   held-out seeds frozen and untuned. No gate changes, no cap raise.

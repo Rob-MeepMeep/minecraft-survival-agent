@@ -1,0 +1,272 @@
+[
+  {
+    "timestamp": "2026-12-14T11:54:51.094Z",
+    "timeOfDay": 7479,
+    "worldAge": 7479,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 0.33,
+    "previousHealth": 20,
+    "currentHealth": 19.67,
+    "position": {
+      "x": -57.5,
+      "y": 63,
+      "z": 293.45
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T11:54:51.207Z",
+    "timeOfDay": 7479,
+    "worldAge": 7479,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 1,
+    "previousHealth": 19.67,
+    "currentHealth": 18.67,
+    "position": {
+      "x": -57.5,
+      "y": 63,
+      "z": 293.45
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:00.898Z",
+    "timeOfDay": 23199,
+    "worldAge": 23199,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 1.67,
+    "previousHealth": 20,
+    "currentHealth": 18.33,
+    "position": {
+      "x": -55.5,
+      "y": 64,
+      "z": 292.69
+    },
+    "attacker": {
+      "id": 2584,
+      "name": "spider",
+      "position": {
+        "x": -55.3,
+        "y": 64,
+        "z": 291.35
+      },
+      "distance": 1.35
+    },
+    "nearbyThreats": [
+      {
+        "id": 2584,
+        "name": "spider",
+        "distance": 1.35
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:00.899Z",
+    "timeOfDay": 23219,
+    "worldAge": 23219,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 1.83,
+    "previousHealth": 18.33,
+    "currentHealth": 16.5,
+    "position": {
+      "x": -55.5,
+      "y": 64,
+      "z": 292.69
+    },
+    "attacker": {
+      "id": 2584,
+      "name": "spider",
+      "position": {
+        "x": -55.3,
+        "y": 64,
+        "z": 291.35
+      },
+      "distance": 1.35
+    },
+    "nearbyThreats": [
+      {
+        "id": 2584,
+        "name": "spider",
+        "distance": 1.35
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:00.900Z",
+    "timeOfDay": 23239,
+    "worldAge": 23239,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 2,
+    "previousHealth": 16.5,
+    "currentHealth": 14.5,
+    "position": {
+      "x": -55.5,
+      "y": 64,
+      "z": 292.69
+    },
+    "attacker": {
+      "id": 2584,
+      "name": "spider",
+      "position": {
+        "x": -55.3,
+        "y": 64,
+        "z": 291.35
+      },
+      "distance": 1.35
+    },
+    "nearbyThreats": [
+      {
+        "id": 2584,
+        "name": "spider",
+        "distance": 1.35
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:00.901Z",
+    "timeOfDay": 23259,
+    "worldAge": 23259,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 2,
+    "previousHealth": 14.5,
+    "currentHealth": 12.5,
+    "position": {
+      "x": -55.5,
+      "y": 64,
+      "z": 292.69
+    },
+    "attacker": {
+      "id": 2584,
+      "name": "spider",
+      "position": {
+        "x": -55.3,
+        "y": 64,
+        "z": 291.35
+      },
+      "distance": 1.35
+    },
+    "nearbyThreats": [
+      {
+        "id": 2584,
+        "name": "spider",
+        "distance": 1.35
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:00.901Z",
+    "timeOfDay": 23279,
+    "worldAge": 23279,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 2,
+    "previousHealth": 12.5,
+    "currentHealth": 10.5,
+    "position": {
+      "x": -55.5,
+      "y": 64,
+      "z": 292.69
+    },
+    "attacker": {
+      "id": 2584,
+      "name": "spider",
+      "position": {
+        "x": -55.3,
+        "y": 64,
+        "z": 291.35
+      },
+      "distance": 1.35
+    },
+    "nearbyThreats": [
+      {
+        "id": 2584,
+        "name": "spider",
+        "distance": 1.35
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "warning"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:00.904Z",
+    "timeOfDay": 23279,
+    "worldAge": 23279,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "maintain_building_reserve",
+    "damageAmount": 1,
+    "previousHealth": 10.5,
+    "currentHealth": 9.5,
+    "position": {
+      "x": -55.5,
+      "y": 64,
+      "z": 292.69
+    },
+    "attacker": {
+      "id": 2584,
+      "name": "spider",
+      "position": {
+        "x": -55.3,
+        "y": 64,
+        "z": 291.35
+      },
+      "distance": 1.35
+    },
+    "nearbyThreats": [
+      {
+        "id": 2584,
+        "name": "spider",
+        "distance": 1.35
+      }
+    ],
+    "reason": "tick",
+    "healthState": "danger"
+  },
+  {
+    "timestamp": "2026-12-14T12:08:13.696Z",
+    "timeOfDay": 23539,
+    "worldAge": 23539,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2,
+    "previousHealth": 10.5,
+    "currentHealth": 8.5,
+    "position": {
+      "x": -77.81,
+      "y": 74,
+      "z": 300.5
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "entity_hurt_event",
+    "healthState": "danger"
+  }
+]

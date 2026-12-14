@@ -1,0 +1,107 @@
+[
+  {
+    "timestamp": "2026-12-14T12:30:04.289Z",
+    "timeOfDay": 259,
+    "worldAge": 24259,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 20,
+    "currentHealth": 17,
+    "position": {
+      "x": -19.5,
+      "y": 72,
+      "z": -9.5
+    },
+    "attacker": {
+      "id": 2206,
+      "name": "zombie",
+      "position": {
+        "x": -19.26,
+        "y": 73,
+        "z": -10.8
+      },
+      "distance": 1.66
+    },
+    "nearbyThreats": [
+      {
+        "id": 2206,
+        "name": "zombie",
+        "distance": 1.66
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T12:30:05.497Z",
+    "timeOfDay": 279,
+    "worldAge": 24279,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 18.5,
+    "currentHealth": 15.5,
+    "position": {
+      "x": -18.5,
+      "y": 73,
+      "z": -10.5
+    },
+    "attacker": {
+      "id": 2206,
+      "name": "zombie",
+      "position": {
+        "x": -19.84,
+        "y": 72,
+        "z": -10.7
+      },
+      "distance": 1.68
+    },
+    "nearbyThreats": [
+      {
+        "id": 2206,
+        "name": "zombie",
+        "distance": 1.68
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-14T12:30:06.467Z",
+    "timeOfDay": 299,
+    "worldAge": 24299,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "build_shelter",
+    "damageAmount": 3,
+    "previousHealth": 16.33,
+    "currentHealth": 13.33,
+    "position": {
+      "x": -18.18,
+      "y": 73,
+      "z": -10.18
+    },
+    "attacker": {
+      "id": 2206,
+      "name": "zombie",
+      "position": {
+        "x": -18.98,
+        "y": 73,
+        "z": -10.51
+      },
+      "distance": 0.87
+    },
+    "nearbyThreats": [
+      {
+        "id": 2206,
+        "name": "zombie",
+        "distance": 0.87
+      }
+    ],
+    "reason": "tick",
+    "healthState": "warning"
+  }
+]

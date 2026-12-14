@@ -241,8 +241,10 @@ test('v1.5 — no logs within 128 in the morning explores outward for wood (S3 v
   const plan = GoalPlanner.planNextAction({ bot, goal: 'stone_pickaxe', failureTracker: new FailureTracker() });
   assert.equal(plan.action, 'navigate');
   assert.equal(plan.reason, 'explore_for_wood');
-  // Cap: after 5 legs it gives up and returns blocked (reserve/shelter proceed).
-  bot._exploreForWoodAttempts = 5;
+  // Cap: after the leg budget it gives up and returns blocked
+  // (reserve/shelter proceed). v1.6: budget is 8 spiral legs, was
+  // 5 east legs in v1.5 — see test/v1_6_fixes.test.js.
+  bot._exploreForWoodAttempts = 8;
   const capped = GoalPlanner.planNextAction({ bot, goal: 'stone_pickaxe', failureTracker: new FailureTracker() });
   assert.equal(capped.status, 'blocked');
 });
