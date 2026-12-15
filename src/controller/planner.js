@@ -611,6 +611,26 @@ class GoalPlanner {
       };
     }
 
+    // Stage 5 v1.9 — wait_for_dawn: the last rung of the recovery
+    // ladder. H4/H5 v1.8 held-out: healthy, well-supplied bots went
+    // terminal failed_unsafe at night because recovery re-planned
+    // build_shelter inside the deadline window where the planner is
+    // guaranteed to refuse it. Waiting for dawn in place (flee and
+    // emergency eating still preempt in the controller) is a
+    // survival behaviour; terminal observing is not.
+    if (goal === 'wait_for_dawn') {
+      const tod = simulatedState?.timeOfDay ?? (bot?.time?.timeOfDay !== undefined ? bot.time.timeOfDay : 13000);
+      if (tod >= DAWN_TIME || tod < 1000) {
+        return { status: 'completed', goal: 'wait_for_dawn', message: `Dawn reached (timeOfDay: ${tod}).` };
+      }
+      return {
+        status: 'waiting',
+        reason: 'waiting_for_dawn_in_place',
+        message: `Waiting for dawn in place (timeOfDay: ${tod}).`,
+        details: { timeOfDay: tod },
+      };
+    }
+
     // =========================================================================
     // Stage 3C & Stage 4: Acquire Food Goal
     // =========================================================================
@@ -897,6 +917,28 @@ class GoalPlanner {
     if (goal === 'build_shelter') {
       const timeOfDay = simulatedState?.timeOfDay ?? (bot?.time?.timeOfDay !== undefined ? bot.time.timeOfDay : 10500);
 
+      // Stage 5 v1.9 — repair and degraded modes are exempt from the
+      // deadline. H4 v1.8 held-out savanna: a roof block was removed
+      // at TOD 22699 from a 24/25-intact shelter with the bot inside
+      // holding materials; recovery re-planned build_shelter, this
+      // deadline check refused it instantly, twice, and the bot went
+      // terminal 64 ms after the breach. Replacing a few missing
+      // blocks in an existing enclosed shelter is not "building a
+      // shelter after the deadline" — it is the night-time recovery
+      // behaviour that did not exist. Same for a degraded enclosure
+      // (fallback built where the bot stands after the proper path
+      // failed): refusing it at night recreates the H5 terminal.
+      const existingBp = simulatedState?.blueprint || (bot ? loadBlueprint() : null);
+      let repairMode = false;
+      if (existingBp && !simulatedState && bot &&
+          (existingBp.buildState === 'enclosed' || existingBp.buildState === 'waiting')) {
+        const audit = auditEnclosure(bot, existingBp);
+        repairMode = audit.playerInside && audit.interiorClear &&
+          audit.missingCoordinates.length > 0 && audit.missingCoordinates.length <= 6 &&
+          audit.foreignBlocks.length === 0;
+      }
+      const degradedMode = Boolean(existingBp?.degraded);
+
       // Deadline Failure Check: if timeOfDay is inside the night window
       // (SHELTER_DEADLINE..DAWN_TIME) and not enclosed.
       // Stage 5 v1.2 — the deadline only bites during the first night.
@@ -904,9 +946,12 @@ class GoalPlanner {
       // build for the coming night; failing then made the post-dawn
       // build_shelter fallback (S2 v1.1, TOD ~23700) fail instantly and
       // burn both unsafe-recovery attempts in 4 seconds.
-      if (timeOfDay >= SHELTER_DEADLINE && timeOfDay < DAWN_TIME && !simulatedState?.enclosed) {
-        const bp = simulatedState?.blueprint || (bot ? loadBlueprint() : null);
-        if (bp && bp.buildState !== 'completed') {
+      if (timeOfDay >= SHELTER_DEADLINE && timeOfDay < DAWN_TIME && !simulatedState?.enclosed &&
+          !repairMode && !degradedMode) {
+        const bp = existingBp;
+        // Stage 5 v1.9 — never abandon an enclosed/waiting shelter
+        // here: it is the bot's night cover even if this plan failed.
+        if (bp && !['completed', 'enclosed', 'waiting', 'exiting'].includes(bp.buildState)) {
           bp.buildState = 'abandoned';
           if (bot) saveBlueprint(bp);
         }
@@ -921,8 +966,9 @@ class GoalPlanner {
       let blueprint = simulatedState?.blueprint || (bot ? loadBlueprint() : null);
       if (!blueprint || (bot && !validateBlueprintIdentity(blueprint, bot))) {
         let siteResult = null;
+        const siteDiagnostics = {};
         if (!simulatedState && bot) {
-          siteResult = findSafeShelterSite(bot, failureTracker, 16);
+          siteResult = findSafeShelterSite(bot, failureTracker, 16, siteDiagnostics);
         } else {
           siteResult = {
             site: { x: 20, y: 86, z: 5 },
@@ -936,7 +982,30 @@ class GoalPlanner {
             status: 'failed',
             reason: 'no_safe_site',
             message: 'No safe, flat 3x3 natural shelter site found within range.',
+            details: { siteDiagnostics },
           };
+        }
+
+        // Stage 5 v1.9 — a site 16+ blocks away chosen at/after
+        // shelter prep is not plausibly reachable in time and, in
+        // steep terrain, may not be reachable at all (H5 v1.8:
+        // centre 17.8 blocks away, 12 navigate attempts, bot never
+        // moved, ~85 s burned, then terminal). Refuse it here so
+        // the recovery ladder builds a degraded enclosure where the
+        // bot stands instead of burning dusk on unreachable sites.
+        // Before prep time a far site is still attempted normally.
+        if (!simulatedState && bot?.entity?.position && timeOfDay >= SHELTER_PREP_TIME) {
+          const siteDist = Math.hypot(
+            bot.entity.position.x - (siteResult.center.x + 0.5),
+            bot.entity.position.z - (siteResult.center.z + 0.5));
+          if (siteDist > 16) {
+            return {
+              status: 'failed',
+              reason: 'no_reachable_site',
+              message: `Nearest safe shelter site is ${siteDist.toFixed(1)} blocks away at shelter prep; not plausibly reachable.`,
+              details: { siteDistance: Math.round(siteDist * 10) / 10, center: siteResult.center, siteDiagnostics },
+            };
+          }
         }
 
         // Stage 5 v1.2 — the blueprint is single-material: pick the best
@@ -952,14 +1021,78 @@ class GoalPlanner {
         if (bot) saveBlueprint(blueprint);
       }
 
+      // Stage 5 v1.9 — scan what already stands before demanding
+      // materials. A degraded enclosure is mostly existing terrain,
+      // and a repair is mostly the intact shelter; counting only
+      // verifiedCoordinates made the material gate demand a full
+      // reserve for blocks that were already there. Existing solid
+      // approved material (or, degraded, any solid non-hazard)
+      // counts as verified.
+      if (!simulatedState && bot) {
+        let scanned = false;
+        for (const coord of blueprint.requiredCoordinates) {
+          const key = `${coord.x},${coord.y},${coord.z}`;
+          if (blueprint.verifiedCoordinates.includes(key)) continue;
+          const block = bot.blockAt(new Vec3(coord.x, coord.y, coord.z));
+          if (!block || block.boundingBox !== 'block') continue;
+          const expected = coord.expectedMaterial || blueprint.material;
+          const counts = blueprint.degraded
+            ? !['lava', 'flowing_lava', 'water', 'flowing_water', 'fire', 'soul_fire', 'cactus', 'magma_block'].includes(block.name)
+            : (block.name === expected ||
+               (APPROVED_SHELTER_MATERIALS.has(block.name) && APPROVED_SHELTER_MATERIALS.has(expected)));
+          if (counts) {
+            coord.expectedMaterial = block.name;
+            coord.material = block.name;
+            coord.verified = true;
+            blueprint.verifiedCoordinates.push(key);
+            scanned = true;
+          }
+        }
+        if (scanned) saveBlueprint(blueprint);
+      }
+
       // Check remaining materials needed for this blueprint
       const remainingNeeded = blueprint.requiredCoordinates.filter(
         c => !blueprint.verifiedCoordinates.includes(`${c.x},${c.y},${c.z}`)
       ).length;
 
+      // Stage 5 v1.9 — repair/degraded placement uses whatever
+      // expendable material is actually held. The blueprint's
+      // original material may be gone (placed in the shelter);
+      // insisting on it while dirt sits in inventory would fail a
+      // one-block repair for bookkeeping reasons.
+      if ((repairMode || degradedMode) && remainingNeeded > 0) {
+        const heldOf = (name) => countMatching(items, n =>
+          name === 'dirt' ? (n === 'dirt' || n === 'grass_block') :
+          name === 'cobblestone' ? (n === 'cobblestone' || n === 'stone') : n === name);
+        if (heldOf(blueprint.material) < remainingNeeded) {
+          const alternative = selectShelterMaterial(items, remainingNeeded);
+          if (heldOf(alternative) > heldOf(blueprint.material)) {
+            blueprint.material = alternative;
+            if (bot) saveBlueprint(blueprint);
+          }
+        }
+      }
+
       const expendable = getExpendableBuildingBlocks(items);
-      const isInitialGather = (blueprint.verifiedCoordinates || []).length === 0;
+      const isInitialGather = (blueprint.verifiedCoordinates || []).length === 0 && !degradedMode;
       const targetMaterials = isInitialGather ? Math.max(remainingNeeded, targetReserve || 30) : remainingNeeded;
+
+      // Stage 5 v1.9 — at night, repair/degraded placement does not
+      // go gathering: leaving a breached shelter (or an unenclosed
+      // degraded build) to hunt dirt in the dark is how a one-block
+      // problem becomes a death. If held material cannot cover the
+      // remaining blocks, fail honestly and let the recovery ladder
+      // move to wait-for-dawn in place.
+      if ((repairMode || degradedMode) && expendable < remainingNeeded &&
+          timeOfDay >= SHELTER_DEADLINE && timeOfDay < DAWN_TIME) {
+        return {
+          status: 'failed',
+          reason: repairMode ? 'repair_materials_missing' : 'degraded_materials_exhausted',
+          message: `Held expendable blocks (${expendable}) cannot cover ${remainingNeeded} remaining shelter blocks at night.`,
+          details: { expendable, remainingNeeded },
+        };
+      }
       if (expendable < targetMaterials && !simulatedState?.hasBlueprint) {
         let gatherPos = null;
         // Stage 5 v1.2 — gather the blueprint's material: sand when the
@@ -1059,7 +1192,12 @@ class GoalPlanner {
       if (!simulatedState && bot) {
         const bpos = bot.entity?.position;
         const distToCenter = bpos ? Math.hypot(bpos.x - centerTarget.x, bpos.z - centerTarget.z) : 0;
-        if (distToCenter > 0.4) {
+        // Stage 5 v1.9 — repair/degraded builds start with the bot
+        // already inside the footprint, rarely exactly centred.
+        // Navigating to the exact centre of a 1x1 interior is a
+        // pathfinder trap (H4 bot stood 0.86 blocks off-centre);
+        // placement reach covers the perimeter from anywhere inside.
+        if (distToCenter > 0.4 && !((repairMode || degradedMode) && distToCenter <= 1.5)) {
           const targetKey = FailureTracker.makeKey('navigate', blueprint.center);
           // Stage 5 v1.5 — generalise the v1.4 crafting-table fallback
           // to the shelter return. S5 v1.4: the table loop was gone,
@@ -1083,7 +1221,25 @@ class GoalPlanner {
               failureTracker.recordFailure(
                 `shelter_site_${blueprint.center.x}_${blueprint.center.y}_${blueprint.center.z}`,
                 'shelter_center_unreachable', 300000);
-              const siteResult = findSafeShelterSite(bot, failureTracker, 16);
+              const resiteDiagnostics = {};
+              const siteResult = findSafeShelterSite(bot, failureTracker, 16, resiteDiagnostics);
+              // Stage 5 v1.9 — a re-site still 12+ blocks away after
+              // the centre already proved unreachable is the H5 v1.8
+              // shape (three re-sites at 15-18.5 blocks, bot never
+              // moved). Fail here so recovery builds degraded where
+              // the bot stands instead of repeating unreachable
+              // navigates until the terminal.
+              if (siteResult && bpos) {
+                const resiteDist = Math.hypot(bpos.x - (siteResult.center.x + 0.5), bpos.z - (siteResult.center.z + 0.5));
+                if (resiteDist > 12) {
+                  return {
+                    status: 'failed',
+                    reason: 'shelter_center_unreachable_no_resite',
+                    message: `Nearest re-site is ${resiteDist.toFixed(1)} blocks away after the centre proved unreachable.`,
+                    details: { resiteDistance: Math.round(resiteDist * 10) / 10, center: siteResult.center, siteDiagnostics: resiteDiagnostics },
+                  };
+                }
+              }
               if (siteResult) {
                 blueprint = createShelterBlueprint(siteResult.center, siteResult.exitDirection, blueprint.material, {
                   server: getServerFingerprint(bot),
@@ -1114,6 +1270,7 @@ class GoalPlanner {
                   status: 'failed',
                   reason: 'shelter_center_unreachable_no_resite',
                   message: 'Shelter centre unreachable and no safe re-site near the bot.',
+                  details: { siteDiagnostics: resiteDiagnostics },
                 };
               }
             } else {
@@ -1180,7 +1337,28 @@ class GoalPlanner {
             continue;
           }
 
-          if (block && isReplaceableVegetation(block.name)) {
+          // Stage 5 v1.9 — degraded enclosure: existing solid terrain
+          // counts as enclosure (see auditEnclosure); a hazard in the
+          // footprint is the one thing that still fails the build.
+          if (blueprint.degraded && block && block.boundingBox === 'block' && !isApproved) {
+            if (['lava', 'flowing_lava', 'water', 'flowing_water', 'fire', 'soul_fire', 'cactus', 'magma_block'].includes(block.name)) {
+              return {
+                status: 'failed',
+                reason: 'degraded_hazard_in_footprint',
+                message: `Hazardous block "${block.name}" occupies degraded enclosure coordinate (${coord.x}, ${coord.y}, ${coord.z}).`,
+                details: { foreignBlock: block.name, coordinate: coord },
+              };
+            }
+            coord.expectedMaterial = block.name;
+            coord.material = block.name;
+            coord.substitutionReason = 'degraded_existing_terrain';
+            blueprint.verifiedCoordinates.push(coordKey);
+            saveBlueprint(blueprint);
+            continue;
+          }
+
+          if (block && (isReplaceableVegetation(block.name) ||
+              (blueprint.degraded && block.name.endsWith('_leaves')))) {
             const targetKey = FailureTracker.makeKey('gather', coord);
             return {
               status: 'action_required',

@@ -1,0 +1,212 @@
+[10.5s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[15:35:20.749] login  mc=1.21.11 protocol=774 requested=1.21.11
+[19.1s] spawn {"sessionId":1,"pos":{"x":-4.5,"y":97,"z":-2.5}}
+[19.1s] controller_start_attempt {"goal":"stone_pickaxe","rebuild":false}
+[15:35:21.158] controller_start  [controller-run-1] goal=stone_pickaxe dryRun=false gen=1
+[19.1s] controller_started {"status":"running"}
+[15:35:21.171] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[59.5,97,-2.5,2,64000]
+[15:35:21.271] spawn  pos=(-4.5, 97, -2.5) dim=overworld session=1
+[15:35:26.156] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[-4.5,97,-66.5,2,64000]
+[15:35:26.156] action_start  [action-1] action=navigate target=(-4.5, 97, -66.5) requestedRange=2 arrivalTolerance=0.5 timeout=64s
+[25.1s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-3.97771010755374,"y":98.00133597911214,"z":-2.7}}
+[15:35:31.757] snapshot  hp=20 food=20 pos=(-2.1, 97.9, -7.4)
+[35.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-0.7,"y":96.79673560066871,"z":-8.848615997847237}}
+[15:35:42.682] snapshot  hp=20 food=20 pos=(-0.6, 96, -10.6)
+[46.3s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":2.586620985485127,"y":98,"z":-15.715510760413956}}
+[15:35:53.075] snapshot  hp=20 food=20 pos=(4.7, 95.8, -14.9)
+[56.9s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":9.312596746990023,"y":93,"z":-17.529039796230347}}
+[15:36:03.459] snapshot  hp=20 food=20 pos=(9.5, 83.8, -23.6)
+Error: write EPIPE
+    at afterWriteDispatched (node:internal/stream_base_commons:138:10)
+    at writeGeneric (node:internal/stream_base_commons:126:10)
+    at Socket._writeGeneric (node:net:1324:11)
+    at Socket._write (node:net:1336:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at Framer.ondata (/home/hatch/workspace/minecraft-survival-agent/repo/node_modules/readable-stream/lib/internal/streams/readable.js:707:22)
+    at Framer.emit (node:events:514:28)
+    at addChunk (/home/hatch/workspace/minecraft-survival-agent/repo/node_modules/readable-stream/lib/internal/streams/readable.js:323:12) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'write'
+}
+[15:36:04.868] error  write EPIPE
+[15:36:04.869] end  socketClosed session=1
+[62.9s] end {"reason":"socketClosed","controllerStatus":"disconnected"}
+[62.9s] reconnect_scheduled {"attempt":1,"delayMs":5000}
+[15:36:04.956] action_end  [action-1] action=navigate outcome=cancelled reason=controller_disconnected duration=38800ms finalPos=(9.6, 83.2, -23.4) dist=n/a
+[15:36:04.957] controller_stop  [controller-run-1] stopped reason=disconnected status=disconnected
+[66.9s] status_sample {"controllerActive":false,"controllerStatus":"disconnected","currentGoal":"stone_pickaxe","health":20,"pos":{"x":9.643008133035094,"y":83.17675927506424,"z":-23.44230670106721}}
+[15:36:09.879] controller_stop  [null] stopped reason=destroyed status=destroyed
+[67.9s] reconnect_attempt {"attempt":1}
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 25565
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 25565
+    }
+  ]
+}
+[15:36:09.926] error
+[15:36:09.926] end  socketClosed session=0
+[67.9s] end {"reason":"socketClosed","controllerStatus":"idle"}
+[67.9s] reconnect_scheduled {"attempt":2,"delayMs":10000}
+[76.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[15:36:19.928] controller_stop  [null] stopped reason=destroyed status=destroyed
+[77.9s] reconnect_attempt {"attempt":2}
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 25565
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 25565
+    }
+  ]
+}
+[15:36:19.942] error
+[15:36:19.942] end  socketClosed session=0
+[77.9s] end {"reason":"socketClosed","controllerStatus":"idle"}
+[77.9s] reconnect_scheduled {"attempt":3,"delayMs":20000}
+[86.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[96.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[15:36:39.942] controller_stop  [null] stopped reason=destroyed status=destroyed
+[97.9s] reconnect_attempt {"attempt":3}
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 25565
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 25565
+    }
+  ]
+}
+[15:36:39.958] error
+[15:36:39.958] end  socketClosed session=0
+[97.9s] end {"reason":"socketClosed","controllerStatus":"idle"}
+[97.9s] reconnect_scheduled {"attempt":4,"delayMs":40000}
+[106.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[116.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[126.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[136.9s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[15:37:19.959] controller_stop  [null] stopped reason=destroyed status=destroyed
+[137.9s] reconnect_attempt {"attempt":4}
+AggregateError [ECONNREFUSED]: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 25565
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:25565
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 25565
+    }
+  ]
+}
+[15:37:19.974] error
+[15:37:19.974] end  socketClosed session=0
+[137.9s] end {"reason":"socketClosed","controllerStatus":"idle"}
+[137.9s] reconnect_scheduled {"attempt":5,"delayMs":60000}
+[147.0s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[157.0s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[167.0s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[177.0s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[187.0s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[197.0s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[15:38:19.975] controller_stop  [null] stopped reason=destroyed status=destroyed
+[198.0s] reconnect_attempt {"attempt":5}
+[15:38:22.767] login  mc=1.21.11 protocol=774 requested=1.21.11
+[201.0s] spawn {"sessionId":1,"pos":{"x":9.695094540292915,"y":83.00133597911214,"z":-23.361753628237633}}
+[201.0s] controller_start_attempt {"goal":"stone_pickaxe","rebuild":true}
+[15:38:23.055] controller_start  [controller-run-1] goal=stone_pickaxe dryRun=false gen=1
+[201.0s] controller_started {"status":"running"}
+[15:38:23.074] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[73.5,83,-23.5,2,64000]
+[15:38:23.263] spawn  pos=(9.7, 83, -23.4) dim=overworld session=1
+[15:38:27.755] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[9.5,83,-87.5,2,64000]
+[15:38:27.756] action_start  [action-1] action=navigate target=(9.5, 83, -87.5) requestedRange=2 arrivalTolerance=0.5 timeout=64s
+[207.4s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":9.87519350103706,"y":83.24918707874468,"z":-23.324660935571874}}
+[15:38:34.147] snapshot  hp=20 food=20 pos=(9.3, 77, -29.1)
+[218.0s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":6.330969875770037,"y":69,"z":-38.0928303392221}}
+[15:38:44.646] snapshot  hp=20 food=20 pos=(9.4, 66.8, -43.9)
+[228.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":13.52098004220477,"y":64,"z":-52.46834397723839}}
+[15:38:55.346] snapshot  hp=20 food=20 pos=(14.5, 64, -61.4)
+[239.1s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":13.549898273436511,"y":62.286719999999995,"z":-72.15922037381381}}
+[241.2s] verdict {"mode":"disconnect","observeSeconds":240,"runId":"stress-disconnect-1797348902026","logPath":"/home/hatch/workspace/minecraft-survival-agent/runs/v1.9/stress-disconnect.jsonl","disconnectAtSeconds":137.949,"reconnectAtSeconds":201.029,"actionsBeforeDisconnect":1,"actionsAfterReconnect":1,"controllerActiveAtEnd":true,"controllerStatusAtEnd":"running","passed":true,"summary":"PASS: bot disconnected, reconnected, and the controller resumed dispatching actions."}
+
+===== STRESS VERDICT =====
+{
+  "mode": "disconnect",
+  "observeSeconds": 240,
+  "runId": "stress-disconnect-1797348902026",
+  "logPath": "/home/hatch/workspace/minecraft-survival-agent/runs/v1.9/stress-disconnect.jsonl",
+  "disconnectAtSeconds": 137.949,
+  "reconnectAtSeconds": 201.029,
+  "actionsBeforeDisconnect": 1,
+  "actionsAfterReconnect": 1,
+  "controllerActiveAtEnd": true,
+  "controllerStatusAtEnd": "running",
+  "passed": true,
+  "summary": "PASS: bot disconnected, reconnected, and the controller resumed dispatching actions."
+}

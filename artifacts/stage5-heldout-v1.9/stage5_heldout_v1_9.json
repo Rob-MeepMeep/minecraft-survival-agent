@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "spec": "STAGE_5_SPEC_DRAFT.md v0.1",
+  "commit": "5894dae",
+  "runs": {
+    "H1": {
+      "biome": "plains",
+      "seed": "9",
+      "harnessExit": 0,
+      "status": "passed",
+      "passedGates": 15,
+      "totalGates": 15,
+      "totalTicks": 24000,
+      "durationSeconds": 1202,
+      "minHealth": 20,
+      "finalHealth": 20,
+      "gates": [
+        {
+          "gate": "Zero Production Slash Commands",
+          "passed": true,
+          "detail": "Issued 0 production slash commands (must be 0)"
+        },
+        {
+          "gate": "Zero Post-Boundary Harness Injections",
+          "passed": true,
+          "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+        },
+        {
+          "gate": "Zero Player Deaths",
+          "passed": true,
+          "detail": "Player survived with 20/20 HP"
+        },
+        {
+          "gate": "Minimum Health Safety Margin",
+          "passed": true,
+          "detail": "Minimum health was 20.00/20 (threshold >= 8)"
+        },
+        {
+          "gate": "Final Health Safety Margin",
+          "passed": true,
+          "detail": "Final health was 20.00/20 (threshold >= 12)"
+        },
+        {
+          "gate": "Continuous Game Tick Advancement",
+          "passed": true,
+          "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+        },
+        {
+          "gate": "Natural Tool Progression",
+          "passed": true,
+          "detail": "Wooden pickaxe crafted before stone pickaxe via causal crafting sequence"
+        },
+        {
+          "gate": "Natural Resource Acquisition",
+          "passed": true,
+          "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+        },
+        {
+          "gate": "30-Block Building Reserve",
+          "passed": true,
+          "detail": "Building reserve achieved at worldAge=4059, TOD=4059 (< 12000)"
+        },
+        {
+          "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+          "passed": true,
+          "detail": "Shelter enclosed at worldAge=10359, TOD=10359 (< 12000)"
+        },
+        {
+          "gate": "Night Enclosure Integrity Maintained",
+          "passed": true,
+          "detail": "Intact through night; 1263 audits passed, zero breaches detected"
+        },
+        {
+          "gate": "Critical Starvation Avoidance",
+          "passed": true,
+          "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+        },
+        {
+          "gate": "Safe Dawn Exit",
+          "passed": true,
+          "detail": "Dawn exit executed at worldAge=23079, TOD=23079"
+        },
+        {
+          "gate": "Progression Resumption",
+          "passed": true,
+          "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+        },
+        {
+          "gate": "Clean Execution Lifecycle & Safety",
+          "passed": true,
+          "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+        }
+      ]
+    },
+    "H2": {
+      "biome": "forest",
+      "seed": "5",
+      "harnessExit": 0,
+      "status": "passed",
+      "passedGates": 15,
+      "totalGates": 15,
+      "totalTicks": 24000,
+      "durationSeconds": 1200,
+      "minHealth": 20,
+      "finalHealth": 20,
+      "gates": [
+        {
+          "gate": "Zero Production Slash Commands",
+          "passed": true,
+          "detail": "Issued 0 production slash commands (must be 0)"
+        },
+        {
+          "gate": "Zero Post-Boundary Harness Injections",
+          "passed": true,
+          "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+        },
+        {
+          "gate": "Zero Player Deaths",
+          "passed": true,
+          "detail": "Player survived with 20/20 HP"
+        },
+        {
+          "gate": "Minimum Health Safety Margin",
+          "passed": true,
+          "detail": "Minimum health was 20.00/20 (threshold >= 8)"
+        },
+        {
+          "gate": "Final Health Safety Margin",
+          "passed": true,
+          "detail": "Final health was 20.00/20 (threshold >= 12)"
+        },
+        {
+          "gate": "Continuous Game Tick Advancement",
+          "passed": true,
+          "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+        },
+        {
+          "gate": "Natural Tool Progression",
+          "passed": true,
+          "detail": "Wooden pickaxe crafted before stone pickaxe via causal crafting sequence"
+        },
+        {
+          "gate": "Natural Resource Acquisition",
+          "passed": true,
+          "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+        },
+        {
+          "gate": "30-Block Building Reserve",
+          "passed": true,
+          "detail": "Building reserve achieved at worldAge=4019, TOD=4019 (< 12000)"
+        },
+        {
+          "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+          "passed": true,
+          "detail": "Shelter enclosed at worldAge=10399, TOD=10399 (< 12000)"
+        },
+        {
+          "gate": "Night Enclosure Integrity Maintained",
+          "passed": true,
+          "detail": "Intact through night; 1260 audits passed, zero breaches detected"
+        },
+        {
+          "gate": "Critical Starvation Avoidance",
+          "passed": true,
+          "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+        },
+        {
+          "gate": "Safe Dawn Exit",
+          "passed": true,
+          "detail": "Dawn exit executed at worldAge=23079, TOD=23079"
+        },
+        {
+          "gate": "Progression Resumption",
+          "passed": true,
+          "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+        },
+        {
+          "gate": "Clean Execution Lifecycle & Safety",
+          "passed": true,
+          "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+        }
+      ]
+    },
+    "H3": {
+      "biome": "desert",
+      "seed": "-8647751576211178654",
+      "harnessExit": 1,
+      "status": "failed",
+      "passedGates": 14,
+      "totalGates": 15,
+      "totalTicks": 24000,
+      "durationSeconds": 1200,
+      "minHealth": 19,
+      "finalHealth": 20,
+      "gates": [
+        {
+          "gate": "Zero Production Slash Commands",
+          "passed": true,
+          "detail": "Issued 0 production slash commands (must be 0)"
+        },
+        {
+          "gate": "Zero Post-Boundary Harness Injections",
+          "passed": true,
+          "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+        },
+        {
+          "gate": "Zero Player Deaths",
+          "passed": true,
+          "detail": "Player survived with 20/20 HP"
+        },
+        {
+          "gate": "Minimum Health Safety Margin",
+          "passed": true,
+          "detail": "Minimum health was 19.00/20 (threshold >= 8)"
+        },
+        {
+          "gate": "Final Health Safety Margin",
+          "passed": true,
+          "detail": "Final health was 20.00/20 (threshold >= 12)"
+        },
+        {
+          "gate": "Continuous Game Tick Advancement",
+          "passed": true,
+          "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+        },
+        {
+          "gate": "Natural Tool Progression",
+          "passed": false,
+          "detail": "Tool progression sequence was not verified causally"
+        },
+        {
+          "gate": "Natural Resource Acquisition",
+          "passed": true,
+          "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+        },
+        {
+          "gate": "30-Block Building Reserve",
+          "passed": true,
+          "detail": "Building reserve achieved at worldAge=7699, TOD=7699 (< 12000)"
+        },
+        {
+          "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+          "passed": true,
+          "detail": "Shelter enclosed at worldAge=10339, TOD=10339 (< 12000)"
+        },
+        {
+          "gate": "Night Enclosure Integrity Maintained",
+          "passed": true,
+          "detail": "Intact through night; 1264 audits passed, zero breaches detected"
+        },
+        {
+          "gate": "Critical Starvation Avoidance",
+          "passed": true,
+          "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+        },
+        {
+          "gate": "Safe Dawn Exit",
+          "passed": true,
+          "detail": "Dawn exit executed at worldAge=23139, TOD=23139"
+        },
+        {
+          "gate": "Progression Resumption",
+          "passed": true,
+          "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+        },
+        {
+          "gate": "Clean Execution Lifecycle & Safety",
+          "passed": true,
+          "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+        }
+      ]
+    },
+    "H4": {
+      "biome": "savanna",
+      "seed": "2212213750112143082",
+      "harnessExit": 0,
+      "status": "passed",
+      "passedGates": 15,
+      "totalGates": 15,
+      "totalTicks": 24000,
+      "durationSeconds": 1200,
+      "minHealth": 20,
+      "finalHealth": 20,
+      "gates": [
+        {
+          "gate": "Zero Production Slash Commands",
+          "passed": true,
+          "detail": "Issued 0 production slash commands (must be 0)"
+        },
+        {
+          "gate": "Zero Post-Boundary Harness Injections",
+          "passed": true,
+          "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+        },
+        {
+          "gate": "Zero Player Deaths",
+          "passed": true,
+          "detail": "Player survived with 20/20 HP"
+        },
+        {
+          "gate": "Minimum Health Safety Margin",
+          "passed": true,
+          "detail": "Minimum health was 20.00/20 (threshold >= 8)"
+        },
+        {
+          "gate": "Final Health Safety Margin",
+          "passed": true,
+          "detail": "Final health was 20.00/20 (threshold >= 12)"
+        },
+        {
+          "gate": "Continuous Game Tick Advancement",
+          "passed": true,
+          "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+        },
+        {
+          "gate": "Natural Tool Progression",
+          "passed": true,
+          "detail": "Wooden pickaxe crafted before stone pickaxe via causal crafting sequence"
+        },
+        {
+          "gate": "Natural Resource Acquisition",
+          "passed": true,
+          "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+        },
+        {
+          "gate": "30-Block Building Reserve",
+          "passed": true,
+          "detail": "Building reserve achieved at worldAge=3279, TOD=3279 (< 12000)"
+        },
+        {
+          "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+          "passed": true,
+          "detail": "Shelter enclosed at worldAge=10379, TOD=10379 (< 12000)"
+        },
+        {
+          "gate": "Night Enclosure Integrity Maintained",
+          "passed": true,
+          "detail": "Intact through night; 1262 audits passed, zero breaches detected"
+        },
+        {
+          "gate": "Critical Starvation Avoidance",
+          "passed": true,
+          "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+        },
+        {
+          "gate": "Safe Dawn Exit",
+          "passed": true,
+          "detail": "Dawn exit executed at worldAge=23079, TOD=23079"
+        },
+        {
+          "gate": "Progression Resumption",
+          "passed": true,
+          "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+        },
+        {
+          "gate": "Clean Execution Lifecycle & Safety",
+          "passed": true,
+          "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+        }
+      ]
+    },
+    "H5": {
+      "biome": "mountainous",
+      "seed": "6156808765062772374",
+      "harnessExit": 0,
+      "status": "passed",
+      "passedGates": 15,
+      "totalGates": 15,
+      "totalTicks": 24000,
+      "durationSeconds": 1199,
+      "minHealth": 20,
+      "finalHealth": 20,
+      "gates": [
+        {
+          "gate": "Zero Production Slash Commands",
+          "passed": true,
+          "detail": "Issued 0 production slash commands (must be 0)"
+        },
+        {
+          "gate": "Zero Post-Boundary Harness Injections",
+          "passed": true,
+          "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+        },
+        {
+          "gate": "Zero Player Deaths",
+          "passed": true,
+          "detail": "Player survived with 20/20 HP"
+        },
+        {
+          "gate": "Minimum Health Safety Margin",
+          "passed": true,
+          "detail": "Minimum health was 20.00/20 (threshold >= 8)"
+        },
+        {
+          "gate": "Final Health Safety Margin",
+          "passed": true,
+          "detail": "Final health was 20.00/20 (threshold >= 12)"
+        },
+        {
+          "gate": "Continuous Game Tick Advancement",
+          "passed": true,
+          "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+        },
+        {
+          "gate": "Natural Tool Progression",
+          "passed": true,
+          "detail": "Wooden pickaxe crafted before stone pickaxe via causal crafting sequence"
+        },
+        {
+          "gate": "Natural Resource Acquisition",
+          "passed": true,
+          "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+        },
+        {
+          "gate": "30-Block Building Reserve",
+          "passed": true,
+          "detail": "Building reserve achieved at worldAge=2659, TOD=2659 (< 12000)"
+        },
+        {
+          "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+          "passed": true,
+          "detail": "Shelter enclosed at worldAge=10359, TOD=10359 (< 12000)"
+        },
+        {
+          "gate": "Night Enclosure Integrity Maintained",
+          "passed": true,
+          "detail": "Intact through night; 1263 audits passed, zero breaches detected"
+        },
+        {
+          "gate": "Critical Starvation Avoidance",
+          "passed": true,
+          "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+        },
+        {
+          "gate": "Safe Dawn Exit",
+          "passed": true,
+          "detail": "Dawn exit executed at worldAge=23959, TOD=23959"
+        },
+        {
+          "gate": "Progression Resumption",
+          "passed": true,
+          "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+        },
+        {
+          "gate": "Clean Execution Lifecycle & Safety",
+          "passed": true,
+          "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+        }
+      ]
+    }
+  },
+  "stress": {}
+}

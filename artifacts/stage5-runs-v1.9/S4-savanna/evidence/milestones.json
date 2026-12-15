@@ -1,0 +1,128 @@
+[
+  {
+    "milestone": "wooden_pickaxe",
+    "timestamp": "2026-12-15T14:48:15.851Z",
+    "worldAge": 1099,
+    "timeOfDay": 1099,
+    "worldAgeDelta": 480,
+    "expectedModularTimeOfDay": 1099,
+    "drift": 0,
+    "position": {
+      "x": -2.5,
+      "y": 75,
+      "z": -5.7
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "stone_pickaxe",
+    "timestamp": "2026-12-15T14:50:38.984Z",
+    "worldAge": 3959,
+    "timeOfDay": 3959,
+    "worldAgeDelta": 3340,
+    "expectedModularTimeOfDay": 3959,
+    "drift": 0,
+    "position": {
+      "x": 4.5,
+      "y": 73,
+      "z": 17.4
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "building_reserve_acquired",
+    "timestamp": "2026-12-15T14:51:38.942Z",
+    "worldAge": 5159,
+    "timeOfDay": 5159,
+    "worldAgeDelta": 4540,
+    "expectedModularTimeOfDay": 5159,
+    "drift": 0,
+    "position": {
+      "x": 4.5,
+      "y": 73,
+      "z": 23.4
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "maintain_building_reserve",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "shelter_enclosed",
+    "timestamp": "2026-12-15T14:55:58.152Z",
+    "worldAge": 10339,
+    "timeOfDay": 10339,
+    "worldAgeDelta": 9720,
+    "expectedModularTimeOfDay": 10339,
+    "drift": 0,
+    "position": {
+      "x": 87.5,
+      "y": 66,
+      "z": 159.3
+    },
+    "vitals": {
+      "health": 18.66228675842285,
+      "food": 17,
+      "saturation": 0
+    },
+    "currentGoal": "build_shelter",
+    "goalStackDepth": 1
+  },
+  {
+    "milestone": "night_survived",
+    "timestamp": "2026-12-15T15:06:32.000Z",
+    "worldAge": 23019,
+    "timeOfDay": 23019,
+    "worldAgeDelta": 22400,
+    "expectedModularTimeOfDay": 23019,
+    "drift": 0,
+    "position": {
+      "x": 87.5,
+      "y": 66,
+      "z": 159.3
+    },
+    "vitals": {
+      "health": 18.66228675842285,
+      "food": 17,
+      "saturation": 0
+    },
+    "currentGoal": "wait_out_night",
+    "goalStackDepth": 1
+  },
+  {
+    "milestone": "dawn_exit_completed",
+    "timestamp": "2026-12-15T15:06:38.158Z",
+    "worldAge": 23139,
+    "timeOfDay": 23139,
+    "worldAgeDelta": 22520,
+    "expectedModularTimeOfDay": 23139,
+    "drift": 0,
+    "position": {
+      "x": 87.5,
+      "y": 66,
+      "z": 157.7
+    },
+    "vitals": {
+      "health": 18.66228675842285,
+      "food": 17,
+      "saturation": 0
+    },
+    "currentGoal": "leave_shelter",
+    "goalStackDepth": 1
+  }
+]

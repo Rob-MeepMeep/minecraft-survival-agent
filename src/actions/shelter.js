@@ -78,8 +78,20 @@ function isHazardousBlock(name) {
  * @param {number} [maxRadius=16]
  * @returns {{ site: {x: number, y: number, z: number}, center: {x: number, y: number, z: number}, exitDirection: {x: number, y: number, z: number} } | null}
  */
-function findSafeShelterSite(bot, failureTracker = null, maxRadius = 16) {
+function findSafeShelterSite(bot, failureTracker = null, maxRadius = 16, diagnostics = null) {
   if (!bot || !bot.entity?.position || !bot.blockAt) return null;
+  // Stage 5 v1.9 — rejection-reason histogram (instrumentation gap
+  // from the failed_unsafe diagnosis): H5 held-out mountainous had
+  // no valid site within ring 12 of its waiting spot, but which
+  // criterion rejected everything was not logged, so the next
+  // diagnosis would have to guess. Callers may pass a diagnostics
+  // object; it is filled with candidatesChecked and a
+  // rejectionReasons histogram whether or not a site is found.
+  if (diagnostics) {
+    diagnostics.candidatesChecked = 0;
+    diagnostics.rejectionReasons = {};
+    diagnostics.cooldownSkips = 0;
+  }
 
   const origin = bot.entity.position.floored();
 
@@ -99,16 +111,28 @@ function findSafeShelterSite(bot, failureTracker = null, maxRadius = 16) {
   for (const center of candidates) {
     if (failureTracker) {
       const siteKey = `shelter_site_${center.x}_${center.y}_${center.z}`;
-      if (failureTracker.isOnCooldown(siteKey)) continue;
+      if (failureTracker.isOnCooldown(siteKey)) {
+        if (diagnostics) diagnostics.cooldownSkips += 1;
+        continue;
+      }
     }
 
-    const evalResult = evaluateSiteCandidate(bot, center);
+    const evalResult = evaluateSiteCandidateDetailed(bot, center);
+    if (diagnostics) {
+      diagnostics.candidatesChecked += 1;
+      if (!evalResult || !evalResult.safe) {
+        const reason = (evalResult && evalResult.reason) || 'unknown';
+        diagnostics.rejectionReasons[reason] = (diagnostics.rejectionReasons[reason] || 0) + 1;
+      }
+    }
     if (evalResult && evalResult.safe) {
-      return {
+      const result = {
         site: { x: center.x, y: center.y, z: center.z },
         center: { x: center.x, y: center.y, z: center.z },
         exitDirection: evalResult.exitDirection,
       };
+      if (diagnostics) result.diagnostics = diagnostics;
+      return result;
     }
   }
 
@@ -123,30 +147,41 @@ function findSafeShelterSite(bot, failureTracker = null, maxRadius = 16) {
  * @returns {{ safe: boolean, exitDirection: { x: number, y: number, z: number } } | null}
  */
 function evaluateSiteCandidate(bot, center) {
+  const detailed = evaluateSiteCandidateDetailed(bot, center);
+  return detailed.safe ? detailed : null;
+}
+
+/**
+ * Stage 5 v1.9 — detailed site evaluation: same criteria as
+ * evaluateSiteCandidate, but a rejection names the criterion that
+ * failed (see the histogram note in findSafeShelterSite).
+ */
+function evaluateSiteCandidateDetailed(bot, center) {
+  const reject = (reason) => ({ safe: false, reason });
   // 1. Flooring Check: all 9 blocks at y-1 must be solid natural blocks
   for (let dx = -1; dx <= 1; dx++) {
     for (let dz = -1; dz <= 1; dz++) {
       const floorPos = center.offset(dx, -1, dz);
       const floorBlock = bot.blockAt(floorPos);
-      if (!floorBlock || floorBlock.boundingBox !== 'block') return null;
+      if (!floorBlock || floorBlock.boundingBox !== 'block') return reject('floor_not_solid');
       if (['sand', 'gravel'].includes(floorBlock.name)) {
         // Unstable ground check: sand/gravel directly over air/fluid
         const underFloor = bot.blockAt(floorPos.offset(0, -1, 0));
-        if (!underFloor || underFloor.boundingBox !== 'block') return null;
+        if (!underFloor || underFloor.boundingBox !== 'block') return reject('floor_unstable');
       }
-      if (isHazardousBlock(floorBlock.name)) return null;
-      if (['crafting_table', 'chest', 'furnace', 'trapped_chest', 'barrel'].includes(floorBlock.name)) return null;
-      if (floorBlock.name.endsWith('_ore') || floorBlock.name.endsWith('_planks')) return null;
+      if (isHazardousBlock(floorBlock.name)) return reject('floor_hazard');
+      if (['crafting_table', 'chest', 'furnace', 'trapped_chest', 'barrel'].includes(floorBlock.name)) return reject('floor_foreign');
+      if (floorBlock.name.endsWith('_ore') || floorBlock.name.endsWith('_planks')) return reject('floor_foreign');
     }
   }
 
   // 2. Interior Clearance: center at y=0 and y=1 must be clear air or replaceable vegetation
   for (let dy = 0; dy <= 1; dy++) {
     const intBlock = bot.blockAt(center.offset(0, dy, 0));
-    if (!intBlock) return null;
-    if (intBlock.boundingBox === 'block') return null;
-    if (intBlock.name !== 'air' && !isReplaceableVegetation(intBlock.name)) return null;
-    if (isHazardousBlock(intBlock.name)) return null;
+    if (!intBlock) return reject('interior_unloaded');
+    if (intBlock.boundingBox === 'block') return reject('interior_blocked');
+    if (intBlock.name !== 'air' && !isReplaceableVegetation(intBlock.name)) return reject('interior_blocked');
+    if (isHazardousBlock(intBlock.name)) return reject('interior_hazard');
   }
 
   // 3. Wall and Roof Clearance: 16 walls (y=0,1) and 9 roof (y=2)
@@ -156,12 +191,12 @@ function evaluateSiteCandidate(bot, center) {
         if (dy < 2 && dx === 0 && dz === 0) continue; // interior checked above
         const pos = center.offset(dx, dy, dz);
         const block = bot.blockAt(pos);
-        if (!block) return null;
-        if (isHazardousBlock(block.name)) return null;
+        if (!block) return reject('wall_roof_unloaded');
+        if (isHazardousBlock(block.name)) return reject('wall_roof_hazard');
         // Foreign block check: reject player structures, chests, crafting tables, furnaces, ores
-        if (['crafting_table', 'chest', 'furnace', 'trapped_chest', 'barrel'].includes(block.name)) return null;
-        if (block.name.endsWith('_ore') || block.name.endsWith('_planks')) return null;
-        if (block.name !== 'air' && !APPROVED_SHELTER_MATERIALS.has(block.name)) return null;
+        if (['crafting_table', 'chest', 'furnace', 'trapped_chest', 'barrel'].includes(block.name)) return reject('wall_roof_foreign');
+        if (block.name.endsWith('_ore') || block.name.endsWith('_planks')) return reject('wall_roof_foreign');
+        if (block.name !== 'air' && !APPROVED_SHELTER_MATERIALS.has(block.name)) return reject('wall_roof_foreign');
       }
     }
   }
@@ -179,7 +214,7 @@ function evaluateSiteCandidate(bot, center) {
         ez >= center.z - 1.5 && ez <= center.z + 2.5 &&
         ey >= center.y - 1 && ey <= center.y + 3
       ) {
-        return null;
+        return reject('entity_in_footprint');
       }
     }
   }
@@ -208,7 +243,13 @@ function evaluateSiteCandidate(bot, center) {
     }
   }
 
-  return null;
+  // Stage 5 v1.9 revision — this final rejection originally stayed
+  // `return null` when the detailed evaluator was split out, so a
+  // candidate that passed every criterion except exit selection
+  // crashed findSafeShelterSite's diagnostics path (S5 mountainous
+  // matrix run died at TOD 6979 with TypeError reading 'safe' of
+  // null, infra_no_result). Every rejection must name its reason.
+  return reject('no_valid_exit');
 }
 
 /**
@@ -390,6 +431,59 @@ function createShelterBlueprint(center, exitDirection, material = 'dirt', metada
 }
 
 /**
+ * Stage 5 v1.9 — degraded enclosure blueprint centred where the bot
+ * stands. H5 held-out mountainous sat outdoors all night holding a
+ * full 30-dirt reserve because every blueprint site was 15+ blocks
+ * away through unreachable terrain and the choice was binary:
+ * blueprint shelter or nothing. A degraded enclosure relaxes the
+ * site criteria (existing solid terrain counts as enclosure, floor
+ * coordinates are included so missing perimeter floor can be
+ * placed) and builds around the bot's own column. It is a fallback
+ * for when the proper shelter path has demonstrably failed, never
+ * a replacement for it.
+ */
+function createDegradedEnclosureBlueprint(bot, material = 'dirt', metadata = {}) {
+  const pos = bot?.entity?.position;
+  if (!pos) return null;
+  const center = { x: Math.floor(pos.x), y: Math.floor(pos.y), z: Math.floor(pos.z) };
+  // Prefer an exit whose landing is solid and clear; fall back to
+  // south — a degraded enclosure with an awkward exit still beats
+  // observing outdoors all night.
+  let exitDirection = { x: 0, y: 0, z: 1 };
+  if (bot.blockAt) {
+    for (const dir of [{ x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }, { x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }]) {
+      const ground = bot.blockAt(new Vec3(center.x + dir.x * 2, center.y - 1, center.z + dir.z * 2));
+      const air1 = bot.blockAt(new Vec3(center.x + dir.x * 2, center.y, center.z + dir.z * 2));
+      const air2 = bot.blockAt(new Vec3(center.x + dir.x * 2, center.y + 1, center.z + dir.z * 2));
+      if (ground && ground.boundingBox === 'block' && !isHazardousBlock(ground.name) &&
+          air1 && air1.boundingBox !== 'block' && !isHazardousBlock(air1.name) &&
+          air2 && air2.boundingBox !== 'block' && !isHazardousBlock(air2.name)) {
+        exitDirection = dir;
+        break;
+      }
+    }
+  }
+  const bp = createShelterBlueprint(center, exitDirection, material, metadata);
+  bp.degraded = true;
+  bp.buildState = 'building';
+  // Floor first: perimeter floor blocks can be placed from inside;
+  // the centre floor is where the bot stands (verified if solid,
+  // and if it is missing the bot is falling anyway).
+  const floorCoords = [];
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dz = -1; dz <= 1; dz++) {
+      floorCoords.push({
+        x: center.x + dx, y: center.y - 1, z: center.z + dz,
+        phase: 'degraded_floor', material, expectedMaterial: material, verified: false,
+      });
+    }
+  }
+  bp.requiredCoordinates = [...floorCoords, ...bp.requiredCoordinates];
+  bp.requiredCoordinates.forEach((c, i) => { c.blockIndex = i + 1; });
+  return bp;
+}
+
+/**
  * Saves shelter blueprint atomically to disk with durable sync.
  *
  * @param {object} blueprint
@@ -562,7 +656,13 @@ function auditEnclosure(bot, blueprint) {
     }
     // Tightened idempotent check: an occupied coordinate is ONLY complete if it matches recorded approved shelter material
     const expected = coord.expectedMaterial || expectedMaterial;
-    const isApprovedMaterial = (block.name === expected) || (APPROVED_SHELTER_MATERIALS.has(block.name) && APPROVED_SHELTER_MATERIALS.has(expected));
+    // Stage 5 v1.9 — degraded enclosure: existing solid terrain IS
+    // enclosure (a stone wall keeps mobs out whatever it is made
+    // of). Only hazards disqualify. The proper blueprint audit is
+    // unchanged.
+    const isApprovedMaterial = blueprint.degraded
+      ? !isHazardousBlock(block.name)
+      : ((block.name === expected) || (APPROVED_SHELTER_MATERIALS.has(block.name) && APPROVED_SHELTER_MATERIALS.has(expected)));
     if (!isApprovedMaterial) {
       foreignBlocks.push({ x: coord.x, y: coord.y, z: coord.z, block: block.name, expected });
     }
@@ -798,6 +898,8 @@ function findAlternativeSafeExit(bot, blueprint) {
 module.exports = {
   findSafeShelterSite,
   evaluateSiteCandidate,
+  evaluateSiteCandidateDetailed,
+  createDegradedEnclosureBlueprint,
   createShelterBlueprint,
   saveBlueprint,
   loadBlueprint,

@@ -3,6 +3,75 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v1.9 — 15 Dec 2026
+
+- Scope approved by Rob 15 Dec ~11:44 GMT: the five failed_unsafe
+  fixes from the read-only diagnosis, after he chose generalised
+  reliability over declaring the deterministic layer done or
+  starting LLM planners. General mechanisms only; held-out seeds
+  frozen, measurement only; same five matrix seeds, same 15
+  gates, same >=4/5 bar. Action cap NOT raised.
+- Diagnosis: two triggers, one terminal mechanism, illusory
+  recovery budget. Both v1.8 held-out failures burned both
+  recovery attempts in <200 ms with zero actions (identical
+  re-plan, identical deterministic failure); at night recovery
+  set `build_shelter` inside the planner deadline window
+  [12000, 23000), so any failed_unsafe entry there was terminal
+  by construction. Correction: H4 v1.8 was a night breach at
+  TOD 22699 (roof block removed, enderman 2.23 m away 1 s later;
+  actor unrecorded, strong inference), not dawn exit.
+- Bot fixes, all with WHY comments citing run evidence:
+  1. Night breach = repair: small breach of an enclosed/waiting
+     shelter re-places missing coordinates from held materials,
+     re-audits, resumes wait_out_night; deadline-exempt, never
+     gathers at night. shelter_breached logs nearest hostile.
+  2. Recovery strategy ladder (repair -> degraded enclosure ->
+     replan/unstick in daylight -> wait_for_dawn), each strategy
+     spent once; night recovery never sets proper build_shelter
+     in the deadline window; zero-action identical failures no
+     longer consume the budget.
+  3. Degraded enclosure fallback: no reachable blueprint site by
+     dusk -> minimal enclosure where the bot stands, counting
+     existing terrain, placing only gaps. Recovery fallback only.
+  4. Pre-dusk shelter-site viability check while observing
+     daylight (TOD 7000-9199, radius 8), bounded daylight
+     relocation if no viable site; rejection-reason histogram
+     from findSafeShelterSite; navigate failure detail
+     (start/final/moved/duration).
+  5. Evade range: after destination_distance_exceeded, flee
+     picker may use nearer tiers (H4 v1.8 targets 11.6-12.3
+     blocks vs 2.5 cap); default floor/creeper flee unchanged.
+- Tests 342/342 (10 new in test/v1_9_fixes.test.js), check clean.
+- Attempt 1 discarded: S5 crashed at TOD 6979 on a bug in fix 4
+  (detailed evaluator's final rejection returned null; only the
+  diagnostics path dereferenced it). Fixed as
+  reject('no_valid_exit') + guarded read + regression test
+  (df7add5); attempt 1 (S1 14, S2 15, S3 6, S4 13, S5 crash)
+  archived, not counted; full matrix re-run on df7add5. Two VM
+  restarts killed runs mid-flight (matrix S4 attempt 1, held-out
+  H2); re-run clean same commit, partials not counted.
+- Result: matrix **3/5 passed, 68/75 gates** (v1.8 5/5, 75/75):
+  plains/forest/savanna 15/15, desert 14/15 (Tool Progression
+  only, sheltered, HP 20/20), mountainous 9/15 (gather failures
+  in steep terrain, no reserve/shelter, survived outdoors
+  HP 20/20). Both stress tests **passed** (death: respawned
+  64.2 s, 40 actions after; disconnect: reconnected 201.0 s, 1
+  action after). Held-out **4/5 passed, 74/75 gates** (v1.8
+  2/5, 64/75): plains/forest/savanna/mountainous 15/15 (H4 was
+  11/15, H5 was 9/15), desert 14/15 (Tool Progression only).
+  **Zero failed_unsafe entries and zero deaths across all ten
+  runs** (v1.8: two entries, both terminal on healthy bots).
+  Live-fire: site viability relocated once live (S2 TOD 7019, no
+  viable site in radius 8, relocated, passed); night repair,
+  recovery ladder and degraded enclosure never needed to fire —
+  regression-proven only, stated plainly. Honest judgement:
+  genuine generalisation step by held-out + failure modes, but
+  matrix 3/5 shows variance is still large; reliability bar is
+  Rob's decision; LLM layer not authorised.
+- Push: staged, awaiting Rob confirming he is present; snapshot
+  SHA [to be added] (expect a two-part split over the ~5 MiB
+  limit; telemetry/transcript `.gz` stay local).
+
 ## Stage 5 v1.8 — 15 Dec 2026
 
 - Scope approved by Rob 15 Dec ~07:42 GMT: the four v1.8 proposals.
@@ -53,8 +122,20 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   still 2/5 — remaining failure mode is failed_unsafe terminal at
   shelter build / dawn exit, not survival. Not yet general
   reliability; LLM layer not authorised.
-- Pushed to main as [to be added] (text files only; `.gz` telemetry
-  stays local).
+- Pushed to main as `ed4a13bdab6edc2d81e2463148aaad4e2604eff1`
+  (2026-12-15 ~11:37 UTC, 678 text files; telemetry/transcript
+  `.gz` stay local — connector takes UTF-8 only). The full
+  6.74 MiB snapshot was rejected (HTTP 413 request body too
+  large), so v1.8 landed as two snapshot commits: part 1
+  `e7cc4118c1f1d98504d99c7d57fe428afc2b2000`, part 2 the head
+  above. The pushed snapshot's own copy of this file says
+  "to be added" for the SHA line, filled in locally afterwards,
+  as before. Verified by reading back: list_commits shows the
+  new head and STAGE_5_REPORT.md at that head contains the v1.8
+  appendix (blob SHA matches local). Pre-push head verified as
+  3f8068db (v1.7); sync-base spot checks passed (remote
+  CHANGELOG blob matched the v1.7 pushed version; a new v1.8
+  evidence path confirmed absent remotely).
 
 ## Stage 5 v1.7 — 14-15 Dec 2026
 

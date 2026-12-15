@@ -163,6 +163,23 @@ function createNavigator(bot, actionManager) {
     const maxAcceptableDistance = target.maxAcceptableDistance ?? round1(requestedRange + arrivalTolerance);
 
     return actionManager.run('navigate', target, timeoutMs, async (signal) => {
+      // Stage 5 v1.9 — navigate failure instrumentation (diagnosis
+      // gap): H5 v1.8's bot never moved across 12 shelter-centre
+      // navigates (~85 s) and the telemetry could not distinguish a
+      // terrain pocket from pathfinder behaviour. Record where the
+      // bot started, how far it actually moved, and how long the
+      // attempt ran on every failure path.
+      const navStartedAt = Date.now();
+      const startPos = bot.entity?.position ? bot.entity.position.clone() : null;
+      const failureDetails = () => {
+        const currPos = bot.entity?.position;
+        return {
+          startPosition: startPos ? { x: round1(startPos.x), y: round1(startPos.y), z: round1(startPos.z) } : null,
+          finalPosition: currPos ? { x: round1(currPos.x), y: round1(currPos.y), z: round1(currPos.z) } : null,
+          movedDistance: round1(distance3D(currPos, startPos)),
+          durationMs: Date.now() - navStartedAt,
+        };
+      };
       bot.pathfinder.setMovements(getMovements());
       const goal = new goals.GoalNear(target.x, target.y, target.z, requestedRange);
 
@@ -205,6 +222,7 @@ function createNavigator(bot, actionManager) {
             requestedRange,
             arrivalTolerance,
             maxAcceptableDistance,
+            ...failureDetails(),
           },
         };
       } finally {
@@ -235,6 +253,7 @@ function createNavigator(bot, actionManager) {
             requestedRange,
             arrivalTolerance,
             maxAcceptableDistance,
+            ...failureDetails(),
           },
         };
       }
