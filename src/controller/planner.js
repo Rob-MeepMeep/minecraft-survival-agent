@@ -95,6 +95,52 @@ function isPlank(name) {
 }
 
 /**
+ * Stage 5 v1.8 — is a long-leg destination column water, dry, or
+ * unknown? S3 v1.7: both stone-relocation legs targeted points in a
+ * desert lake/river (leg 1 ended at y=61.4 in the water, leg 2
+ * "arrived" at y=61.9 still swimming); the stone search then found
+ * nothing, the goal switched to observe_daylight, and the bot spent
+ * the afternoon treading water through 61 drowning escapes before
+ * dying unsheltered (7/15, down from 12/15). Explore legs have the
+ * same shape (S3 v1.7 explore also triggered a drowning escape).
+ * A destination is only a search vantage if the bot can stand
+ * there. Scan the destination column around the bot's own height:
+ * the first non-air block from above is the surface — water there
+ * (or water directly over the surface block) means the leg ends
+ * swimming. Unloaded chunks return null from blockAt; that is
+ * 'unknown', not 'dry', and the leg is still allowed (48-128 block
+ * legs routinely leave loaded range) — the controller's dry-land
+ * recovery is the backstop for those. Only a positively-wet
+ * destination is rejected, in favour of the next heading.
+ *
+ * @param {import('mineflayer').Bot} bot
+ * @param {number} x destination x (block coordinate)
+ * @param {number} z destination z (block coordinate)
+ * @param {number} refY bot's current y, centre of the scan window
+ * @returns {'water'|'dry'|'unknown'}
+ */
+function destinationWaterState(bot, x, z, refY) {
+  if (!bot || typeof bot.blockAt !== 'function') return 'unknown';
+  const bx = Math.floor(x);
+  const bz = Math.floor(z);
+  const top = Math.floor(refY) + 8;
+  const bottom = Math.floor(refY) - 12;
+  let sawAnyBlock = false;
+  for (let y = top; y >= bottom; y--) {
+    const block = bot.blockAt(new Vec3(bx, y, bz));
+    if (!block) continue; // unloaded chunk column segment
+    sawAnyBlock = true;
+    if (block.name === 'air' || block.name === 'cave_air' || block.name === 'void_air') continue;
+    if (block.name === 'water' || block.name === 'flowing_water') return 'water';
+    // Solid (or vegetation) surface: wet only if water sits on it.
+    const above = bot.blockAt(new Vec3(bx, y + 1, bz));
+    if (above && (above.name === 'water' || above.name === 'flowing_water')) return 'water';
+    return 'dry';
+  }
+  return sawAnyBlock ? 'dry' : 'unknown';
+}
+
+/**
  * Counts total items matching a predicate or list in the inventory.
  *
  * @param {Array<{name: string, count: number}>} items
@@ -1455,15 +1501,9 @@ class GoalPlanner {
             // v1.4: no exposed stone within 64 blocks of the desert
             // spawn, so the stone pickaxe can never be crafted and the
             // seed is capped below a pass however well the bot plays.
-            // When the reserve is met (shelter not at risk) and it is
-            // morning (time to dig AND climb back before dusk), dig a
-            // staircase down to buried stone instead of giving up.
-            // The staircase is its own way back up — no pillaring, no
-            // vertical shaft to get trapped in. Capped by the failure
-            // tracker: a failed dig cools down / blacklists, so the
-            // planner returns blocked rather than re-digging forever.
+            // (v1.5 answered this with a staircase dig; v1.8 removed
+            // it — see the removal note below.)
             const tod = bot?.time?.timeOfDay ?? 0;
-            const digKey = FailureTracker.makeKey('dig_staircase', 'stone');
             const reserveMet = getExpendableBuildingBlocks(items) >= (targetReserve || 30);
             // Stage 5 v1.7 — retry stone later the SAME day by
             // relocating and re-searching, instead of the controller
@@ -1483,24 +1523,37 @@ class GoalPlanner {
             // TOD 9000 so the shelter-prep deadline (10000) stays
             // hard — a 45 s leg is ~900 ticks of daylight. Headings
             // rotate through all four; no heading is seed geography.
-            // Only when relocation is exhausted does the dig below
-            // (slower, never yet observed succeeding live) get tried.
             if (reserveMet && bot?.entity?.position && (tod < 9000 || tod >= DAWN_TIME)) {
               if (tod >= DAWN_TIME && !bot._stoneRelocateDawnReset) {
                 bot._stoneRelocateAttempts = 0;
+                bot._stoneRelocateWaterSkips = 0;
                 bot._stoneRelocateDawnReset = true;
               }
               const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
-              while ((bot._stoneRelocateAttempts || 0) < 3) {
+              // Stage 5 v1.8 — water-safe destinations (see
+              // destinationWaterState): a heading whose destination
+              // column is positively water is skipped for the next
+              // heading. Skipping does not spend a leg (no walking
+              // happened), but headings examined are bounded so an
+              // all-water surround returns blocked instead of
+              // spinning the planner.
+              let headingsExamined = 0;
+              while ((bot._stoneRelocateAttempts || 0) < 3 && headingsExamined < 4) {
                 const attempt = bot._stoneRelocateAttempts || 0;
-                bot._stoneRelocateAttempts = attempt + 1;
-                const d = headings[attempt % 4];
+                const skip = bot._stoneRelocateWaterSkips || 0;
+                const d = headings[(attempt + skip) % 4];
+                headingsExamined += 1;
                 const pos = bot.entity.position;
                 const target = {
                   x: Math.floor(pos.x) + d.x * 48 + 0.5,
                   y: Math.floor(pos.y),
                   z: Math.floor(pos.z) + d.z * 48 + 0.5,
                 };
+                if (destinationWaterState(bot, target.x, target.z, pos.y) === 'water') {
+                  bot._stoneRelocateWaterSkips = skip + 1;
+                  continue;
+                }
+                bot._stoneRelocateAttempts = attempt + 1;
                 const targetKey = FailureTracker.makeKey('navigate', target);
                 if (failureTracker && failureTracker.isBlacklisted(targetKey)) continue;
                 return {
@@ -1513,17 +1566,21 @@ class GoalPlanner {
                 };
               }
             }
-            if (reserveMet && (tod < 8000 || tod >= DAWN_TIME) && failureTracker &&
-                !failureTracker.isOnCooldown(digKey) && !failureTracker.isBlacklisted(digKey)) {
-              return {
-                status: 'action_required',
-                action: 'dig_staircase',
-                args: [{ neededCobblestone: 3 - totalCobble, maxDepth: 18, timeoutMs: 120000 }],
-                reason: 'dig_staircase_for_stone',
-                details: { currentCobblestone: totalCobble, neededCobblestone: 3 - totalCobble },
-                targetKey: digKey,
-              };
-            }
+            // Stage 5 v1.8 — dig fallback REMOVED (Rob approved the
+            // decision point). Evidence across three versions: the
+            // staircase dig never once succeeded live — S1 v1.6 dug
+            // to depth 18 and gained 0 cobblestone; H3 v1.7 fired
+            // once and was damage-preempted after 28 s with 0
+            // gained; every other run it was either not reached or
+            // blacklisted. Unit tests proved the shell-mining logic
+            // in a mock world, but live it only ever consumed the
+            // morning it was meant to save. Relocation (v1.7) is
+            // the mechanism that demonstrably works — H3 sheltered
+            // and survived at 14/15 on relocation legs alone — so
+            // when relocation is exhausted the honest answer is
+            // blocked, and the controller waits for dusk with the
+            // reserve intact instead of digging a hole. The
+            // primitive is removed with it; no dead code by default.
             return {
               status: 'blocked',
               reason: 'no_exposed_stone_found',
@@ -1533,7 +1590,7 @@ class GoalPlanner {
           stonePos = block.position;
           // Stone found: the relocation budget is for THIS search
           // episode, not the whole run (v1.7 fix 1).
-          if (bot) bot._stoneRelocateAttempts = 0;
+          if (bot) { bot._stoneRelocateAttempts = 0; bot._stoneRelocateWaterSkips = 0; }
         }
 
         const targetKey = FailureTracker.makeKey('gather', stonePos || 'stone');
@@ -1947,24 +2004,40 @@ class GoalPlanner {
         // is honest data about the bot, not something to engineer
         // around per-seed.
         if (bot?.entity?.position && tod < 6000 && attempts < 8) {
-          bot._exploreForWoodAttempts = attempts + 1;
           const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
-          const d = headings[attempts % 4];
           const legLength = 64 * (Math.floor(attempts / 2) + 1);
           const pos = bot.entity.position;
-          const target = {
-            x: Math.floor(pos.x) + d.x * legLength + 0.5,
-            y: Math.floor(pos.y),
-            z: Math.floor(pos.z) + d.z * legLength + 0.5,
-          };
-          return {
-            status: 'action_required',
-            action: 'navigate',
-            args: [target.x, target.y, target.z, 2, Math.min(120000, legLength * 1000)],
-            reason: 'explore_for_wood',
-            details: { attempt: attempts + 1, legLength, heading: d, target },
-            targetKey: FailureTracker.makeKey('navigate', target),
-          };
+          // Stage 5 v1.8 — water-safe destinations, same rule as
+          // stone relocation: S3 v1.7's explore spiral also walked
+          // the bot into water (drowning escape mid-leg). A heading
+          // whose destination column is positively water is skipped
+          // for the next heading without spending a leg; headings
+          // examined are bounded so an all-water surround falls
+          // through to blocked and the reserve/shelter sequence.
+          let headingsExamined = 0;
+          while (headingsExamined < 4) {
+            const skip = bot._exploreWaterSkips || 0;
+            const d = headings[(attempts + skip) % 4];
+            headingsExamined += 1;
+            const target = {
+              x: Math.floor(pos.x) + d.x * legLength + 0.5,
+              y: Math.floor(pos.y),
+              z: Math.floor(pos.z) + d.z * legLength + 0.5,
+            };
+            if (destinationWaterState(bot, target.x, target.z, pos.y) === 'water') {
+              bot._exploreWaterSkips = skip + 1;
+              continue;
+            }
+            bot._exploreForWoodAttempts = attempts + 1;
+            return {
+              status: 'action_required',
+              action: 'navigate',
+              args: [target.x, target.y, target.z, 2, Math.min(120000, legLength * 1000)],
+              reason: 'explore_for_wood',
+              details: { attempt: attempts + 1, legLength, heading: d, target },
+              targetKey: FailureTracker.makeKey('navigate', target),
+            };
+          }
         }
         return {
           status: 'blocked',
@@ -2318,6 +2391,7 @@ module.exports = {
   findTablePlacementSite,
   findExposedStone,
   hasDryStandingCell,
+  destinationWaterState,
   findHarvestableCrop,
   findFoodAnimal,
   SAFE_FOODS,

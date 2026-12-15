@@ -15,7 +15,6 @@ const { FailureTracker } = require('../src/controller/failure_tracker');
 const { GoalPlanner, findExposedStone, hasDryStandingCell } = require('../src/controller/planner');
 const { SurvivalController, findSafeFleeDestination } = require('../src/controller/survival_controller');
 const { ActionManager } = require('../src/actions/manager');
-const { createGatherer } = require('../src/actions/gather');
 
 function createMockBot(overrides = {}) {
   const items = overrides.items || [];
@@ -62,7 +61,7 @@ function makeController(bot, events = [], primitiveOverrides = {}) {
     telemetry,
   });
   const primitives = {
-    gatherer: { gather: async () => ({ actionId: 'g1', outcome: 'success' }), digStaircaseForStone: async () => ({ actionId: 'd1', outcome: 'success' }) },
+    gatherer: { gather: async () => ({ actionId: 'g1', outcome: 'success' }) },
     navigator: { goto: async () => ({ actionId: 'n1', outcome: 'success' }) },
     crafter: { craft: async () => ({ actionId: 'c1', outcome: 'success' }) },
     equipper: { equip: async () => ({ actionId: 'e1', outcome: 'success' }) },
@@ -104,7 +103,10 @@ test('v1.7 — no exposed stone + reserve met relocates and re-searches instead 
   }
   assert.equal(new Set(headings).size, 3, 'each leg tries a fresh heading');
   const after = GoalPlanner.planNextAction({ bot, goal: 'stone_pickaxe', failureTracker: new FailureTracker() });
-  assert.equal(after.reason, 'dig_staircase_for_stone', 'relocation exhausted: dig is the last resort, still same day');
+  // Stage 5 v1.8 — dig fallback removed (never succeeded live);
+  // relocation exhausted now returns blocked, not a dig.
+  assert.equal(after.status, 'blocked', 'relocation exhausted: blocked, no dig fallback');
+  assert.equal(after.reason, 'no_exposed_stone_found');
 });
 
 test('v1.7 — stone relocation never starts late enough to threaten shelter prep (deadline stays hard)', () => {
@@ -259,7 +261,6 @@ test('v1.7 — five instant-fail gathers across different targets break out to r
   const controller = makeController(bot, events, {
     gatherer: {
       gather: async () => ({ actionId: 'g', outcome: 'failed', reason: 'could_not_reach_block', durationMs: 55 }),
-      digStaircaseForStone: async () => ({ actionId: 'd', outcome: 'failed', reason: 'x', durationMs: 10 }),
     },
   });
   controller.currentGoal = 'stone_pickaxe';
@@ -271,7 +272,10 @@ test('v1.7 — five instant-fail gathers across different targets break out to r
       targetKey: FailureTracker.makeKey('gather', { x: i, y: 64, z: 0 }),
     }, 'v17-test-run');
   }
-  assert.equal(controller.currentGoal, 'maintain_building_reserve', 'breaks out to reserve/shelter sequencing');
+  // Stage 5 v1.8 — breakout relocates to standable ground first
+  // (H4/H2 stranded observing), then resumes reserve sequencing.
+  assert.equal(controller.currentGoal, 'unstick_relocate', 'breaks out via unstick relocation');
+  assert.equal(controller._unstickResumeGoal, 'maintain_building_reserve', 'reserve sequencing resumes after unstick');
   assert.equal(controller.goalStack[controller.goalStack.length - 1].goal, 'stone_pickaxe', 'progression suspended, not abandoned');
   assert.ok(events.some(e => e.event === 'controller_gather_tripwire'));
   await controller.stop('test-done');
@@ -297,39 +301,6 @@ test('v1.7 — log found at ~68 blocks is navigated to before gathering (S3 v1.6
 });
 
 // --- Fix 2: dig wider shell + telemetry --------------------------------------
-
-test('v1.7 — staircase dig mines cobble-yielding stone in the wider shell and reports dig telemetry (S1 v1.6: depth 18, gained 0, no record why)', async () => {
-  const cobble = { name: 'cobblestone', count: 0 };
-  const items = [{ name: 'wooden_pickaxe', count: 1 }, cobble];
-  const stones = new Set(['2,64,-1', '2,64,0', '2,64,1']);
-  const bot = createMockBot({
-    items,
-    heldItem: { name: 'wooden_pickaxe' },
-    blockAt: (pos) => {
-      const key = `${Math.floor(pos.x)},${Math.floor(pos.y)},${Math.floor(pos.z)}`;
-      if (stones.has(key)) return { name: 'stone', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' };
-      if (pos.y <= 63) return { name: 'dirt', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' };
-      return { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' };
-    },
-  });
-  bot.pathfinder = { setMovements: () => {}, goto: async () => {} };
-  bot.canDigBlock = () => true;
-  bot.equip = async () => {};
-  bot.dig = async (block) => {
-    const key = `${block.position.x},${block.position.y},${block.position.z}`;
-    if (stones.delete(key)) cobble.count += 1;
-  };
-  const manager = new ActionManager({
-    bot,
-    getState: () => ({ active: true, ready: true, sessionId: 'test-session' }),
-    telemetry: { emit: () => {} },
-  });
-  const gatherer = createGatherer(bot, manager);
-  const result = await gatherer.digStaircaseForStone({ neededCobblestone: 3, maxDepth: 18, timeoutMs: 30000 });
-  assert.equal(result.outcome, 'success', 'stone 2 blocks away in the shell is mined (old 12-cell set missed it)');
-  assert.equal(result.details.gained, 3);
-  assert.equal(result.details.stoneBlocksMined, 3);
-  assert.ok(result.details.stoneCandidatesSeen >= 3);
-  assert.equal(result.details.dugBlockTypes.stone, 3, 'per-block dig telemetry recorded');
-  assert.equal(result.details.startY, 64);
-});
+// Stage 5 v1.8 — the dig test that lived here was removed with the
+// dig fallback itself: it never succeeded live in three versions
+// (see v1_8_fixes.test.js for the removal regression test).

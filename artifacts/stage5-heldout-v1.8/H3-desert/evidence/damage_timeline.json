@@ -1,0 +1,22 @@
+[
+  {
+    "timestamp": "2026-12-15T10:31:16.619Z",
+    "timeOfDay": 3379,
+    "worldAge": 3379,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 1,
+    "previousHealth": 20,
+    "currentHealth": 19,
+    "position": {
+      "x": 13.07,
+      "y": 65,
+      "z": -4.6
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]

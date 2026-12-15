@@ -1,0 +1,72 @@
+[
+  {
+    "timestamp": "2026-12-15T10:27:14.378Z",
+    "timeOfDay": 19,
+    "worldAge": 24019,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "observe_daylight",
+    "damageAmount": 1.5,
+    "previousHealth": 20,
+    "currentHealth": 18.5,
+    "position": {
+      "x": 23.5,
+      "y": 68,
+      "z": -14.5
+    },
+    "attacker": {
+      "id": 1521,
+      "name": "zombie",
+      "position": {
+        "x": 23.35,
+        "y": 68.05,
+        "z": -13.65
+      },
+      "distance": 0.86
+    },
+    "nearbyThreats": [
+      {
+        "id": 1521,
+        "name": "zombie",
+        "distance": 0.86
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-15T10:27:15.219Z",
+    "timeOfDay": 19,
+    "worldAge": 24019,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "observe_daylight",
+    "damageAmount": 2.5,
+    "previousHealth": 18.5,
+    "currentHealth": 16,
+    "position": {
+      "x": 23.5,
+      "y": 68,
+      "z": -14.5
+    },
+    "attacker": {
+      "id": 1521,
+      "name": "zombie",
+      "position": {
+        "x": 23.42,
+        "y": 68,
+        "z": -14.02
+      },
+      "distance": 0.48
+    },
+    "nearbyThreats": [
+      {
+        "id": 1521,
+        "name": "zombie",
+        "distance": 0.48
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]

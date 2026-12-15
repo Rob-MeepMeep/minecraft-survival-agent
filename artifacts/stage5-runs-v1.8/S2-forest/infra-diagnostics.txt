@@ -1,0 +1,4 @@
+harness_exit=0
+server_process_alive=1
+               total        used        free      shared  buff/cache   available
+Mem:            7997        7608         295          26         363         389
