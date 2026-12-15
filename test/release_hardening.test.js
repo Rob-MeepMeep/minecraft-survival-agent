@@ -195,7 +195,10 @@ test('P1-2: Shelter breach during night transitions controller to failed_unsafe 
   assert.equal(controller.status, 'running');
   assert.equal(controller.active, true);
   assert.equal(controller._unsafeRecoveryAttempts, 1);
-  assert.equal(controller.currentGoal, 'build_shelter');
+  // Stage 5 v1.9: no enclosed blueprint/material in this mock, so
+  // the ladder's rung is wait_for_dawn — never build_shelter inside
+  // the deadline window (structural terminal, H4 v1.8).
+  assert.equal(controller.currentGoal, 'wait_for_dawn');
   assert.ok(events.some(e => e.event === 'controller_unsafe_recovery'),
     'Expected controller_unsafe_recovery on first night breach');
 
@@ -204,7 +207,7 @@ test('P1-2: Shelter breach during night transitions controller to failed_unsafe 
   assert.equal(controller.milestones.nightSurvived, false);
 
   // With the recovery budget spent, a further breach goes terminal.
-  controller._unsafeRecoveryAttempts = 2;
+  controller._unsafeRecoveryStrategiesUsed = new Set(['repair_shelter', 'degraded_enclosure', 'replan_primary', 'unstick_then_primary', 'wait_for_dawn']); // Stage 5 v1.9: ladder exhausted
   controller._handleShelterBreach(new Vec3(0, 64, 0), 'block_broken_during_night', 'test-run');
 
   assert.equal(controller.status, 'failed_unsafe');

@@ -532,7 +532,7 @@ describe('Stage 3D — Deadline-Failure Behavior (Clarification 5)', () => {
     assert.equal(plan.reason, 'shelter_deadline_missed');
   });
 
-  it('controller enters explicit failed_unsafe state, ceases safety claim, and abandons blueprint', async () => {
+  it('Stage 5 v1.9: deadline miss at night waits for dawn instead of terminal failed_unsafe (H4/H5 v1.8)', async () => {
     const bp = createShelterBlueprint({ x: 10, y: 64, z: 20 }, { x: 0, y: 0, z: 1 }, 'dirt');
     saveBlueprint(bp);
 
@@ -550,35 +550,24 @@ describe('Stage 3D — Deadline-Failure Behavior (Clarification 5)', () => {
     });
 
     await controller.start('build_shelter');
-    // Stage 5 v1.1: a deadline miss now gets 2 bounded recovery attempts
-    // before going terminal, so the terminal state arrives on the third
-    // tick rather than the first — poll for it instead of a fixed wait.
+    // v1.9: recovery ladder — no material for degraded enclosure,
+    // so the last rung is wait_for_dawn. The old behaviour burned
+    // two identical build_shelter re-plans against the deadline
+    // and went terminal on a healthy bot.
     const deadline = Date.now() + 2000;
-    while (controller.status !== 'failed_unsafe' && Date.now() < deadline) {
+    while (controller.currentGoal !== 'wait_for_dawn' && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 25));
     }
 
     assert.equal(controller.shelterSafetyClaim, false);
-    assert.equal(controller.status, 'failed_unsafe');
-    assert.equal(controller.currentGoal, 'failed_unsafe');
-    assert.equal(controller.active, true); // Stays active to preserve observation & emergency eating
-    // The recovery budget was spent on the way to terminal.
-    assert.equal(controller._unsafeRecoveryAttempts, 2);
-    assert.ok(events.some(e => e.event === 'controller_unsafe_recovery'), 'Expected recovery attempts before terminal');
+    assert.equal(controller.status, 'running');
+    assert.equal(controller.currentGoal, 'wait_for_dawn');
+    assert.equal(controller.active, true);
+    assert.ok(events.some(e => e.event === 'controller_unsafe_recovery' && e.strategy === 'wait_for_dawn'));
+    assert.ok(!events.some(e => e.event === 'controller_failure'), 'no terminal failure on a healthy bot');
 
-    const failureEvent = events.find(e => e.event === 'controller_failure');
-    assert.ok(failureEvent);
-    assert.equal(failureEvent.status, 'failed_unsafe');
-    assert.equal(failureEvent.reason, 'shelter_deadline_missed');
-    assert.equal(failureEvent.safetyClaim, false);
-
-    const saved = loadBlueprint();
-    assert.equal(saved.buildState, 'abandoned');
-
-    // External shutdown cleanly halts the emergency loop
-    await controller.stop('external_shutdown');
+    await controller.stop('test_cleanup');
     assert.equal(controller.active, false);
-    assert.equal(controller.status, 'external_shutdown');
   });
 
   it('Stage 5 v1.1: first deadline miss attempts recovery instead of going terminal', async () => {
@@ -608,7 +597,7 @@ describe('Stage 3D — Deadline-Failure Behavior (Clarification 5)', () => {
     const recovery = events.find(e => e.event === 'controller_unsafe_recovery');
     assert.ok(recovery, 'Expected a controller_unsafe_recovery event on first deadline miss');
     assert.equal(recovery.attempt, 1);
-    assert.equal(recovery.maxAttempts, 2);
+    assert.equal(recovery.strategy, 'wait_for_dawn'); // Stage 5 v1.9 ladder last rung (no material held)
     assert.equal(recovery.trigger, 'shelter_deadline_missed');
     assert.equal(controller.status, 'running');
     assert.equal(controller.active, true);

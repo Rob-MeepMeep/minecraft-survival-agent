@@ -1,0 +1,20 @@
+Pre-flight: node --check over all scripts (npm run check)
+Pre-flight passed.
+===== H2 forest seed=5 =====
+H2 result: passed gates 15/15 harnessExit 0
+runs/v1.9-heldout/run-heldout-resume.sh: line 49:  2035 Killed                  "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1
+===== H3 desert seed=-8647751576211178654 =====
+H3 result: failed gates 14/15 harnessExit 1
+runs/v1.9-heldout/run-heldout-resume.sh: line 49:  3721 Killed                  "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1
+===== H4 savanna seed=2212213750112143082 =====
+H4 result: passed gates 15/15 harnessExit 0
+runs/v1.9-heldout/run-heldout-resume.sh: line 49:  5448 Killed                  "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1
+===== H5 mountainous seed=6156808765062772374 =====
+H5 result: passed gates 15/15 harnessExit 0
+runs/v1.9-heldout/run-heldout-resume.sh: line 49:  7153 Killed                  "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1
+===== MATRIX COMPLETE =====
+H1 plains seed=9 passed 15/15
+H2 forest seed=5 passed 15/15
+H3 desert seed=-8647751576211178654 failed 14/15
+H4 savanna seed=2212213750112143082 passed 15/15
+H5 mountainous seed=6156808765062772374 passed 15/15

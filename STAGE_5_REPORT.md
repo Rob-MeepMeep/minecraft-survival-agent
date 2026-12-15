@@ -789,3 +789,172 @@ on healthy sheltered runs needs diagnosis first); H3-class desert
 tool progression (no stone found, relocation exhausted); repeat
 matrix + held-out to measure variance before judging the
 deterministic layer done. LLM planner layer still not authorised.
+
+---
+
+## Appendix: Stage 5 v1.9 — failed_unsafe fixes (15 Dec 2026)
+
+Scope approved by Rob 15 Dec ~11:44 GMT, after he chose
+generalised reliability over declaring the deterministic layer
+done or starting LLM planners: "No I'd like to make sure
+reliability is generalised so let's investigate the failed_unsafe
+error." All five fixes from the read-only diagnosis were
+implemented. General mechanisms only; held-out seeds frozen,
+measurement only; same five matrix seeds, same 15 gates, same
+>=4/5 bar; action cap not raised.
+
+Correction to the v1.8 appendix above: H4 held-out savanna was
+not a dawn-exit failure. It was a night breach at TOD 22699
+(~300 ticks before dawn): a roof block was removed (an enderman
+was identified 2.23 m away one second later; the actor was not
+recorded, so that attribution is strong inference, not proof),
+and breach -> terminal took 64 ms with the bot inside a
+24/25-intact shelter holding materials.
+
+Diagnosis in one line: two triggers, one terminal mechanism, and
+the recovery budget was illusory. In both v1.8 held-out failures
+both recovery attempts burned in under 200 ms with zero actions
+dispatched, because recovery re-planned the identical goal and
+the planner returned the identical deterministic failure. At
+night it was structural: recovery set goal `build_shelter` for
+TOD in [10000, 23000), but the planner deadline refused
+`build_shelter` for TOD in [12000, 23000) unless a simulated
+`enclosed` flag was set, which the live path never sets. Any
+failed_unsafe entry between TOD 12000 and 22999 was terminal by
+construction. Recovery fired in exactly 2 of 10 v1.8 runs; both
+terminaled; 0/4 attempts produced an action.
+
+### Fixes (all with WHY comments citing run evidence)
+
+1. Night breach = repair, not recovery. A small breach of an
+   enclosed/waiting shelter (1-6 missing coordinates, no foreign
+   blocks, held expendable material covers the gap) re-places the
+   missing coordinate(s), re-audits and resumes `wait_out_night`;
+   repair/degraded placement is deadline-exempt and never goes
+   gathering at night. `shelter_breached` telemetry now logs the
+   nearest hostile and its distance.
+2. Recovery must change something, or not count. The bounded
+   identical re-plan is replaced by a strategy ladder spent once
+   per run: repair_shelter -> degraded_enclosure ->
+   replan_primary / unstick_then_primary (daylight) ->
+   wait_for_dawn (last rung at dusk/night). Night recovery never
+   sets proper `build_shelter` inside the deadline window.
+3. Degraded enclosure fallback. When no valid blueprint site is
+   reachable by dusk (nearest safe site >16 blocks at prep, or a
+   re-site >12 blocks after the centre proved unreachable), the
+   bot builds a minimal enclosure where it stands, counting
+   existing solid terrain and placing only the gaps, instead of
+   observing outdoors. It is a recovery fallback only and does
+   not cannibalise the proper shelter path.
+4. Shelter-site viability before dusk. While observing daylight
+   with reserve in hand (TOD 7000-9199), the controller verifies
+   a valid site exists within radius 8 and relocates one
+   water-safe 24-block leg during daylight if not (bounded,
+   none starting after TOD 9200). Instrumentation:
+   `findSafeShelterSite` fills a rejection-reason histogram;
+   navigate failures record start/final position, moved distance
+   and duration.
+5. Evade navigate range. After an evade navigate fails
+   `destination_distance_exceeded` (H4 v1.8: four targets
+   11.6-12.3 blocks against a 2.5 cap), the flee picker may use
+   nearer distance tiers; the default flee floor and creeper
+   flee are unchanged.
+
+Tests 342/342 (10 new in test/v1_9_fixes.test.js), check clean.
+Local commits 473701e (fixes) and df7add5 (revision below).
+
+### Attempt 1 discarded; revision; matrix re-run
+
+Attempt 1 on 473701e: S1 14/15 (Final Health only, post-dawn
+zombie hits), S2 15/15, S3 6/15 (died in daylight to a drowned
+at TOD ~6199 exploring for wood, then stuck in flee_threat after
+respawn), S4 13/15 (dawn exit + resumption failed; evade
+far-navigate failures and unstick relocates at dawn). S5 then
+crashed at TOD 6979 with a TypeError in the new diagnostics
+path: the detailed site evaluator's final rejection (candidate
+passes floor/interior/walls but no exit landing is valid) still
+returned null, and only the diagnostics path dereferenced it.
+That is a bug in fix 4, fixed as `reject('no_valid_exit')` plus
+a guarded histogram read plus a regression test (df7add5).
+Attempt 1 is archived (runs/v1.9-attempt1) and NOT counted; the
+full matrix was re-run on df7add5 so all five seeds share one
+code state. Two VM restarts also killed runs mid-flight (matrix
+S4 attempt 1 at 73%, held-out H2); both re-run cleanly on the
+same commit, partials not counted.
+
+### Matrix: 3/5, 68/75 gates (v1.8: 5/5, 75/75)
+
+| Seed | Biome | Gates | Stone pickaxe TOD | Final HP/food |
+|---|---|---:|---:|---:|
+| S1 | plains | 15/15 PASS | 4179 | 20/20 |
+| S2 | forest | 15/15 PASS | 3179 | 20/20 |
+| S3 | desert | 14/15 FAIL | — (wooden 8799) | 20/20 |
+| S4 | savanna | 15/15 PASS | 3959 | 18.7/17 |
+| S5 | mountainous | 9/15 FAIL | — (wooden 4879) | 20/20 |
+
+S3 lost only Natural Tool Progression (sheltered TOD 10499,
+night survived, dawn exit clean). S5 never completed reserve or
+shelter: repeated gather failures in steep terrain, unstick
+relocate spent its 8 attempts, and the bot survived the night
+outdoors at HP/food 20/20. No deaths in the matrix.
+
+### Stress tests: both passed
+
+Death recovery: died 63.8 s, respawned 64.2 s, 40 actions after,
+controller running (runId stress-death-1797348611537).
+Connection failure: disconnected 137.9 s, reconnected 201.0 s,
+1 action after, controller running
+(runId stress-disconnect-1797348902026).
+
+### Held-out: 4/5, 74/75 gates (v1.8: 2/5, 64/75; v1.7: 58/75; v1.6: 62/75)
+
+| Seed | Biome | Gates | Notes |
+|---|---|---:|---|
+| H1 | plains | 15/15 PASS | held |
+| H2 | forest | 15/15 PASS | held; first attempt VM-killed, re-run clean |
+| H3 | desert | 14/15 FAIL | only Tool Progression; sheltered TOD 10339, dawn exit clean, HP 20/20 (held) |
+| H4 | savanna | 15/15 PASS | was 11/15; shelter enclosed TOD 10379, intact night, dawn exit clean |
+| H5 | mountainous | 15/15 PASS | was 9/15; stone pickaxe TOD 1499, shelter enclosed TOD 10359, dawn exit TOD 23959 |
+
+### Failure-mode account (the point of the round)
+
+Across all ten counted runs there were **zero failed_unsafe
+entries** — no recovery ladder invocations, no terminals, and
+therefore no terminal on a healthy bot (v1.8: two entries, both
+terminal, both on healthy 20/20 bots, 0/4 attempts produced an
+action). No deaths in any of the ten runs. The two v1.8 failure
+seeds both passed cleanly this round (H4 11 -> 15, H5 9 -> 15).
+
+Live-fire status, stated plainly: night repair (fix 1) did not
+fire live — no shelter was breached in ten runs — so it remains
+unit/simulated-proven only. The recovery ladder (fix 2) and
+degraded enclosure (fix 3) likewise never needed to fire in the
+counted runs; they are regression-test proven, not live-proven.
+Site viability (fix 4) fired checks in 9 of 10 runs and
+relocated once live: S2 forest at TOD 7019 found no viable site
+within radius 8 (1,445 candidates checked; rejection histogram
+floor_not_solid 969, interior_blocked 431, wall_roof_foreign
+45), relocated east during daylight, found a viable site, and
+passed 15/15. The evade range fix (fix 5) saw its trigger shape
+in discarded attempt 1 (S4 dawn: four
+`controller_evade_navigate_failed_far` events) but no evade
+far-failure occurred in the ten counted runs.
+
+Honest reading: judged by gate totals + held-out + failure
+modes, this is a genuine generalisation step, not redistribution
+— held-out 64 -> 74 gates and 2/5 -> 4/5, zero failed_unsafe,
+zero deaths — but the matrix went 5/5 -> 3/5 (68/75) on S3 tool
+progression and an S5 mountainous gather/terrain failure, so
+single-run variance is still large and reliability is not yet
+proven sustained. Remaining failure modes are now tool
+progression in desert (S3/H3 both 14/15, sheltered and safe)
+and steep-terrain gathering/reserve (S5). What "reliability
+generalised" means as a bar (held-out >=4/5 once — now met —
+sustained over two rounds, a repeat-run variance measure, or a
+failure-mode bar) is Rob's decision; the LLM planner layer is
+still not authorised.
+
+Environment: two VM restarts killed runs mid-flight (above).
+Telemetry/transcript .gz evidence stays local (connector is
+text-only); text evidence in artifacts/stage5-runs-v1.9/ and
+artifacts/stage5-heldout-v1.9/.

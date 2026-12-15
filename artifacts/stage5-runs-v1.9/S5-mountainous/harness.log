@@ -1,0 +1,990 @@
+========================================================================
+🚀 STAGE 4: Final Fresh-World Resource-Clean Survival Verification
+========================================================================
+
+[2026-12-15T15:08:45.783Z] Run ID: stage4-1797347325783
+[2026-12-15T15:08:45.828Z] Source Commit: df7add5e59840e4f7bc98bfe99222b4c8e9950be
+[2026-12-15T15:08:45.828Z] Evidence Directory: /home/hatch/workspace/minecraft-survival-agent/repo/artifacts/stage4-runs/stage4-1797347325783
+[2026-12-15T15:08:45.829Z] Checking server time for natural morning start window (timeOfDay 500..2000)...
+[2026-12-15T15:08:53.246Z] Probe failed (Server probe timed out). Retrying in 5s...
+[2026-12-15T15:09:05.273Z] Probe failed (Server probe timed out). Retrying in 5s...
+[2026-12-15T15:09:11.560Z] Server probe: worldAge=562, timeOfDay=562
+[2026-12-15T15:09:11.560Z] >>> Natural morning detected (timeOfDay: 562). Morning window is OPEN. Launching verification! <<<
+[2026-12-15T15:09:11.579Z] Waiting for agent to spawn and load chunks...
+[15:09:12.192] login  mc=1.21.11 protocol=774 requested=1.21.11
+[15:09:12.372] spawn  pos=(-7.5, 92, 2.5) dim=overworld session=1
+[2026-12-15T15:09:14.280Z] Executing standard non-resource server environment baseline...
+[2026-12-15T15:09:14.365Z] Preflight Command REJECTED by server: "/gamerule doDaylightCycle true" -> "Incorrect argument for command"
+[2026-12-15T15:09:14.367Z] Preflight Command ACCEPTED by server: "/gamerule doMobSpawning true" -> "gamerule doDaylightCycle true<--[HERE]"
+[2026-12-15T15:09:14.372Z] Preflight Command REJECTED by server: "/weather clear" -> "Incorrect argument for command"
+[2026-12-15T15:09:14.373Z] Preflight Command ACCEPTED by server: "/clear @s" -> "gamerule doMobSpawning true<--[HERE]"
+[2026-12-15T15:09:14.373Z] Discarding any existing inventory items naturally...
+[2026-12-15T15:09:14.874Z] Starting Inventory snapshot: [] (must be [])
+[15:09:14.957] natural_run_started
+[2026-12-15T15:09:14.958Z] ========================================================================
+[2026-12-15T15:09:14.958Z] 🌟 BOUNDARY DEMARCATION: natural_run_started at worldAge=639, timeOfDay=639
+[2026-12-15T15:09:14.958Z] Zero harness commands, zero production commands, zero injections enforced henceforth.
+[2026-12-15T15:09:14.958Z] ========================================================================
+[2026-12-15T15:09:14.958Z] Launching SurvivalController with primary goal: "stone_pickaxe"...
+[15:09:14.959] controller_start  [controller-run-1] goal=stone_pickaxe dryRun=false gen=1
+[15:09:21.267] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[56.5,92,2.5,2,64000]
+[15:09:21.269] action_start  [action-1] action=navigate target=(56.5, 92, 2.5) requestedRange=2 arrivalTolerance=0.5 timeout=64s
+[15:09:22.946] snapshot  hp=20 food=20 pos=(-5.2, 91, 2.3)
+[2026-12-15T15:09:25.646Z] Progress: 200/24000 ticks (1%) | TOD: 839 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 11s
+[15:09:30.366] action_end  [action-1] action=navigate outcome=failed reason=Path was stopped before it could be completed! Thus, the desired goal was not reached. duration=9095ms finalPos=(-5.5, 91, 2.5) dist=61.7 (requestedRange=2 tol=0.5 max=2.5)
+[15:09:33.068] controller_intent  [controller-run-1] step=1 action=navigate reason=navigate_to_found_wood args=[-27.5,95,57.5,2,37111]
+[15:09:33.068] action_start  [action-2] action=navigate target=(-27.5, 95, 57.5) requestedRange=2 arrivalTolerance=0.5 timeout=37s
+[15:09:33.579] snapshot  hp=20 food=20 pos=(-5.9, 91, 2.9)
+[2026-12-15T15:09:36.051Z] Progress: 400/24000 ticks (2%) | TOD: 1039 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 21s
+[15:09:43.580] snapshot  hp=20 food=20 pos=(-23.5, 95, 55.6)
+[15:09:44.057] action_end  [action-2] action=navigate outcome=success reason=reached_destination duration=10989ms finalPos=(-26.3, 94, 57.5) dist=1.5 (requestedRange=2 tol=0.5 max=2.5)
+[15:09:44.556] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":95,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[15:09:44.565] action_start  [action-3] action=gather block=oak_log pos=(-28, 95, 57) expected=[oak_log] timeout=30s
+[2026-12-15T15:09:46.270Z] Progress: 620/24000 ticks (3%) | TOD: 1259 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 31s
+[15:09:48.750] action_end  [action-3] action=gather outcome=success reason=gathered_item duration=4185ms matched=[oak_log:+1] finalBlock=air finalPos=(-26.3, 94, 57.5)
+[15:09:48.848] inventory_change  trigger=player_collect items=[oak_log:1]
+[15:09:49.456] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":96,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[15:09:49.457] action_start  [action-4] action=gather block=oak_log pos=(-28, 96, 57) expected=[oak_log] timeout=30s
+[15:09:54.045] snapshot  hp=20 food=20 pos=(-26.3, 94, 57.5)
+[2026-12-15T15:09:57.045Z] Progress: 820/24000 ticks (3%) | TOD: 1459 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 42s
+[15:10:00.449] action_end  [action-4] action=gather outcome=failed reason=drop_not_collected duration=10992ms matched=[none] finalBlock=air finalPos=(-26.3, 94, 57.5)
+[15:10:00.764] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":97,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:00.765] action_start  [action-5] action=gather block=oak_log pos=(-28, 97, 57) expected=[oak_log] timeout=30s
+[15:10:01.963] action_end  [action-5] action=gather outcome=failed reason=unsafe_pit_hazard duration=1199ms matched=[none] finalPos=(-26.5, 98, 55.4)
+[15:10:03.064] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":98,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:03.064] action_start  [action-6] action=gather block=oak_log pos=(-28, 98, 57) expected=[oak_log] timeout=30s
+[15:10:04.051] snapshot  hp=20 food=20 pos=(-26.5, 98, 55.4)
+[15:10:08.047] inventory_change  trigger=player_collect items=[oak_log:2]
+[2026-12-15T15:10:08.047Z] Progress: 1040/24000 ticks (4%) | TOD: 1679 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 53s
+[15:10:11.358] action_end  [action-6] action=gather outcome=success reason=gathered_item duration=8294ms matched=[oak_log:+1] finalBlock=air finalPos=(-28.5, 98, 56.5)
+[15:10:12.004] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":97,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:12.005] action_start  [action-7] action=gather block=oak_log pos=(-28, 97, 57) expected=[oak_log] timeout=30s
+[15:10:12.054] action_end  [action-7] action=gather outcome=failed reason=unsafe_pit_hazard duration=49ms matched=[none] finalPos=(-28.5, 98, 56.5)
+[15:10:13.014] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":117,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:13.015] action_start  [action-8] action=gather block=oak_log pos=(-62, 117, 46) expected=[oak_log] timeout=30s
+[15:10:13.258] action_end  [action-8] action=gather outcome=failed reason=hostile_threat_nearby duration=244ms matched=[none] finalPos=(-30.5, 99, 54.4)
+[15:10:14.056] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":118,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:14.057] action_start  [action-9] action=gather block=oak_log pos=(-62, 118, 46) expected=[oak_log] timeout=30s
+[15:10:14.080] snapshot  hp=20 food=20 pos=(-31.1, 99, 54.4)
+[15:10:14.214] action_end  [action-9] action=gather outcome=failed reason=hostile_threat_nearby duration=157ms matched=[none] finalPos=(-32.5, 100, 54.5)
+[15:10:15.190] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":119,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:15.191] action_start  [action-10] action=gather block=oak_log pos=(-62, 119, 46) expected=[oak_log] timeout=30s
+[15:10:16.988] controller_preemption  [controller-run-1] PREEMPTION reason=hostile_threat_nearby
+[15:10:17.057] action_end  [action-10] action=gather outcome=cancelled reason=hostile_threat_nearby duration=1867ms matched=[none] finalPos=(-36.4, 101.2, 54.5)
+[15:10:17.161] controller_intent  [controller-run-1] step=1 action=navigate reason=evade_hostile_threat args=undefined
+[15:10:17.166] action_start  [action-11] action=navigate target=(-29.5, 104, 44.5) requestedRange=2 arrivalTolerance=0.5 timeout=6s
+[2026-12-15T15:10:18.082Z] Progress: 1260/24000 ticks (5%) | TOD: 1899 | HP: 20 | Food: 20 | Goal: flee_threat | WallTime: 63s
+[15:10:18.651] action_end  [action-11] action=navigate outcome=success reason=reached_destination duration=1485ms finalPos=(-30.4, 104, 45.5) dist=1.4 (requestedRange=2 tol=0.5 max=2.5)
+[15:10:18.752] controller_intent  [controller-run-1] step=1 action=navigate reason=evade_hostile_threat args=undefined
+[15:10:18.752] action_start  [action-12] action=navigate target=(-21.5, 106, 37.5) requestedRange=2 arrivalTolerance=0.5 timeout=6s
+[15:10:22.358] action_end  [action-12] action=navigate outcome=success reason=reached_destination duration=3606ms finalPos=(-22.5, 105, 37.6) dist=1.4 (requestedRange=2 tol=0.5 max=2.5)
+[15:10:22.460] controller_goal_resumed  [controller-run-1] GOAL RESUMED goal=stone_pickaxe predicate={"type":"threat_cleared","meleeDistance":12,"rangedDistance":18}
+[15:10:22.864] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":97,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:22.865] action_start  [action-13] action=gather block=oak_log pos=(-28, 97, 57) expected=[oak_log] timeout=30s
+[15:10:24.081] snapshot  hp=20 food=20 pos=(-24.7, 101, 40)
+[2026-12-15T15:10:28.468Z] Progress: 1460/24000 ticks (6%) | TOD: 2099 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 74s
+[15:10:29.068] action_end  [action-13] action=gather outcome=failed reason=unsafe_pit_hazard duration=6203ms matched=[none] finalPos=(-27.6, 98, 55.4)
+[15:10:29.775] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":117,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:29.775] action_start  [action-14] action=gather block=oak_log pos=(-62, 117, 46) expected=[oak_log] timeout=30s
+[15:10:31.845] action_end  [action-14] action=gather outcome=failed reason=hostile_threat_nearby duration=2070ms matched=[none] finalPos=(-35.4, 102, 54.5)
+[15:10:32.772] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":118,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:32.772] action_start  [action-15] action=gather block=oak_log pos=(-62, 118, 46) expected=[oak_log] timeout=30s
+[15:10:32.899] action_end  [action-15] action=gather outcome=failed reason=hostile_threat_nearby duration=127ms matched=[none] finalPos=(-36.5, 102, 53.5)
+[15:10:33.374] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":119,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:33.374] action_start  [action-16] action=gather block=oak_log pos=(-62, 119, 46) expected=[oak_log] timeout=30s
+[15:10:34.265] snapshot  hp=20 food=20 pos=(-40.2, 103, 53.5)
+[15:10:35.813] controller_preemption  [controller-run-1] PREEMPTION reason=hostile_threat_nearby
+[15:10:35.816] action_end  [action-16] action=gather outcome=cancelled reason=hostile_threat_nearby duration=2441ms matched=[none] finalPos=(-43.5, 107.2, 52.6)
+[15:10:35.916] controller_intent  [controller-run-1] step=1 action=navigate reason=evade_hostile_threat args=undefined
+[15:10:35.917] action_start  [action-17] action=navigate target=(-55.5, 110, 55.5) requestedRange=2 arrivalTolerance=0.5 timeout=6s
+[2026-12-15T15:10:38.674Z] Progress: 1660/24000 ticks (7%) | TOD: 2299 | HP: 20 | Food: 20 | Goal: flee_threat | WallTime: 84s
+[15:10:39.649] action_end  [action-17] action=navigate outcome=success reason=reached_destination duration=3732ms finalPos=(-54.5, 110, 54.5) dist=1.4 (requestedRange=2 tol=0.5 max=2.5)
+[15:10:39.750] controller_intent  [controller-run-1] step=1 action=navigate reason=evade_hostile_threat args=undefined
+[15:10:39.750] action_start  [action-18] action=navigate target=(-66.5, 114, 53.5) requestedRange=2 arrivalTolerance=0.5 timeout=6s
+[15:10:42.852] action_end  [action-18] action=navigate outcome=success reason=reached_destination duration=3102ms finalPos=(-65.5, 114, 53.6) dist=1 (requestedRange=2 tol=0.5 max=2.5)
+[15:10:42.953] controller_goal_resumed  [controller-run-1] GOAL RESUMED goal=stone_pickaxe predicate={"type":"threat_cleared","meleeDistance":12,"rangedDistance":18}
+[15:10:44.382] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":117,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:10:44.382] action_start  [action-19] action=gather block=oak_log pos=(-62, 117, 46) expected=[oak_log] timeout=30s
+[15:10:44.461] snapshot  hp=20 food=20 pos=(-65.5, 115, 53.3)
+[2026-12-15T15:10:49.331Z] Progress: 1880/24000 ticks (8%) | TOD: 2519 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 94s
+[15:10:54.461] snapshot  hp=20 food=20 pos=(-61.5, 116, 47.7)
+[2026-12-15T15:10:59.545Z] Progress: 2080/24000 ticks (9%) | TOD: 2719 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 105s
+[15:11:00.046] action_end  [action-19] action=gather outcome=failed reason=drop_not_collected duration=15664ms matched=[none] finalBlock=air finalPos=(-61.5, 116, 47.5)
+[15:11:00.282] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":118,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:00.283] action_start  [action-20] action=gather block=oak_log pos=(-62, 118, 46) expected=[oak_log] timeout=30s
+[15:11:03.303] action_end  [action-20] action=gather outcome=failed reason=hostile_threat_nearby duration=3020ms matched=[none] finalPos=(-61.5, 116, 47.5)
+[15:11:03.492] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":119,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:03.493] action_start  [action-21] action=gather block=oak_log pos=(-62, 119, 46) expected=[oak_log] timeout=30s
+[15:11:04.481] snapshot  hp=20 food=20 pos=(-63.1, 117, 49.5)
+[15:11:05.145] action_end  [action-21] action=gather outcome=failed reason=hostile_threat_nearby duration=1652ms matched=[none] finalPos=(-63.5, 118, 48.6)
+[15:11:05.433] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":120,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:05.434] action_start  [action-22] action=gather block=oak_log pos=(-62, 120, 46) expected=[oak_log] timeout=30s
+[2026-12-15T15:11:09.676Z] Progress: 2280/24000 ticks (10%) | TOD: 2919 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 115s
+[15:11:12.530] action_end  [action-22] action=gather outcome=failed reason=drop_not_collected duration=7096ms matched=[none] finalBlock=air finalPos=(-63.5, 118, 48.6)
+[15:11:13.740] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":118,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:13.740] action_start  [action-23] action=gather block=oak_log pos=(-62, 118, 46) expected=[oak_log] timeout=30s
+[15:11:13.999] action_end  [action-23] action=gather outcome=failed reason=hostile_threat_nearby duration=259ms matched=[none] finalPos=(-61.5, 116, 48.5)
+[15:11:15.884] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-72,"y":133,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:15.885] action_start  [action-24] action=gather block=oak_log pos=(-72, 133, 10) expected=[oak_log] timeout=30s
+[15:11:15.974] snapshot  hp=20 food=20 pos=(-61.1, 116, 48.1)
+[15:11:16.028] action_end  [action-24] action=gather outcome=failed reason=hostile_threat_nearby duration=143ms matched=[none] finalPos=(-60.5, 116, 46.5)
+[15:11:16.238] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":119,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:16.239] action_start  [action-25] action=gather block=oak_log pos=(-62, 119, 46) expected=[oak_log] timeout=30s
+[15:11:18.166] action_end  [action-25] action=gather outcome=failed reason=hostile_threat_nearby duration=1927ms matched=[none] finalPos=(-63.5, 118, 48.6)
+[15:11:20.442] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-72,"y":134,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:20.443] action_start  [action-26] action=gather block=oak_log pos=(-72, 134, 10) expected=[oak_log] timeout=30s
+[2026-12-15T15:11:20.460Z] Progress: 2500/24000 ticks (10%) | TOD: 3139 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 126s
+[15:11:20.952] action_end  [action-26] action=gather outcome=failed reason=hostile_threat_nearby duration=509ms matched=[none] finalPos=(-65.5, 119, 40.7)
+[15:11:21.416] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-72,"y":135,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:21.416] action_start  [action-27] action=gather block=oak_log pos=(-72, 135, 10) expected=[oak_log] timeout=30s
+[15:11:21.524] action_end  [action-27] action=gather outcome=failed reason=hostile_threat_nearby duration=108ms matched=[none] finalPos=(-66.3, 120, 39.7)
+[15:11:22.035] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-72,"y":139,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:22.035] action_start  [action-28] action=gather block=oak_log pos=(-72, 139, 10) expected=[oak_log] timeout=30s
+[15:11:25.559] action_end  [action-28] action=gather outcome=failed reason=hostile_threat_nearby duration=3524ms matched=[none] finalPos=(-66.5, 126.5, 30.5)
+[15:11:26.363] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":118,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:26.363] action_start  [action-29] action=gather block=oak_log pos=(-62, 118, 46) expected=[oak_log] timeout=30s
+[15:11:26.388] snapshot  hp=20 food=20 pos=(-66.5, 126, 31.1)
+[15:11:26.998] action_end  [action-29] action=gather outcome=failed reason=hostile_threat_nearby duration=635ms matched=[none] finalPos=(-65.6, 122.9, 36.7)
+[15:11:27.614] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-72,"y":133,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:27.615] action_start  [action-30] action=gather block=oak_log pos=(-72, 133, 10) expected=[oak_log] timeout=30s
+[2026-12-15T15:11:30.654Z] Progress: 2700/24000 ticks (11%) | TOD: 3339 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 136s
+[15:11:35.882] action_end  [action-30] action=gather outcome=failed reason=could_not_reach_block duration=8267ms matched=[none] finalPos=(-65.5, 125.4, 32.5)
+[15:11:36.216] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":119,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:36.216] action_start  [action-31] action=gather block=oak_log pos=(-62, 119, 46) expected=[oak_log] timeout=30s
+[15:11:36.549] snapshot  hp=20 food=20 pos=(-65.5, 125, 34.1)
+[15:11:39.735] action_end  [action-31] action=gather outcome=failed reason=hostile_threat_nearby duration=3519ms matched=[none] finalPos=(-64.5, 118, 46.5)
+[15:11:39.935] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":118,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:39.935] action_start  [action-32] action=gather block=oak_log pos=(-62, 118, 46) expected=[oak_log] timeout=30s
+[15:11:40.040] action_end  [action-32] action=gather outcome=failed reason=hostile_threat_nearby duration=105ms matched=[none] finalPos=(-64.5, 118, 47.4)
+[15:11:40.552] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-73,"y":142,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:11:40.552] action_start  [action-33] action=gather block=oak_log pos=(-73, 142, 10) expected=[oak_log] timeout=30s
+[2026-12-15T15:11:40.721Z] Progress: 2900/24000 ticks (12%) | TOD: 3539 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 146s
+[15:11:44.094] action_end  [action-33] action=gather outcome=failed reason=hostile_threat_nearby duration=3542ms matched=[none] finalPos=(-64.5, 124, 34.5)
+[15:11:45.609] controller_intent  [controller-run-1] step=1 action=navigate reason=navigate_to_found_wood args=[-109.5,131,2.5,2,35969]
+[15:11:45.609] action_start  [action-34] action=navigate target=(-109.5, 131, 2.5) requestedRange=2 arrivalTolerance=0.5 timeout=36s
+[15:11:46.788] snapshot  hp=20 food=20 pos=(-70, 125, 34.1)
+[2026-12-15T15:11:51.487Z] Progress: 3120/24000 ticks (13%) | TOD: 3759 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 157s
+[15:11:57.145] snapshot  hp=20 food=20 pos=(-98.4, 132, 9.7)
+[2026-12-15T15:12:01.517Z] Progress: 3320/24000 ticks (14%) | TOD: 3959 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 167s
+[15:12:04.552] action_end  [action-34] action=navigate outcome=failed reason=Path was stopped before it could be completed! Thus, the desired goal was not reached. duration=18943ms finalPos=(-106.5, 130, 2.5) dist=3.2 (requestedRange=2 tol=0.5 max=2.5)
+[15:12:04.844] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-110,"y":131,"z":2},{"maxDistance":48,"timeoutMs":30000}]
+[15:12:04.845] action_start  [action-35] action=gather block=oak_log pos=(-110, 131, 2) expected=[oak_log] timeout=30s
+[15:12:07.317] snapshot  hp=20 food=20 pos=(-106.5, 130, 2.5)
+[2026-12-15T15:12:11.702Z] Progress: 3520/24000 ticks (15%) | TOD: 4159 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 177s
+[15:12:15.726] action_end  [action-35] action=gather outcome=failed reason=drop_not_collected duration=10881ms matched=[none] finalBlock=air finalPos=(-106.5, 130, 2.5)
+[15:12:15.994] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-110,"y":132,"z":2},{"maxDistance":48,"timeoutMs":30000}]
+[15:12:15.995] action_start  [action-36] action=gather block=oak_log pos=(-110, 132, 2) expected=[oak_log] timeout=30s
+[15:12:17.480] snapshot  hp=20 food=20 pos=(-106.5, 130, 2.5)
+[2026-12-15T15:12:21.977Z] Progress: 3740/24000 ticks (16%) | TOD: 4379 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 187s
+[15:12:26.222] action_end  [action-36] action=gather outcome=failed reason=drop_not_collected duration=10227ms matched=[none] finalBlock=air finalPos=(-106.5, 130, 2.5)
+[15:12:26.866] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-72,"y":133,"z":10},{"maxDistance":48,"timeoutMs":30000}]
+[15:12:26.867] action_start  [action-37] action=gather block=oak_log pos=(-72, 133, 10) expected=[oak_log] timeout=30s
+[15:12:27.480] snapshot  hp=20 food=20 pos=(-102.9, 131, 5)
+[2026-12-15T15:12:32.395Z] Progress: 3940/24000 ticks (16%) | TOD: 4579 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 197s
+[15:12:37.325] inventory_change  trigger=player_collect items=[oak_log:3]
+[15:12:37.480] snapshot  hp=20 food=20 pos=(-72.7, 133, 10.5)
+[15:12:41.741] action_end  [action-37] action=gather outcome=success reason=gathered_item duration=14874ms matched=[oak_log:+1] finalBlock=air finalPos=(-72.7, 133, 10.5)
+[15:12:41.976] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["oak_planks",1]
+[15:12:41.991] action_start  [action-38] action=craft item=oak_planks times=1 [2x2 grid] timeout=30s
+[15:12:42.512] action_end  [action-38] action=craft outcome=success reason=crafted_item duration=521ms yield=oak_planks:+4 consumed=[oak_log:1]
+[2026-12-15T15:12:42.512Z] Progress: 4140/24000 ticks (17%) | TOD: 4779 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 208s
+[15:12:42.699] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["oak_planks",1]
+[15:12:42.699] action_start  [action-39] action=craft item=oak_planks times=1 [2x2 grid] timeout=30s
+[15:12:43.155] action_end  [action-39] action=craft outcome=success reason=crafted_item duration=456ms yield=oak_planks:+4 consumed=[oak_log:1]
+[15:12:43.339] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["oak_planks",1]
+[15:12:43.340] action_start  [action-40] action=craft item=oak_planks times=1 [2x2 grid] timeout=30s
+[15:12:43.804] action_end  [action-40] action=craft outcome=success reason=crafted_item duration=464ms yield=oak_planks:+4 consumed=[oak_log:1]
+[15:12:43.988] controller_intent  [controller-run-1] step=1 action=craft reason=craft_sticks args=["stick",1]
+[15:12:43.989] action_start  [action-41] action=craft item=stick times=1 [2x2 grid] timeout=30s
+[15:12:44.505] action_end  [action-41] action=craft outcome=success reason=crafted_item duration=516ms yield=stick:+4 consumed=[oak_planks:2]
+[15:12:44.692] controller_intent  [controller-run-1] step=1 action=craft reason=craft_crafting_table args=["crafting_table",1]
+[15:12:44.693] action_start  [action-42] action=craft item=crafting_table times=1 [2x2 grid] timeout=30s
+[15:12:45.304] action_end  [action-42] action=craft outcome=success reason=crafted_item duration=611ms yield=crafting_table:+1 consumed=[oak_planks:4]
+[15:12:45.491] controller_intent  [controller-run-1] step=1 action=place reason=place_crafting_table args=[-72,133,10,"crafting_table"]
+[15:12:45.493] action_start  [action-43] action=place block=crafting_table pos=(-72, 133, 10) timeout=15s
+[15:12:45.773] action_end  [action-43] action=place outcome=success reason=block_placed block=crafting_table pos=(-72, 133, 10) consumed=1 duration=280ms
+[15:12:45.934] controller_intent  [controller-run-1] step=1 action=craft reason=craft_wooden_pickaxe args=["wooden_pickaxe",1]
+[15:12:45.937] action_start  [action-44] action=craft item=wooden_pickaxe times=1 [requires crafting_table] timeout=30s
+[15:12:46.756] action_end  [action-44] action=craft outcome=success reason=crafted_item duration=819ms yield=wooden_pickaxe:+1 consumed=[oak_planks:3, stick:2]
+[15:12:46.857] milestone_achieved
+[2026-12-15T15:12:46.858Z] 🎯 MILESTONE: [wooden_pickaxe] worldAge=4879, TOD=4879, delta=4240, drift=0, Goal=stone_pickaxe, StackDepth=0
+[15:12:46.928] controller_intent  [controller-run-1] step=1 action=equip reason=equip_pickaxe_for_mining args=["wooden_pickaxe","hand"]
+[15:12:46.929] action_start  [action-45] action=equip item=wooden_pickaxe destination=hand
+[15:12:47.130] action_end  [action-45] action=equip outcome=success reason=item_equipped item=wooden_pickaxe dest=hand slot=36
+[15:12:47.576] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":-56,"y":133,"z":-6},{"maxDistance":32,"timeoutMs":30000}]
+[15:12:47.577] action_start  [action-46] action=gather block=stone pos=(-56, 133, -6) expected=[cobblestone] timeout=30s
+[15:12:47.634] snapshot  hp=20 food=20 pos=(-72.3, 133, 10.1)
+[2026-12-15T15:12:52.649Z] Progress: 4340/24000 ticks (18%) | TOD: 4979 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 218s
+[15:12:57.634] snapshot  hp=20 food=20 pos=(-54.6, 135, -4.6)
+[15:12:59.445] inventory_change  trigger=player_collect items=[stick:2, oak_planks:3, wooden_pickaxe:1, cobblestone:1]
+[2026-12-15T15:13:02.826Z] Progress: 4560/24000 ticks (19%) | TOD: 5199 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 228s
+[15:13:03.642] action_end  [action-46] action=gather outcome=success reason=gathered_item duration=16065ms matched=[cobblestone:+1] finalBlock=air finalPos=(-54.5, 133, -5.5)
+[15:13:03.924] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":-56,"y":132,"z":-6},{"maxDistance":32,"timeoutMs":30000}]
+[15:13:03.925] action_start  [action-47] action=gather block=stone pos=(-56, 132, -6) expected=[cobblestone] timeout=30s
+[15:13:06.103] action_end  [action-47] action=gather outcome=success reason=gathered_item duration=2178ms matched=[cobblestone:+1] finalBlock=air finalPos=(-54.5, 132, -6.6)
+[15:13:06.158] inventory_change  trigger=player_collect items=[stick:2, oak_planks:3, wooden_pickaxe:1, cobblestone:2]
+[15:13:06.423] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":-56,"y":132,"z":-7},{"maxDistance":32,"timeoutMs":30000}]
+[15:13:06.424] action_start  [action-48] action=gather block=stone pos=(-56, 132, -7) expected=[cobblestone] timeout=30s
+[15:13:07.633] snapshot  hp=20 food=20 pos=(-54.5, 132, -6.6)
+[15:13:08.649] action_end  [action-48] action=gather outcome=success reason=gathered_item duration=2225ms matched=[cobblestone:+1] finalBlock=air finalPos=(-54.5, 132, -6.6)
+[15:13:08.708] inventory_change  trigger=player_collect items=[stick:2, oak_planks:3, wooden_pickaxe:1, cobblestone:3]
+[15:13:09.000] controller_intent  [controller-run-1] step=1 action=navigate reason=navigate_to_crafting_table args=[-72,133,10,2]
+[15:13:09.001] action_start  [action-49] action=navigate target=(-72, 133, 10) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:13:09.016] action_end  [action-49] action=navigate outcome=failed reason=No path to the goal! duration=15ms finalPos=(-54.5, 133, -6.5) dist=23.9 (requestedRange=2 tol=0.5 max=2.5)
+[15:13:09.341] controller_intent  [controller-run-1] step=1 action=navigate reason=navigate_to_crafting_table args=[-72,133,10,2]
+[15:13:09.341] action_start  [action-50] action=navigate target=(-72, 133, 10) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:13:09.376] action_end  [action-50] action=navigate outcome=failed reason=No path to the goal! duration=35ms finalPos=(-54.5, 132.5, -6.4) dist=24 (requestedRange=2 tol=0.5 max=2.5)
+[15:13:09.721] controller_intent  [controller-run-1] step=1 action=navigate reason=navigate_to_crafting_table args=[-72,133,10,2]
+[15:13:09.722] action_start  [action-51] action=navigate target=(-72, 133, 10) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:13:09.735] action_end  [action-51] action=navigate outcome=failed reason=No path to the goal! duration=13ms finalPos=(-54.5, 133, -6.5) dist=23.9 (requestedRange=2 tol=0.5 max=2.5)
+[15:13:10.112] controller_intent  [controller-run-1] step=1 action=gather reason=gather_wood_for_table args=["oak_log",{"maxDistance":32,"timeoutMs":30000}]
+[15:13:10.209] action_start  [action-52] action=gather block=oak_log pos=(-73, 142, 10) expected=[oak_log] timeout=30s
+[15:13:10.244] action_end  [action-52] action=gather outcome=failed reason=could_not_reach_block duration=35ms matched=[none] finalPos=(-54.5, 132.1, -6.4)
+[15:13:10.622] controller_intent  [controller-run-1] step=1 action=gather reason=gather_wood_for_table args=["oak_log",{"maxDistance":32,"timeoutMs":30000}]
+[15:13:10.710] action_start  [action-53] action=gather block=oak_log pos=(-73, 142, 10) expected=[oak_log] timeout=30s
+[15:13:10.723] action_end  [action-53] action=gather outcome=failed reason=could_not_reach_block duration=13ms matched=[none] finalPos=(-54.5, 133, -6.5)
+[15:13:11.099] controller_intent  [controller-run-1] step=1 action=gather reason=gather_wood_for_table args=["oak_log",{"maxDistance":32,"timeoutMs":30000}]
+[15:13:11.182] action_start  [action-54] action=gather block=oak_log pos=(-73, 142, 10) expected=[oak_log] timeout=30s
+[15:13:11.209] action_end  [action-54] action=gather outcome=failed reason=could_not_reach_block duration=27ms matched=[none] finalPos=(-54.5, 132.4, -6.5)
+[15:13:11.539] controller_goal_switched
+[15:13:11.574] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":132,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:11.575] action_start  [action-55] action=gather block=grass_block pos=(-55, 132, -6) expected=[dirt] timeout=20s
+[15:13:13.051] action_end  [action-55] action=gather outcome=success reason=gathered_item duration=1476ms matched=[dirt:+1] finalBlock=air finalPos=(-54.5, 132, -5.7)
+[15:13:13.107] inventory_change  trigger=player_collect items=[oak_planks:3, wooden_pickaxe:1, cobblestone:3, stick:2, dirt:1]
+[15:13:13.183] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":131,"z":-7},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:13.184] action_start  [action-56] action=gather block=grass_block pos=(-55, 131, -7) expected=[dirt] timeout=20s
+[2026-12-15T15:13:13.249Z] Progress: 4760/24000 ticks (20%) | TOD: 5399 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 238s
+[15:13:15.711] action_end  [action-56] action=gather outcome=success reason=gathered_item duration=2527ms matched=[dirt:+1] finalBlock=air finalPos=(-54.4, 131, -6.6)
+[15:13:15.758] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:2, oak_planks:3]
+[15:13:15.842] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":130,"z":-8},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:15.842] action_start  [action-57] action=gather block=grass_block pos=(-55, 130, -8) expected=[dirt] timeout=20s
+[15:13:17.633] snapshot  hp=20 food=20 pos=(-54.5, 130.9, -7.5)
+[15:13:17.920] action_end  [action-57] action=gather outcome=success reason=gathered_item duration=2078ms matched=[dirt:+1] finalBlock=air finalPos=(-54.5, 130, -7.5)
+[15:13:17.959] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:3, oak_planks:3]
+[15:13:18.052] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":130,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:18.053] action_start  [action-58] action=gather block=grass_block pos=(-54, 130, -6) expected=[dirt] timeout=20s
+[15:13:20.509] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:4, oak_planks:3]
+[15:13:20.884] action_end  [action-58] action=gather outcome=success reason=gathered_item duration=2831ms matched=[dirt:+1] finalBlock=air finalPos=(-53.5, 130, -5.5)
+[15:13:21.014] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":130,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:21.015] action_start  [action-59] action=gather block=grass_block pos=(-53, 130, -5) expected=[dirt] timeout=20s
+[15:13:22.742] action_end  [action-59] action=gather outcome=success reason=gathered_item duration=1728ms matched=[dirt:+1] finalBlock=air finalPos=(-52.5, 130, -4.5)
+[15:13:22.808] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:5, oak_planks:3]
+[15:13:22.872] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":129,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:22.872] action_start  [action-60] action=gather block=grass_block pos=(-52, 129, -5) expected=[dirt] timeout=20s
+[2026-12-15T15:13:23.258Z] Progress: 4960/24000 ticks (21%) | TOD: 5599 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 248s
+[15:13:24.855] action_end  [action-60] action=gather outcome=success reason=gathered_item duration=1983ms matched=[dirt:+1] finalBlock=air finalPos=(-51.4, 129, -4.5)
+[15:13:24.857] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:6, oak_planks:3]
+[15:13:24.989] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":131,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:24.990] action_start  [action-61] action=gather block=grass_block pos=(-52, 131, -1) expected=[dirt] timeout=20s
+[15:13:25.016] action_end  [action-61] action=gather outcome=failed reason=could_not_reach_block duration=26ms matched=[none] finalPos=(-51.4, 129, -4.5)
+[15:13:25.147] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":130,"z":-13},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:25.148] action_start  [action-62] action=gather block=grass_block pos=(-64, 130, -13) expected=[dirt] timeout=20s
+[15:13:25.159] action_end  [action-62] action=gather outcome=failed reason=could_not_reach_block duration=11ms matched=[none] finalPos=(-51.4, 130, -4.5)
+[15:13:25.295] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:25.295] action_start  [action-63] action=gather block=grass_block pos=(-54, 132, -5) expected=[dirt] timeout=20s
+[15:13:27.634] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[15:13:31.157] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:7, oak_planks:3]
+[15:13:32.398] action_end  [action-63] action=gather outcome=success reason=gathered_item duration=7103ms matched=[dirt:+1] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:32.533] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:32.533] action_start  [action-64] action=gather block=grass_block pos=(-55, 134, -5) expected=[dirt] timeout=20s
+[2026-12-15T15:13:33.266Z] Progress: 5160/24000 ticks (22%) | TOD: 5799 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 258s
+[15:13:34.559] action_end  [action-64] action=gather outcome=success reason=gathered_item duration=2026ms matched=[dirt:+1] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:34.609] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:8, oak_planks:3]
+[15:13:34.688] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":133,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:34.688] action_start  [action-65] action=gather block=grass_block pos=(-53, 133, -3) expected=[dirt] timeout=20s
+[15:13:37.635] snapshot  hp=20 food=20 pos=(-53.5, 132, -4.5)
+[15:13:39.883] action_end  [action-65] action=gather outcome=failed reason=drop_not_collected duration=5195ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:40.029] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":134,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:40.029] action_start  [action-66] action=gather block=grass_block pos=(-53, 134, -4) expected=[dirt] timeout=20s
+[15:13:41.597] action_end  [action-66] action=gather outcome=success reason=gathered_item duration=1568ms matched=[dirt:+1] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:41.657] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, cobblestone:3, stick:2, dirt:9, oak_planks:3]
+[15:13:41.745] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":133,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:41.746] action_start  [action-67] action=gather block=grass_block pos=(-52, 133, -4) expected=[dirt] timeout=20s
+[2026-12-15T15:13:43.274Z] Progress: 5360/24000 ticks (22%) | TOD: 5999 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 268s
+[15:13:46.372] action_end  [action-67] action=gather outcome=failed reason=drop_not_collected duration=4626ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:46.499] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":134,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:46.499] action_start  [action-68] action=gather block=grass_block pos=(-54, 134, -3) expected=[dirt] timeout=20s
+[15:13:47.635] snapshot  hp=20 food=20 pos=(-53.5, 132, -4.5)
+[15:13:51.430] action_end  [action-68] action=gather outcome=failed reason=drop_not_collected duration=4931ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:51.559] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":133,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:51.559] action_start  [action-69] action=gather block=grass_block pos=(-52, 133, -3) expected=[dirt] timeout=20s
+[2026-12-15T15:13:53.281Z] Progress: 5560/24000 ticks (23%) | TOD: 6199 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 278s
+[15:13:56.414] action_end  [action-69] action=gather outcome=failed reason=drop_not_collected duration=4855ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:13:56.542] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":133,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:13:56.543] action_start  [action-70] action=gather block=grass_block pos=(-54, 133, -2) expected=[dirt] timeout=20s
+[15:13:57.637] snapshot  hp=20 food=20 pos=(-53.5, 132, -4.5)
+[15:14:01.378] action_end  [action-70] action=gather outcome=failed reason=drop_not_collected duration=4835ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:14:01.508] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":133,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:01.508] action_start  [action-71] action=gather block=grass_block pos=(-53, 133, -2) expected=[dirt] timeout=20s
+[2026-12-15T15:14:03.290Z] Progress: 5760/24000 ticks (24%) | TOD: 6399 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 288s
+[15:14:06.159] action_end  [action-71] action=gather outcome=failed reason=drop_not_collected duration=4651ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:14:06.289] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:06.289] action_start  [action-72] action=gather block=grass_block pos=(-52, 132, -2) expected=[dirt] timeout=20s
+[15:14:07.638] snapshot  hp=20 food=20 pos=(-53.5, 132, -4.5)
+[15:14:10.944] action_end  [action-72] action=gather outcome=failed reason=drop_not_collected duration=4655ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:14:11.078] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:11.078] action_start  [action-73] action=gather block=grass_block pos=(-55, 134, -2) expected=[dirt] timeout=20s
+[2026-12-15T15:14:13.299Z] Progress: 5960/24000 ticks (25%) | TOD: 6599 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 298s
+[15:14:15.910] action_end  [action-73] action=gather outcome=failed reason=drop_not_collected duration=4832ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:14:16.036] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":133,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:16.036] action_start  [action-74] action=gather block=grass_block pos=(-54, 133, -1) expected=[dirt] timeout=20s
+[15:14:17.639] snapshot  hp=20 food=20 pos=(-53.5, 132, -4.5)
+[15:14:20.668] action_end  [action-74] action=gather outcome=failed reason=drop_not_collected duration=4632ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:14:20.800] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:20.801] action_start  [action-75] action=gather block=grass_block pos=(-53, 132, -1) expected=[dirt] timeout=20s
+[2026-12-15T15:14:23.304Z] Progress: 6160/24000 ticks (26%) | TOD: 6799 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 308s
+[15:14:25.405] action_end  [action-75] action=gather outcome=failed reason=drop_not_collected duration=4604ms matched=[none] finalBlock=air finalPos=(-53.5, 132, -4.5)
+[15:14:25.532] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":132,"z":-9},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:25.532] action_start  [action-76] action=gather block=grass_block pos=(-56, 132, -9) expected=[dirt] timeout=20s
+[15:14:27.643] snapshot  hp=20 food=20 pos=(-54.5, 131, -6.6)
+[2026-12-15T15:14:33.670Z] Progress: 6360/24000 ticks (27%) | TOD: 6999 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 319s
+[15:14:34.864] action_end  [action-76] action=gather outcome=failed reason=drop_not_collected duration=9332ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:14:34.990] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":133,"z":-9},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:34.990] action_start  [action-77] action=gather block=grass_block pos=(-57, 133, -9) expected=[dirt] timeout=20s
+[15:14:37.643] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:14:40.167] action_end  [action-77] action=gather outcome=failed reason=drop_not_collected duration=5177ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:14:40.293] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:40.294] action_start  [action-78] action=gather block=grass_block pos=(-59, 134, -5) expected=[dirt] timeout=20s
+[2026-12-15T15:14:43.682Z] Progress: 6560/24000 ticks (27%) | TOD: 7199 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 329s
+[15:14:45.166] action_end  [action-78] action=gather outcome=failed reason=drop_not_collected duration=4872ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:14:45.292] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":134,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:45.292] action_start  [action-79] action=gather block=grass_block pos=(-59, 134, -4) expected=[dirt] timeout=20s
+[15:14:47.644] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:14:50.201] action_end  [action-79] action=gather outcome=failed reason=drop_not_collected duration=4909ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:14:50.373] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":134,"z":-9},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:50.373] action_start  [action-80] action=gather block=grass_block pos=(-58, 134, -9) expected=[dirt] timeout=20s
+[2026-12-15T15:14:53.686Z] Progress: 6760/24000 ticks (28%) | TOD: 7399 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 339s
+[15:14:55.426] action_end  [action-80] action=gather outcome=failed reason=drop_not_collected duration=5053ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:14:55.568] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":134,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:14:55.568] action_start  [action-81] action=gather block=grass_block pos=(-58, 134, -3) expected=[dirt] timeout=20s
+[15:14:57.644] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:15:00.616] action_end  [action-81] action=gather outcome=failed reason=drop_not_collected duration=5048ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:00.750] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":132,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:00.750] action_start  [action-82] action=gather block=grass_block pos=(-60, 132, -4) expected=[dirt] timeout=20s
+[2026-12-15T15:15:03.692Z] Progress: 6960/24000 ticks (29%) | TOD: 7599 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 349s
+[15:15:05.645] action_end  [action-82] action=gather outcome=failed reason=drop_not_collected duration=4895ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:05.777] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":134,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:05.777] action_start  [action-83] action=gather block=grass_block pos=(-60, 134, -6) expected=[dirt] timeout=20s
+[15:15:07.644] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:15:10.559] action_end  [action-83] action=gather outcome=failed reason=drop_not_collected duration=4782ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:10.693] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:10.693] action_start  [action-84] action=gather block=grass_block pos=(-60, 134, -5) expected=[dirt] timeout=20s
+[2026-12-15T15:15:13.702Z] Progress: 7160/24000 ticks (30%) | TOD: 7799 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 359s
+[15:15:15.575] action_end  [action-84] action=gather outcome=failed reason=drop_not_collected duration=4882ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:15.708] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:15.709] action_start  [action-85] action=gather block=grass_block pos=(-57, 134, -2) expected=[dirt] timeout=20s
+[15:15:15.728] action_end  [action-85] action=gather outcome=failed reason=could_not_reach_block duration=19ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:15.869] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":134,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:15.870] action_start  [action-86] action=gather block=grass_block pos=(-59, 134, -3) expected=[dirt] timeout=20s
+[15:15:17.645] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:15:21.003] action_end  [action-86] action=gather outcome=failed reason=drop_not_collected duration=5133ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:21.134] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:21.134] action_start  [action-87] action=gather block=grass_block pos=(-58, 134, -2) expected=[dirt] timeout=20s
+[2026-12-15T15:15:23.719Z] Progress: 7380/24000 ticks (31%) | TOD: 8019 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 369s
+[15:15:26.240] action_end  [action-87] action=gather outcome=failed reason=drop_not_collected duration=5106ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:26.371] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":132,"z":-10},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:26.372] action_start  [action-88] action=gather block=grass_block pos=(-59, 132, -10) expected=[dirt] timeout=20s
+[15:15:26.427] action_end  [action-88] action=gather outcome=failed reason=cannot_dig_block duration=55ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:26.557] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":133,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:26.557] action_start  [action-89] action=gather block=grass_block pos=(-60, 133, -3) expected=[dirt] timeout=20s
+[15:15:27.645] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:15:31.509] action_end  [action-89] action=gather outcome=failed reason=drop_not_collected duration=4952ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:31.638] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":134,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:31.638] action_start  [action-90] action=gather block=grass_block pos=(-61, 134, -6) expected=[dirt] timeout=20s
+[2026-12-15T15:15:33.735Z] Progress: 7580/24000 ticks (32%) | TOD: 8219 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 379s
+[15:15:36.432] action_end  [action-90] action=gather outcome=failed reason=drop_not_collected duration=4794ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:36.564] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":132,"z":-10},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:36.564] action_start  [action-91] action=gather block=grass_block pos=(-59, 132, -10) expected=[dirt] timeout=20s
+[15:15:36.623] action_end  [action-91] action=gather outcome=failed reason=cannot_dig_block duration=59ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:36.752] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:36.753] action_start  [action-92] action=gather block=grass_block pos=(-59, 134, -2) expected=[dirt] timeout=20s
+[15:15:37.644] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:15:41.803] action_end  [action-92] action=gather outcome=failed reason=drop_not_collected duration=5050ms matched=[none] finalBlock=air finalPos=(-55.5, 132, -5.5)
+[15:15:41.940] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:41.940] action_start  [action-93] action=gather block=grass_block pos=(-56, 134, -1) expected=[dirt] timeout=20s
+[15:15:41.946] action_end  [action-93] action=gather outcome=failed reason=could_not_reach_block duration=6ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:42.078] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":133,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:42.079] action_start  [action-94] action=gather block=grass_block pos=(-61, 133, -4) expected=[dirt] timeout=20s
+[15:15:42.148] action_end  [action-94] action=gather outcome=failed reason=cannot_dig_block duration=69ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:42.279] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:42.280] action_start  [action-95] action=gather block=grass_block pos=(-61, 134, -5) expected=[dirt] timeout=20s
+[15:15:42.351] action_end  [action-95] action=gather outcome=failed reason=cannot_dig_block duration=71ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:42.483] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:42.484] action_start  [action-96] action=gather block=grass_block pos=(-57, 134, -1) expected=[dirt] timeout=20s
+[15:15:42.500] action_end  [action-96] action=gather outcome=failed reason=could_not_reach_block duration=16ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:42.631] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:42.631] action_start  [action-97] action=gather block=grass_block pos=(-55, 134, -1) expected=[dirt] timeout=20s
+[15:15:42.654] action_end  [action-97] action=gather outcome=failed reason=could_not_reach_block duration=22ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:42.654] controller_gather_tripwire
+[15:15:42.755] controller_unstick_relocate
+[15:15:42.755] action_start  [action-98] action=navigate target=(-55.5, 135, 0.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:42.805] action_end  [action-98] action=navigate outcome=failed reason=No path to the goal! duration=50ms finalPos=(-55.5, 132, -5.5) dist=6.7 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:42.839] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":133,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:42.839] action_start  [action-99] action=gather block=grass_block pos=(-60, 133, -2) expected=[dirt] timeout=20s
+[15:15:42.906] action_end  [action-99] action=gather outcome=failed reason=cannot_dig_block duration=67ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:43.037] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:43.038] action_start  [action-100] action=gather block=grass_block pos=(-58, 134, -1) expected=[dirt] timeout=20s
+[15:15:43.059] action_end  [action-100] action=gather outcome=failed reason=could_not_reach_block duration=21ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:43.203] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":133,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:43.203] action_start  [action-101] action=gather block=grass_block pos=(-61, 133, -3) expected=[dirt] timeout=20s
+[15:15:43.261] action_end  [action-101] action=gather outcome=failed reason=cannot_dig_block duration=58ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:43.390] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:43.390] action_start  [action-102] action=gather block=grass_block pos=(-59, 134, -1) expected=[dirt] timeout=20s
+[15:15:43.461] action_end  [action-102] action=gather outcome=failed reason=cannot_dig_block duration=71ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:43.592] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:43.592] action_start  [action-103] action=gather block=grass_block pos=(-62, 134, -6) expected=[dirt] timeout=20s
+[15:15:43.662] action_end  [action-103] action=gather outcome=failed reason=cannot_dig_block duration=70ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:43.662] controller_gather_tripwire
+[15:15:43.762] controller_unstick_relocate
+[15:15:43.763] action_start  [action-104] action=navigate target=(-58.5, 135, -0.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[2026-12-15T15:15:43.782Z] Progress: 7780/24000 ticks (32%) | TOD: 8419 | HP: 20 | Food: 20 | Goal: unstick_relocate | WallTime: 389s
+[15:15:43.813] action_end  [action-104] action=navigate outcome=failed reason=destination_distance_exceeded duration=49ms finalPos=(-55.5, 132, -5.5) dist=6.6 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:43.842] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:43.842] action_start  [action-105] action=gather block=grass_block pos=(-62, 134, -5) expected=[dirt] timeout=20s
+[15:15:43.913] action_end  [action-105] action=gather outcome=failed reason=cannot_dig_block duration=71ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:44.043] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":131,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:44.044] action_start  [action-106] action=gather block=grass_block pos=(-52, 131, -1) expected=[dirt] timeout=20s
+[15:15:44.066] action_end  [action-106] action=gather outcome=failed reason=could_not_reach_block duration=22ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:44.196] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:44.196] action_start  [action-107] action=gather block=grass_block pos=(-62, 134, -4) expected=[dirt] timeout=20s
+[15:15:44.267] action_end  [action-107] action=gather outcome=failed reason=cannot_dig_block duration=71ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:44.440] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:44.440] action_start  [action-108] action=gather block=grass_block pos=(-61, 134, -2) expected=[dirt] timeout=20s
+[15:15:44.528] action_end  [action-108] action=gather outcome=failed reason=cannot_dig_block duration=88ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:44.659] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:44.659] action_start  [action-109] action=gather block=grass_block pos=(-60, 134, -1) expected=[dirt] timeout=20s
+[15:15:44.715] action_end  [action-109] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:44.715] controller_gather_tripwire
+[15:15:44.816] controller_unstick_relocate
+[15:15:44.816] action_start  [action-110] action=navigate target=(-52.5, 132, -0.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:44.866] action_end  [action-110] action=navigate outcome=failed reason=No path to the goal! duration=50ms finalPos=(-55.5, 132, -5.5) dist=5.8 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:44.895] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:44.896] action_start  [action-111] action=gather block=grass_block pos=(-62, 134, -3) expected=[dirt] timeout=20s
+[15:15:44.968] action_end  [action-111] action=gather outcome=failed reason=cannot_dig_block duration=72ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:45.099] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:45.099] action_start  [action-112] action=gather block=grass_block pos=(-63, 134, -6) expected=[dirt] timeout=20s
+[15:15:45.172] action_end  [action-112] action=gather outcome=failed reason=cannot_dig_block duration=73ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:45.306] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:45.306] action_start  [action-113] action=gather block=grass_block pos=(-63, 134, -5) expected=[dirt] timeout=20s
+[15:15:45.374] action_end  [action-113] action=gather outcome=failed reason=cannot_dig_block duration=68ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:45.504] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":134,"z":-11},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:45.505] action_start  [action-114] action=gather block=grass_block pos=(-61, 134, -11) expected=[dirt] timeout=20s
+[15:15:45.578] action_end  [action-114] action=gather outcome=failed reason=cannot_dig_block duration=73ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:45.712] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:45.712] action_start  [action-115] action=gather block=grass_block pos=(-61, 134, -1) expected=[dirt] timeout=20s
+[15:15:45.779] action_end  [action-115] action=gather outcome=failed reason=cannot_dig_block duration=67ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:45.779] controller_gather_tripwire
+[15:15:45.880] controller_unstick_relocate
+[15:15:45.880] action_start  [action-116] action=navigate target=(-60.5, 135, -1.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:45.931] action_end  [action-116] action=navigate outcome=failed reason=destination_distance_exceeded duration=48ms finalPos=(-55.5, 132, -5.5) dist=7.1 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:45.967] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:45.967] action_start  [action-117] action=gather block=grass_block pos=(-57, 134, -2) expected=[dirt] timeout=20s
+[15:15:45.980] action_end  [action-117] action=gather outcome=failed reason=could_not_reach_block duration=13ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:46.112] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:46.112] action_start  [action-118] action=gather block=grass_block pos=(-62, 134, -2) expected=[dirt] timeout=20s
+[15:15:46.185] action_end  [action-118] action=gather outcome=failed reason=cannot_dig_block duration=73ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:46.319] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:46.319] action_start  [action-119] action=gather block=grass_block pos=(-63, 134, -4) expected=[dirt] timeout=20s
+[15:15:46.383] action_end  [action-119] action=gather outcome=failed reason=cannot_dig_block duration=64ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:46.533] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:46.533] action_start  [action-120] action=gather block=grass_block pos=(-63, 134, -3) expected=[dirt] timeout=20s
+[15:15:46.589] action_end  [action-120] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:46.730] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":132,"z":-10},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:46.730] action_start  [action-121] action=gather block=grass_block pos=(-59, 132, -10) expected=[dirt] timeout=20s
+[15:15:46.793] action_end  [action-121] action=gather outcome=failed reason=cannot_dig_block duration=63ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:46.793] controller_gather_tripwire
+[15:15:46.894] controller_unstick_relocate
+[15:15:46.895] action_start  [action-122] action=navigate target=(-61.5, 135, -3.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:46.942] action_end  [action-122] action=navigate outcome=failed reason=destination_distance_exceeded duration=46ms finalPos=(-55.5, 132, -5.5) dist=7 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:46.985] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-11},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:46.985] action_start  [action-123] action=gather block=grass_block pos=(-62, 134, -11) expected=[dirt] timeout=20s
+[15:15:47.041] action_end  [action-123] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:47.170] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:47.171] action_start  [action-124] action=gather block=grass_block pos=(-62, 134, -1) expected=[dirt] timeout=20s
+[15:15:47.244] action_end  [action-124] action=gather outcome=failed reason=cannot_dig_block duration=73ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:47.393] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-6},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:47.394] action_start  [action-125] action=gather block=grass_block pos=(-64, 134, -6) expected=[dirt] timeout=20s
+[15:15:47.452] action_end  [action-125] action=gather outcome=failed reason=cannot_dig_block duration=58ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:47.583] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-7},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:47.583] action_start  [action-126] action=gather block=grass_block pos=(-64, 134, -7) expected=[dirt] timeout=20s
+[15:15:47.645] snapshot  hp=20 food=20 pos=(-55.5, 132, -5.5)
+[15:15:47.653] action_end  [action-126] action=gather outcome=failed reason=cannot_dig_block duration=70ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:47.783] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:47.784] action_start  [action-127] action=gather block=grass_block pos=(-64, 134, -5) expected=[dirt] timeout=20s
+[15:15:47.854] action_end  [action-127] action=gather outcome=failed reason=cannot_dig_block duration=70ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:47.855] controller_gather_tripwire
+[15:15:47.956] controller_unstick_relocate
+[15:15:47.957] action_start  [action-128] action=navigate target=(-61.5, 136, -6.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:48.009] action_end  [action-128] action=navigate outcome=failed reason=destination_distance_exceeded duration=52ms finalPos=(-55.5, 132, -5.5) dist=7.3 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:48.041] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:48.041] action_start  [action-129] action=gather block=grass_block pos=(-63, 134, -2) expected=[dirt] timeout=20s
+[15:15:48.109] action_end  [action-129] action=gather outcome=failed reason=cannot_dig_block duration=68ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:48.249] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:48.250] action_start  [action-130] action=gather block=grass_block pos=(-64, 134, -4) expected=[dirt] timeout=20s
+[15:15:48.309] action_end  [action-130] action=gather outcome=failed reason=cannot_dig_block duration=59ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:48.440] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":134,"z":-12},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:48.440] action_start  [action-131] action=gather block=grass_block pos=(-62, 134, -12) expected=[dirt] timeout=20s
+[15:15:48.508] action_end  [action-131] action=gather outcome=failed reason=cannot_dig_block duration=68ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:48.643] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:48.643] action_start  [action-132] action=gather block=grass_block pos=(-64, 134, -3) expected=[dirt] timeout=20s
+[15:15:48.708] action_end  [action-132] action=gather outcome=failed reason=cannot_dig_block duration=65ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:48.838] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-11},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:48.839] action_start  [action-133] action=gather block=grass_block pos=(-63, 134, -11) expected=[dirt] timeout=20s
+[15:15:48.910] action_end  [action-133] action=gather outcome=failed reason=cannot_dig_block duration=71ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:48.910] controller_gather_tripwire
+[15:15:49.011] controller_unstick_relocate
+[15:15:49.011] action_start  [action-134] action=navigate target=(-60.5, 136, -8.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:49.061] action_end  [action-134] action=navigate outcome=failed reason=destination_distance_exceeded duration=49ms finalPos=(-55.5, 132, -5.5) dist=7.1 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:49.096] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:49.097] action_start  [action-135] action=gather block=grass_block pos=(-63, 134, -1) expected=[dirt] timeout=20s
+[15:15:49.161] action_end  [action-135] action=gather outcome=failed reason=cannot_dig_block duration=64ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:49.295] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:49.295] action_start  [action-136] action=gather block=grass_block pos=(-64, 134, -2) expected=[dirt] timeout=20s
+[15:15:49.363] action_end  [action-136] action=gather outcome=failed reason=cannot_dig_block duration=68ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:49.507] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":134,"z":-12},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:49.508] action_start  [action-137] action=gather block=grass_block pos=(-63, 134, -12) expected=[dirt] timeout=20s
+[15:15:49.566] action_end  [action-137] action=gather outcome=failed reason=cannot_dig_block duration=58ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:49.693] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":134,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:49.694] action_start  [action-138] action=gather block=grass_block pos=(-64, 134, -1) expected=[dirt] timeout=20s
+[15:15:49.767] action_end  [action-138] action=gather outcome=failed reason=cannot_dig_block duration=73ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:49.895] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-64,"y":130,"z":-13},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:49.895] action_start  [action-139] action=gather block=grass_block pos=(-64, 130, -13) expected=[dirt] timeout=20s
+[15:15:49.916] action_end  [action-139] action=gather outcome=failed reason=could_not_reach_block duration=21ms matched=[none] finalPos=(-55.5, 132, -5.5)
+[15:15:49.916] controller_gather_tripwire
+[15:15:50.017] controller_unstick_relocate
+[15:15:50.018] action_start  [action-140] action=navigate target=(-51.5, 132, -1.5) requestedRange=2 arrivalTolerance=0.5 timeout=20s
+[15:15:50.070] action_end  [action-140] action=navigate outcome=failed reason=No path to the goal! duration=52ms finalPos=(-55.5, 132, -5.5) dist=5.7 (requestedRange=2 tol=0.5 max=2.5)
+[15:15:50.352] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":133,"z":0},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:50.352] action_start  [action-141] action=gather block=grass_block pos=(-55, 133, 0) expected=[dirt] timeout=20s
+[15:15:50.369] action_end  [action-141] action=gather outcome=failed reason=could_not_reach_block duration=17ms matched=[none] finalPos=(-54.5, 132, -5.5)
+[15:15:50.740] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":0},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:50.741] action_start  [action-142] action=gather block=grass_block pos=(-54, 132, 0) expected=[dirt] timeout=20s
+[15:15:50.748] action_end  [action-142] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-54.5, 132, -5.5)
+[15:15:51.093] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":134,"z":0},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:51.093] action_start  [action-143] action=gather block=grass_block pos=(-56, 134, 0) expected=[dirt] timeout=20s
+[15:15:51.101] action_end  [action-143] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-54.5, 132, -5.5)
+[15:15:51.441] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":131,"z":0},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:51.442] action_start  [action-144] action=gather block=grass_block pos=(-53, 131, 0) expected=[dirt] timeout=20s
+[15:15:51.450] action_end  [action-144] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-53.5, 132, -5.5)
+[15:15:51.769] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":129,"z":0},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:51.769] action_start  [action-145] action=gather block=grass_block pos=(-52, 129, 0) expected=[dirt] timeout=20s
+[15:15:51.778] action_end  [action-145] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-53.4, 130, -5.5)
+[15:15:51.778] controller_gather_tripwire
+[15:15:51.878] controller_unstick_no_destination
+[15:15:52.097] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":131,"z":1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:52.098] action_start  [action-146] action=gather block=grass_block pos=(-53, 131, 1) expected=[dirt] timeout=20s
+[15:15:52.110] action_end  [action-146] action=gather outcome=failed reason=could_not_reach_block duration=12ms matched=[none] finalPos=(-52.5, 130, -5.5)
+[15:15:52.427] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":130,"z":1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:52.428] action_start  [action-147] action=gather block=grass_block pos=(-52, 130, 1) expected=[dirt] timeout=20s
+[15:15:52.450] action_end  [action-147] action=gather outcome=failed reason=could_not_reach_block duration=22ms matched=[none] finalPos=(-52.5, 129.8, -5.5)
+[15:15:52.770] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":1},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:52.771] action_start  [action-148] action=gather block=grass_block pos=(-54, 132, 1) expected=[dirt] timeout=20s
+[15:15:52.813] action_end  [action-148] action=gather outcome=failed reason=could_not_reach_block duration=42ms matched=[none] finalPos=(-52.6, 130, -5.5)
+[15:15:53.163] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":129,"z":2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:53.163] action_start  [action-149] action=gather block=grass_block pos=(-51, 129, 2) expected=[dirt] timeout=20s
+[15:15:53.173] action_end  [action-149] action=gather outcome=failed reason=could_not_reach_block duration=10ms matched=[none] finalPos=(-52.5, 129, -5.5)
+[15:15:53.587] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":131,"z":2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:53.587] action_start  [action-150] action=gather block=grass_block pos=(-52, 131, 2) expected=[dirt] timeout=20s
+[15:15:53.658] action_end  [action-150] action=gather outcome=failed reason=could_not_reach_block duration=71ms matched=[none] finalPos=(-52.5, 130.2, -4.5)
+[15:15:53.658] controller_gather_tripwire
+[15:15:53.759] controller_unstick_no_destination
+[15:15:54.050] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:54.050] action_start  [action-151] action=gather block=grass_block pos=(-53, 132, 2) expected=[dirt] timeout=20s
+[15:15:54.057] action_end  [action-151] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:54.393] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":2},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:54.394] action_start  [action-152] action=gather block=grass_block pos=(-54, 132, 2) expected=[dirt] timeout=20s
+[2026-12-15T15:15:54.396Z] Progress: 7980/24000 ticks (33%) | TOD: 8619 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 399s
+[15:15:54.403] action_end  [action-152] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:54.728] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:54.728] action_start  [action-153] action=gather block=grass_block pos=(-53, 132, 3) expected=[dirt] timeout=20s
+[15:15:54.737] action_end  [action-153] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:55.060] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:55.060] action_start  [action-154] action=gather block=grass_block pos=(-54, 132, 3) expected=[dirt] timeout=20s
+[15:15:55.068] action_end  [action-154] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:55.371] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:55.371] action_start  [action-155] action=gather block=grass_block pos=(-52, 132, 3) expected=[dirt] timeout=20s
+[15:15:55.379] action_end  [action-155] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:55.379] controller_gather_tripwire
+[15:15:55.481] controller_unstick_no_destination
+[15:15:55.697] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":131,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:55.698] action_start  [action-156] action=gather block=grass_block pos=(-51, 131, 3) expected=[dirt] timeout=20s
+[15:15:55.754] action_end  [action-156] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:56.076] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":130,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:56.077] action_start  [action-157] action=gather block=grass_block pos=(-50, 130, 3) expected=[dirt] timeout=20s
+[15:15:56.134] action_end  [action-157] action=gather outcome=failed reason=cannot_dig_block duration=57ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:56.445] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:56.445] action_start  [action-158] action=gather block=grass_block pos=(-53, 132, 4) expected=[dirt] timeout=20s
+[15:15:56.453] action_end  [action-158] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:56.794] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:56.795] action_start  [action-159] action=gather block=grass_block pos=(-54, 132, 4) expected=[dirt] timeout=20s
+[15:15:56.803] action_end  [action-159] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:57.131] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:57.131] action_start  [action-160] action=gather block=grass_block pos=(-52, 132, 4) expected=[dirt] timeout=20s
+[15:15:57.138] action_end  [action-160] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:57.139] controller_gather_tripwire
+[15:15:57.241] controller_unstick_no_destination
+[15:15:57.443] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:57.443] action_start  [action-161] action=gather block=grass_block pos=(-55, 132, 4) expected=[dirt] timeout=20s
+[15:15:57.452] action_end  [action-161] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:57.754] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:57.754] action_start  [action-162] action=gather block=grass_block pos=(-51, 132, 4) expected=[dirt] timeout=20s
+[15:15:57.762] snapshot  hp=20 food=20 pos=(-52.7, 130, -4.9)
+[15:15:57.763] action_end  [action-162] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:58.079] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:58.080] action_start  [action-163] action=gather block=grass_block pos=(-56, 132, 4) expected=[dirt] timeout=20s
+[15:15:58.094] action_end  [action-163] action=gather outcome=failed reason=could_not_reach_block duration=14ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:58.401] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:58.401] action_start  [action-164] action=gather block=grass_block pos=(-50, 132, 4) expected=[dirt] timeout=20s
+[15:15:58.412] action_end  [action-164] action=gather outcome=failed reason=could_not_reach_block duration=11ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:58.714] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-49,"y":132,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:58.715] action_start  [action-165] action=gather block=grass_block pos=(-49, 132, 4) expected=[dirt] timeout=20s
+[15:15:58.724] action_end  [action-165] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:58.724] controller_gather_tripwire
+[15:15:58.826] controller_unstick_no_destination
+[15:15:59.026] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:59.026] action_start  [action-166] action=gather block=grass_block pos=(-53, 132, 5) expected=[dirt] timeout=20s
+[15:15:59.034] action_end  [action-166] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:59.349] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:59.350] action_start  [action-167] action=gather block=grass_block pos=(-54, 132, 5) expected=[dirt] timeout=20s
+[15:15:59.360] action_end  [action-167] action=gather outcome=failed reason=could_not_reach_block duration=10ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:59.668] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:59.669] action_start  [action-168] action=gather block=grass_block pos=(-52, 132, 5) expected=[dirt] timeout=20s
+[15:15:59.677] action_end  [action-168] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:15:59.989] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:15:59.990] action_start  [action-169] action=gather block=grass_block pos=(-55, 132, 5) expected=[dirt] timeout=20s
+[15:15:59.999] action_end  [action-169] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:00.315] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:00.316] action_start  [action-170] action=gather block=grass_block pos=(-51, 132, 5) expected=[dirt] timeout=20s
+[15:16:00.324] action_end  [action-170] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:00.324] controller_gather_tripwire
+[15:16:00.426] controller_unstick_no_destination
+[15:16:00.643] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:00.643] action_start  [action-171] action=gather block=grass_block pos=(-56, 132, 5) expected=[dirt] timeout=20s
+[15:16:00.652] action_end  [action-171] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:00.966] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:00.966] action_start  [action-172] action=gather block=grass_block pos=(-50, 132, 5) expected=[dirt] timeout=20s
+[15:16:00.981] action_end  [action-172] action=gather outcome=failed reason=could_not_reach_block duration=15ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:01.293] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-49,"y":132,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:01.294] action_start  [action-173] action=gather block=grass_block pos=(-49, 132, 5) expected=[dirt] timeout=20s
+[15:16:01.303] action_end  [action-173] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:01.676] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:01.677] action_start  [action-174] action=gather block=grass_block pos=(-53, 132, 6) expected=[dirt] timeout=20s
+[15:16:01.684] action_end  [action-174] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:01.998] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:01.999] action_start  [action-175] action=gather block=grass_block pos=(-54, 132, 6) expected=[dirt] timeout=20s
+[15:16:02.006] action_end  [action-175] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:02.007] controller_gather_tripwire
+[15:16:02.109] controller_unstick_no_destination
+[15:16:02.315] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:02.316] action_start  [action-176] action=gather block=grass_block pos=(-52, 132, 6) expected=[dirt] timeout=20s
+[15:16:02.324] action_end  [action-176] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:02.627] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:02.627] action_start  [action-177] action=gather block=grass_block pos=(-55, 132, 6) expected=[dirt] timeout=20s
+[15:16:02.637] action_end  [action-177] action=gather outcome=failed reason=could_not_reach_block duration=10ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:02.941] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:02.941] action_start  [action-178] action=gather block=grass_block pos=(-51, 132, 6) expected=[dirt] timeout=20s
+[15:16:02.949] action_end  [action-178] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:03.275] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:03.276] action_start  [action-179] action=gather block=grass_block pos=(-56, 132, 6) expected=[dirt] timeout=20s
+[15:16:03.284] action_end  [action-179] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:03.612] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:03.612] action_start  [action-180] action=gather block=grass_block pos=(-50, 132, 6) expected=[dirt] timeout=20s
+[15:16:03.619] action_end  [action-180] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:03.620] controller_gather_tripwire
+[15:16:03.721] controller_unstick_no_destination
+[15:16:03.935] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-49,"y":131,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:03.936] action_start  [action-181] action=gather block=grass_block pos=(-49, 131, 6) expected=[dirt] timeout=20s
+[15:16:03.993] action_end  [action-181] action=gather outcome=failed reason=cannot_dig_block duration=57ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:04.296] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:04.297] action_start  [action-182] action=gather block=grass_block pos=(-57, 132, 6) expected=[dirt] timeout=20s
+[15:16:04.304] action_end  [action-182] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:04.607] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:04.607] action_start  [action-183] action=gather block=grass_block pos=(-53, 132, 7) expected=[dirt] timeout=20s
+[2026-12-15T15:16:04.608Z] Progress: 8180/24000 ticks (34%) | TOD: 8819 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 410s
+[15:16:04.614] action_end  [action-183] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:04.919] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:04.919] action_start  [action-184] action=gather block=grass_block pos=(-54, 132, 7) expected=[dirt] timeout=20s
+[15:16:04.926] action_end  [action-184] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:05.229] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:05.229] action_start  [action-185] action=gather block=grass_block pos=(-52, 132, 7) expected=[dirt] timeout=20s
+[15:16:05.238] action_end  [action-185] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:05.238] controller_gather_tripwire
+[15:16:05.340] controller_unstick_no_destination
+[15:16:05.541] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":132,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:05.541] action_start  [action-186] action=gather block=grass_block pos=(-58, 132, 6) expected=[dirt] timeout=20s
+[15:16:05.549] action_end  [action-186] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:05.845] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":131,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:05.846] action_start  [action-187] action=gather block=grass_block pos=(-51, 131, 3) expected=[dirt] timeout=20s
+[15:16:05.902] action_end  [action-187] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:06.200] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:06.201] action_start  [action-188] action=gather block=grass_block pos=(-55, 132, 7) expected=[dirt] timeout=20s
+[15:16:06.209] action_end  [action-188] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:06.511] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":130,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:06.511] action_start  [action-189] action=gather block=grass_block pos=(-50, 130, 3) expected=[dirt] timeout=20s
+[15:16:06.567] action_end  [action-189] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:06.865] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:06.865] action_start  [action-190] action=gather block=grass_block pos=(-51, 132, 7) expected=[dirt] timeout=20s
+[15:16:06.880] action_end  [action-190] action=gather outcome=failed reason=could_not_reach_block duration=15ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:06.880] controller_gather_tripwire
+[15:16:06.981] controller_unstick_no_destination
+[15:16:07.196] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":131,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:07.196] action_start  [action-191] action=gather block=grass_block pos=(-50, 131, 7) expected=[dirt] timeout=20s
+[15:16:07.254] action_end  [action-191] action=gather outcome=failed reason=cannot_dig_block duration=58ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:07.554] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:07.555] action_start  [action-192] action=gather block=grass_block pos=(-56, 132, 7) expected=[dirt] timeout=20s
+[15:16:07.563] action_end  [action-192] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:07.865] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-49,"y":130,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:07.866] action_start  [action-193] action=gather block=grass_block pos=(-49, 130, 7) expected=[dirt] timeout=20s
+[15:16:07.871] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[15:16:07.922] action_end  [action-193] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:08.226] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:08.226] action_start  [action-194] action=gather block=grass_block pos=(-57, 132, 7) expected=[dirt] timeout=20s
+[15:16:08.235] action_end  [action-194] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:08.572] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:08.572] action_start  [action-195] action=gather block=grass_block pos=(-58, 132, 7) expected=[dirt] timeout=20s
+[15:16:08.581] action_end  [action-195] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:08.582] controller_gather_tripwire
+[15:16:08.683] controller_unstick_no_destination
+[15:16:08.883] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-53,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:08.883] action_start  [action-196] action=gather block=grass_block pos=(-53, 132, 8) expected=[dirt] timeout=20s
+[15:16:08.890] action_end  [action-196] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:09.195] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-54,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:09.196] action_start  [action-197] action=gather block=grass_block pos=(-54, 132, 8) expected=[dirt] timeout=20s
+[15:16:09.205] action_end  [action-197] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:09.519] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:09.520] action_start  [action-198] action=gather block=grass_block pos=(-52, 132, 8) expected=[dirt] timeout=20s
+[15:16:09.529] action_end  [action-198] action=gather outcome=failed reason=could_not_reach_block duration=9ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:09.833] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-51,"y":131,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:09.834] action_start  [action-199] action=gather block=grass_block pos=(-51, 131, 8) expected=[dirt] timeout=20s
+[15:16:09.890] action_end  [action-199] action=gather outcome=failed reason=cannot_dig_block duration=57ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:10.191] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-55,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:10.191] action_start  [action-200] action=gather block=grass_block pos=(-55, 132, 8) expected=[dirt] timeout=20s
+[15:16:10.199] action_end  [action-200] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:10.199] controller_gather_tripwire
+[15:16:10.300] controller_unstick_no_destination
+[15:16:10.505] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-50,"y":131,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:10.505] action_start  [action-201] action=gather block=grass_block pos=(-50, 131, 8) expected=[dirt] timeout=20s
+[15:16:10.561] action_end  [action-201] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:10.859] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-56,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:10.859] action_start  [action-202] action=gather block=grass_block pos=(-56, 132, 8) expected=[dirt] timeout=20s
+[15:16:10.867] action_end  [action-202] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:11.171] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-65,"y":132,"z":-11},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:11.171] action_start  [action-203] action=gather block=grass_block pos=(-65, 132, -11) expected=[dirt] timeout=20s
+[15:16:11.179] action_end  [action-203] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:11.594] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:11.595] action_start  [action-204] action=gather block=grass_block pos=(-59, 132, 7) expected=[dirt] timeout=20s
+[15:16:11.612] action_end  [action-204] action=gather outcome=failed reason=could_not_reach_block duration=13ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:12.154] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-49,"y":130,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:12.155] action_start  [action-205] action=gather block=grass_block pos=(-49, 130, 8) expected=[dirt] timeout=20s
+[15:16:12.210] action_end  [action-205] action=gather outcome=failed reason=cannot_dig_block duration=55ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:12.210] controller_gather_tripwire
+[15:16:12.311] controller_unstick_no_destination
+[15:16:12.524] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-57,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:12.524] action_start  [action-206] action=gather block=grass_block pos=(-57, 132, 8) expected=[dirt] timeout=20s
+[15:16:12.531] action_end  [action-206] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:12.827] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-65,"y":131,"z":-12},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:12.828] action_start  [action-207] action=gather block=grass_block pos=(-65, 131, -12) expected=[dirt] timeout=20s
+[15:16:12.835] action_end  [action-207] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:13.176] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-66,"y":131,"z":-10},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:13.176] action_start  [action-208] action=gather block=grass_block pos=(-66, 131, -10) expected=[dirt] timeout=20s
+[15:16:13.184] action_end  [action-208] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:13.488] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":132,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:13.488] action_start  [action-209] action=gather block=grass_block pos=(-60, 132, 7) expected=[dirt] timeout=20s
+[15:16:13.496] action_end  [action-209] action=gather outcome=failed reason=could_not_reach_block duration=8ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:13.798] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-58,"y":132,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:13.799] action_start  [action-210] action=gather block=grass_block pos=(-58, 132, 8) expected=[dirt] timeout=20s
+[15:16:13.806] action_end  [action-210] action=gather outcome=failed reason=could_not_reach_block duration=7ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:13.806] controller_gather_tripwire
+[15:16:13.907] controller_unstick_no_destination
+[15:16:14.105] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-49,"y":131,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:14.106] action_start  [action-211] action=gather block=grass_block pos=(-49, 131, 6) expected=[dirt] timeout=20s
+[15:16:14.162] action_end  [action-211] action=gather outcome=failed reason=cannot_dig_block duration=56ms matched=[none] finalPos=(-52.5, 130, -4.5)
+[15:16:14.288] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-52,"y":131,"z":-1},{"maxDistance":24,"timeoutMs":20000}]
+[15:16:14.289] action_start  [action-212] action=gather block=grass_block pos=(-52, 131, -1) expected=[dirt] timeout=20s
+[2026-12-15T15:16:14.610Z] Progress: 8380/24000 ticks (35%) | TOD: 9019 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 420s
+[15:16:17.870] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[15:16:19.655] action_end  [action-212] action=gather outcome=failed reason=drop_not_collected duration=5366ms matched=[none] finalBlock=air finalPos=(-52.5, 130, -4.5)
+[15:16:19.756] controller_stop  [controller-run-1] stopped reason=budget_exceeded status=undefined
+[15:16:19.756] controller_stop  [controller-run-1] stopped reason=budget_exceeded status=budget_exceeded
+[2026-12-15T15:16:24.622Z] Progress: 8580/24000 ticks (36%) | TOD: 9219 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 430s
+[15:16:27.871] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:16:34.636Z] Progress: 8780/24000 ticks (37%) | TOD: 9419 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 440s
+[15:16:37.872] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:16:44.645Z] Progress: 8980/24000 ticks (37%) | TOD: 9619 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 450s
+[15:16:47.872] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:16:54.656Z] Progress: 9180/24000 ticks (38%) | TOD: 9819 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 460s
+[15:16:57.872] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:17:04.659Z] Progress: 9380/24000 ticks (39%) | TOD: 10019 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 470s
+[15:17:07.873] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:17:14.676Z] Progress: 9580/24000 ticks (40%) | TOD: 10219 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 480s
+[15:17:17.874] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:17:24.683Z] Progress: 9780/24000 ticks (41%) | TOD: 10419 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 490s
+[15:17:27.875] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:17:34.696Z] Progress: 9980/24000 ticks (42%) | TOD: 10619 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 500s
+[15:17:37.874] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:17:44.708Z] Progress: 10180/24000 ticks (42%) | TOD: 10819 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 510s
+[15:17:47.874] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:17:54.718Z] Progress: 10400/24000 ticks (43%) | TOD: 11039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 520s
+[15:17:57.875] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:18:04.729Z] Progress: 10600/24000 ticks (44%) | TOD: 11239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 530s
+[15:18:07.876] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:18:14.741Z] Progress: 10800/24000 ticks (45%) | TOD: 11439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 540s
+[15:18:17.875] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:18:24.750Z] Progress: 11000/24000 ticks (46%) | TOD: 11639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 550s
+[15:18:27.876] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:18:34.754Z] Progress: 11200/24000 ticks (47%) | TOD: 11839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 560s
+[15:18:37.877] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:18:44.763Z] Progress: 11400/24000 ticks (48%) | TOD: 12039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 570s
+[15:18:47.878] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:18:54.768Z] Progress: 11600/24000 ticks (48%) | TOD: 12239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 580s
+[15:18:57.877] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:19:04.777Z] Progress: 11800/24000 ticks (49%) | TOD: 12439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 590s
+[15:19:07.878] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:19:14.784Z] Progress: 12000/24000 ticks (50%) | TOD: 12639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 600s
+[15:19:17.879] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:19:24.796Z] Progress: 12200/24000 ticks (51%) | TOD: 12839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 610s
+[15:19:27.879] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:19:34.803Z] Progress: 12400/24000 ticks (52%) | TOD: 13039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 620s
+[15:19:37.879] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:19:44.807Z] Progress: 12600/24000 ticks (53%) | TOD: 13239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 630s
+[15:19:47.879] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:19:54.813Z] Progress: 12800/24000 ticks (53%) | TOD: 13439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 640s
+[15:19:57.880] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:20:04.825Z] Progress: 13000/24000 ticks (54%) | TOD: 13639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 650s
+[15:20:07.880] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:20:14.837Z] Progress: 13200/24000 ticks (55%) | TOD: 13839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 660s
+[15:20:17.881] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:20:24.848Z] Progress: 13400/24000 ticks (56%) | TOD: 14039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 670s
+[15:20:27.881] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:20:34.853Z] Progress: 13600/24000 ticks (57%) | TOD: 14239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 680s
+[15:20:37.881] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:20:44.855Z] Progress: 13800/24000 ticks (57%) | TOD: 14439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 690s
+[15:20:47.882] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:20:54.858Z] Progress: 14000/24000 ticks (58%) | TOD: 14639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 700s
+[15:20:57.881] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:21:04.866Z] Progress: 14200/24000 ticks (59%) | TOD: 14839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 710s
+[15:21:07.881] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:21:14.877Z] Progress: 14400/24000 ticks (60%) | TOD: 15039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 720s
+[15:21:17.882] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:21:24.885Z] Progress: 14600/24000 ticks (61%) | TOD: 15239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 730s
+[15:21:27.881] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:21:34.899Z] Progress: 14800/24000 ticks (62%) | TOD: 15439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 740s
+[15:21:37.882] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:21:44.903Z] Progress: 15000/24000 ticks (63%) | TOD: 15639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 750s
+[15:21:47.883] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:21:54.908Z] Progress: 15200/24000 ticks (63%) | TOD: 15839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 760s
+[15:21:57.884] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:22:04.917Z] Progress: 15400/24000 ticks (64%) | TOD: 16039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 770s
+[15:22:07.885] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:22:14.929Z] Progress: 15600/24000 ticks (65%) | TOD: 16239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 780s
+[15:22:17.885] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:22:24.938Z] Progress: 15800/24000 ticks (66%) | TOD: 16439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 790s
+[15:22:27.885] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:22:34.945Z] Progress: 16000/24000 ticks (67%) | TOD: 16639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 800s
+[15:22:37.886] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:22:44.952Z] Progress: 16200/24000 ticks (68%) | TOD: 16839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 810s
+[15:22:47.887] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:22:54.962Z] Progress: 16400/24000 ticks (68%) | TOD: 17039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 820s
+[15:22:57.887] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:23:04.974Z] Progress: 16600/24000 ticks (69%) | TOD: 17239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 830s
+[15:23:07.888] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:23:14.984Z] Progress: 16800/24000 ticks (70%) | TOD: 17439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 840s
+[15:23:17.889] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:23:24.994Z] Progress: 17000/24000 ticks (71%) | TOD: 17639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 850s
+[15:23:27.890] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:23:35.002Z] Progress: 17200/24000 ticks (72%) | TOD: 17839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 860s
+[15:23:37.890] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:23:45.004Z] Progress: 17400/24000 ticks (73%) | TOD: 18039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 870s
+[15:23:47.891] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:23:55.011Z] Progress: 17600/24000 ticks (73%) | TOD: 18239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 880s
+[15:23:57.893] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:24:05.023Z] Progress: 17800/24000 ticks (74%) | TOD: 18439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 890s
+[15:24:07.892] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:24:15.038Z] Progress: 18000/24000 ticks (75%) | TOD: 18639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 900s
+[15:24:17.892] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:24:25.047Z] Progress: 18200/24000 ticks (76%) | TOD: 18839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 910s
+[15:24:27.891] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:24:35.052Z] Progress: 18400/24000 ticks (77%) | TOD: 19039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 920s
+[15:24:37.892] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:24:45.056Z] Progress: 18600/24000 ticks (78%) | TOD: 19239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 930s
+[15:24:47.893] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:24:55.068Z] Progress: 18800/24000 ticks (78%) | TOD: 19439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 940s
+[15:24:57.894] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:25:05.077Z] Progress: 19000/24000 ticks (79%) | TOD: 19639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 950s
+[15:25:07.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:25:15.085Z] Progress: 19200/24000 ticks (80%) | TOD: 19839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 960s
+[15:25:17.894] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:25:25.094Z] Progress: 19400/24000 ticks (81%) | TOD: 20039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 970s
+[15:25:27.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:25:35.101Z] Progress: 19600/24000 ticks (82%) | TOD: 20239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 980s
+[15:25:37.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:25:45.106Z] Progress: 19800/24000 ticks (83%) | TOD: 20439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 990s
+[15:25:47.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:25:55.115Z] Progress: 20000/24000 ticks (83%) | TOD: 20639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1000s
+[15:25:57.894] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:26:05.128Z] Progress: 20200/24000 ticks (84%) | TOD: 20839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1010s
+[15:26:07.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:26:15.142Z] Progress: 20400/24000 ticks (85%) | TOD: 21039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1020s
+[15:26:17.894] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:26:25.148Z] Progress: 20600/24000 ticks (86%) | TOD: 21239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1030s
+[15:26:27.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:26:35.155Z] Progress: 20800/24000 ticks (87%) | TOD: 21439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1040s
+[15:26:37.894] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:26:45.166Z] Progress: 21000/24000 ticks (88%) | TOD: 21639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1050s
+[15:26:47.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:26:55.176Z] Progress: 21200/24000 ticks (88%) | TOD: 21839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1060s
+[15:26:57.895] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:27:05.184Z] Progress: 21400/24000 ticks (89%) | TOD: 22039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1070s
+[15:27:07.896] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:27:15.196Z] Progress: 21600/24000 ticks (90%) | TOD: 22239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1080s
+[15:27:17.896] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:27:25.201Z] Progress: 21800/24000 ticks (91%) | TOD: 22439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1090s
+[15:27:27.897] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:27:35.216Z] Progress: 22000/24000 ticks (92%) | TOD: 22639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1100s
+[15:27:37.897] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:27:45.228Z] Progress: 22200/24000 ticks (93%) | TOD: 22839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1110s
+[15:27:47.897] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:27:55.243Z] Progress: 22400/24000 ticks (93%) | TOD: 23039 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1120s
+[15:27:57.897] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:28:05.254Z] Progress: 22600/24000 ticks (94%) | TOD: 23239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1130s
+[15:28:07.898] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:28:15.262Z] Progress: 22800/24000 ticks (95%) | TOD: 23439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1140s
+[15:28:17.898] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:28:25.273Z] Progress: 23000/24000 ticks (96%) | TOD: 23639 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1150s
+[15:28:27.898] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:28:35.284Z] Progress: 23200/24000 ticks (97%) | TOD: 23839 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1160s
+[15:28:37.899] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:28:45.295Z] Progress: 23400/24000 ticks (98%) | TOD: 39 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1170s
+[15:28:47.898] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:28:55.303Z] Progress: 23600/24000 ticks (98%) | TOD: 239 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1180s
+[15:28:57.898] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+[2026-12-15T15:29:05.305Z] Progress: 23800/24000 ticks (99%) | TOD: 439 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 1190s
+[15:29:07.899] snapshot  hp=20 food=20 pos=(-52.5, 130, -4.5)
+
+========================================================================
+📋 STAGE 4 VERIFICATION RESULTS
+========================================================================
+
+✅ [PASS] Zero Production Slash Commands: Issued 0 production slash commands (must be 0)
+✅ [PASS] Zero Post-Boundary Harness Injections: Harness issued 0 commands after natural_run_started boundary (must be 0)
+✅ [PASS] Zero Player Deaths: Player survived with 20/20 HP
+✅ [PASS] Minimum Health Safety Margin: Minimum health was 20.00/20 (threshold >= 8)
+✅ [PASS] Final Health Safety Margin: Final health was 20.00/20 (threshold >= 12)
+✅ [PASS] Continuous Game Tick Advancement: 24000 continuous natural advancing ticks (>= 24000) without skips
+❌ [FAIL] Natural Tool Progression: Tool progression sequence was not verified causally
+✅ [PASS] Natural Resource Acquisition: Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally
+❌ [FAIL] 30-Block Building Reserve: Building reserve milestone not verified before dusk
+❌ [FAIL] Complete Shelter Before Dusk (timeOfDay < 12000): Shelter enclosed milestone not verified before dusk
+❌ [FAIL] Night Enclosure Integrity Maintained: Intact through night; 0 audits passed, zero breaches detected
+✅ [PASS] Critical Starvation Avoidance: Lowest hunger was 20/20 (maintained above critical threshold 6)
+❌ [FAIL] Safe Dawn Exit: Dawn exit milestone not verified post-night
+❌ [FAIL] Progression Resumption: Progression resumption not verified following dawn exit
+✅ [PASS] Clean Execution Lifecycle & Safety: No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach
+[2026-12-15T15:29:14.879Z] Integrity check passed: result.json sha256 matches manifest.
+[2026-12-15T15:29:14.879Z] Immutable evidence written to: /home/hatch/workspace/minecraft-survival-agent/repo/artifacts/stage4-runs/stage4-1797347325783
+[2026-12-15T15:29:14.879Z] Updated root results: /home/hatch/workspace/minecraft-survival-agent/repo/stage4_live_results.json
+
+========================================================================
+🏁 VERDICT: STAGE_4_FAILED (9/15 Gates Passed)
+========================================================================
+

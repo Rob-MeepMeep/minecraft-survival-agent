@@ -1,0 +1,135 @@
+{
+  "runId": "stage4-1797347325783",
+  "sourceCommit": "df7add5e59840e4f7bc98bfe99222b4c8e9950be",
+  "worldIdentity": "overworld",
+  "seed": null,
+  "minecraftVersion": "1.21.11",
+  "mineflayerVersion": "4.39.0",
+  "nodeVersion": "v24.22.1",
+  "server": "localhost:25565",
+  "worldAge": 639,
+  "timeOfDay": 639,
+  "biome": "plains",
+  "weather": "clear",
+  "difficulty": "normal",
+  "position": {
+    "x": -7.5,
+    "y": 92,
+    "z": 2.5
+  },
+  "health": 20,
+  "food": 20,
+  "saturation": 5,
+  "inventorySnapshot": [],
+  "nearbyEntities": [
+    {
+      "name": "pig",
+      "distance": 22.5
+    },
+    {
+      "name": "pig",
+      "distance": 22.1
+    },
+    {
+      "name": "pig",
+      "distance": 24
+    },
+    {
+      "name": "pig",
+      "distance": 21.1
+    },
+    {
+      "name": "skeleton",
+      "distance": 31.3
+    },
+    {
+      "name": "skeleton",
+      "distance": 27.6
+    },
+    {
+      "name": "zombie",
+      "distance": 24.1
+    },
+    {
+      "name": "creeper",
+      "distance": 24.1
+    },
+    {
+      "name": "creeper",
+      "distance": 23.7
+    }
+  ],
+  "nearbyResources": [
+    "stone",
+    "coal_ore",
+    "dirt",
+    "grass_block",
+    "short_grass"
+  ],
+  "preflightResults": {
+    "command_attempted": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "timestamp": "2026-12-15T15:09:14.281Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "timestamp": "2026-12-15T15:09:14.365Z"
+      },
+      {
+        "command": "/weather clear",
+        "timestamp": "2026-12-15T15:09:14.367Z"
+      },
+      {
+        "command": "/clear @s",
+        "timestamp": "2026-12-15T15:09:14.372Z"
+      }
+    ],
+    "command_accepted": [
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "gamerule doDaylightCycle true<--[HERE]",
+        "timestamp": "2026-12-15T15:09:14.365Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "gamerule doMobSpawning true<--[HERE]",
+        "timestamp": "2026-12-15T15:09:14.372Z"
+      }
+    ],
+    "command_rejected": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T15:09:14.281Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T15:09:14.367Z"
+      }
+    ],
+    "server_response": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T15:09:14.281Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "gamerule doDaylightCycle true<--[HERE]",
+        "timestamp": "2026-12-15T15:09:14.365Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T15:09:14.367Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "gamerule doMobSpawning true<--[HERE]",
+        "timestamp": "2026-12-15T15:09:14.372Z"
+      }
+    ]
+  }
+}

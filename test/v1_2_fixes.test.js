@@ -285,7 +285,7 @@ test('v1.2 — exit_blocked controller_stop logs the safety reason', async () =>
 
     await controller.start('leave_shelter');
     await sleep(60);
-    controller._unsafeRecoveryAttempts = 2; // spend the recovery budget first
+    controller._unsafeRecoveryStrategiesUsed = new Set(['repair_shelter', 'degraded_enclosure', 'replan_primary', 'unstick_then_primary', 'wait_for_dawn']); // Stage 5 v1.9: ladder exhausted
     controller._dawnWaitStartTime = Date.now() - 150; // force timeout expiry
     await controller._tick(controller.currentRunId);
     if (controller.tickTimer) clearTimeout(controller.tickTimer);

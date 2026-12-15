@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "runId": "stage4-1797342185333",
+  "sourceCommit": "df7add5e59840e4f7bc98bfe99222b4c8e9950be",
+  "timestamp": "2026-12-15T14:03:43.968Z",
+  "verdict": "STAGE_4_ACCEPTED",
+  "passedGates": 15,
+  "totalGates": 15,
+  "files": {
+    "result.json": {
+      "sizeBytes": 9557,
+      "sha256": "e537870d3afceab774deaab50fc35a306a84c543ff7c2c1a894e183adafe92cd"
+    },
+    "metadata.json": {
+      "sizeBytes": 3032,
+      "sha256": "0fd6240d0083eb512e710f55a60ee91d229af40adc9e761b19e8295986cbdb1f"
+    },
+    "config_fingerprint.json": {
+      "sizeBytes": 484,
+      "sha256": "1814e8c6c6aa0d7ee56574faabd0bb13e10c9b8867d2160e1911b3765406b5f1"
+    },
+    "milestones.json": {
+      "sizeBytes": 2641,
+      "sha256": "4ff706eda4f6e55c4215133806d49f281272e091e2265a74c5436ee59e5a0c2d"
+    },
+    "damage_timeline.json": {
+      "sizeBytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "actions_summary.json": {
+      "sizeBytes": 256,
+      "sha256": "5b291c105d3f9073f2abe75ec8b597f43a2fc0bd726135607540578d29d9a6cc"
+    },
+    "telemetry.jsonl.gz": {
+      "sizeBytes": 24902,
+      "sha256": "0bb72a2b022351b34353ee53879f74746cb73cb3dc7cf3b9d9630a951e7c4590"
+    },
+    "transcript.txt.gz": {
+      "sizeBytes": 19054,
+      "sha256": "272262bd62b8bfe820f22637b65f7fd3b7702a689a800c4fce185414d61d1b73"
+    }
+  }
+}

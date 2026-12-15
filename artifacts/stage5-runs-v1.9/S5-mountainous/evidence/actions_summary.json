@@ -1,0 +1,22 @@
+{
+  "totalAttempted": 212,
+  "succeeded": 28,
+  "failed": 184,
+  "actions": {
+    "navigate": 18,
+    "gather": 186,
+    "craft": 6,
+    "place": 1,
+    "equip": 1
+  },
+  "failures": {
+    "navigate:Path was stopped before it could be completed! Thus, the desired goal was not reached.": 2,
+    "gather:drop_not_collected": 30,
+    "gather:unsafe_pit_hazard": 3,
+    "gather:hostile_threat_nearby": 18,
+    "gather:could_not_reach_block": 74,
+    "navigate:No path to the goal!": 6,
+    "gather:cannot_dig_block": 46,
+    "navigate:destination_distance_exceeded": 5
+  }
+}

@@ -1,0 +1,6 @@
+Pre-flight: node --check over all scripts (npm run check)
+Pre-flight passed.
+===== H1 plains seed=9 =====
+H1 result: passed gates 15/15 harnessExit 0
+tools/run-heldout.sh: line 49: 15929 Killed                  "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1
+===== H2 forest seed=5 =====

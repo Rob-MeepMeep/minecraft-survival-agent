@@ -1,0 +1,20 @@
+{
+  "totalAttempted": 90,
+  "succeeded": 79,
+  "failed": 11,
+  "actions": {
+    "gather": 43,
+    "craft": 12,
+    "place": 27,
+    "equip": 2,
+    "navigate": 5,
+    "attack": 1
+  },
+  "failures": {
+    "gather:drop_not_collected": 3,
+    "gather:target_under_feet": 1,
+    "craft:could_not_reach_crafting_table": 3,
+    "navigate:destination_distance_exceeded": 3,
+    "attack:population_preservation_limit": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "totalAttempted": 113,
+  "succeeded": 102,
+  "failed": 11,
+  "actions": {
+    "gather": 42,
+    "craft": 11,
+    "place": 24,
+    "equip": 1,
+    "navigate": 35
+  },
+  "failures": {
+    "gather:hostile_threat_nearby": 2,
+    "gather:drop_not_collected": 2,
+    "craft:Exceeded timeout of 30000ms": 2,
+    "navigate:Path was stopped before it could be completed! Thus, the desired goal was not reached.": 3,
+    "navigate:Exceeded timeout of 9000ms": 1,
+    "navigate:destination_distance_exceeded": 1
+  }
+}

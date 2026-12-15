@@ -236,7 +236,7 @@ test('Stage 4 — Bounded Dawn Wait and Exit Blocked Failure', async () => {
     // Stage 5 v1.1: the first exit-blocked expiry attempts a bounded
     // recovery instead of going terminal, so spend the recovery budget
     // first to exercise the terminal path.
-    controller._unsafeRecoveryAttempts = 2;
+    controller._unsafeRecoveryStrategiesUsed = new Set(['repair_shelter', 'degraded_enclosure', 'replan_primary', 'unstick_then_primary', 'wait_for_dawn']); // Stage 5 v1.9: ladder exhausted
     // Trigger ticks until exitTimeoutMs expires
     controller._dawnWaitStartTime = Date.now() - 150; // force timeout expiry
     await controller._tick(controller.currentRunId);

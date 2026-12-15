@@ -250,7 +250,7 @@ test('Matrix Scenario 4 — Controlled Shelter Breach Recovery (Instant Night Br
   assert.strictEqual(hasBreachCoord, false, 'Breached coordinate must be removed from verified coordinates');
 
   // With the recovery budget spent, a further breach goes terminal.
-  controller._unsafeRecoveryAttempts = 2;
+  controller._unsafeRecoveryStrategiesUsed = new Set(['repair_shelter', 'degraded_enclosure', 'replan_primary', 'unstick_then_primary', 'wait_for_dawn']); // Stage 5 v1.9: ladder exhausted
   controller._handleShelterBreach(breachPos, 'creeper_explosion', 'breach-run');
 
   assert.strictEqual(controller.status, 'failed_unsafe', 'Night breach must transition to failed_unsafe once the recovery budget is spent');

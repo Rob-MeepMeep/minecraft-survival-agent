@@ -1,0 +1,107 @@
+[
+  {
+    "milestone": "building_reserve_acquired",
+    "timestamp": "2026-12-15T14:32:49.429Z",
+    "worldAge": 8219,
+    "timeOfDay": 8219,
+    "worldAgeDelta": 7640,
+    "expectedModularTimeOfDay": 8219,
+    "drift": 0,
+    "position": {
+      "x": -238.5,
+      "y": 63,
+      "z": -156.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "maintain_building_reserve",
+    "goalStackDepth": 1
+  },
+  {
+    "milestone": "wooden_pickaxe",
+    "timestamp": "2026-12-15T14:33:17.649Z",
+    "worldAge": 8799,
+    "timeOfDay": 8799,
+    "worldAgeDelta": 8220,
+    "expectedModularTimeOfDay": 8799,
+    "drift": 0,
+    "position": {
+      "x": -230.5,
+      "y": 64,
+      "z": -167.3
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "shelter_enclosed",
+    "timestamp": "2026-12-15T14:34:43.494Z",
+    "worldAge": 10499,
+    "timeOfDay": 10499,
+    "worldAgeDelta": 9920,
+    "expectedModularTimeOfDay": 10499,
+    "drift": 0,
+    "position": {
+      "x": -255.5,
+      "y": 66,
+      "z": -195.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "build_shelter",
+    "goalStackDepth": 1
+  },
+  {
+    "milestone": "night_survived",
+    "timestamp": "2026-12-15T14:45:08.604Z",
+    "worldAge": 23019,
+    "timeOfDay": 23019,
+    "worldAgeDelta": 22440,
+    "expectedModularTimeOfDay": 23019,
+    "drift": 0,
+    "position": {
+      "x": -255.5,
+      "y": 66,
+      "z": -195.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "wait_out_night",
+    "goalStackDepth": 1
+  },
+  {
+    "milestone": "dawn_exit_completed",
+    "timestamp": "2026-12-15T14:45:11.917Z",
+    "worldAge": 23079,
+    "timeOfDay": 23079,
+    "worldAgeDelta": 22500,
+    "expectedModularTimeOfDay": 23079,
+    "drift": 0,
+    "position": {
+      "x": -255.5,
+      "y": 66,
+      "z": -193.6
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "leave_shelter",
+    "goalStackDepth": 1
+  }
+]

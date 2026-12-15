@@ -11,6 +11,8 @@ const {
   getLatestSafeGatherStart,
   getFoodNutrition,
   calculateHeldNutrition,
+  selectShelterMaterial,
+  destinationWaterState,
   SHELTER_PREP_TIME,
   SHELTER_DEADLINE,
   DAWN_TIME,
@@ -23,6 +25,9 @@ const {
   checkExitSafety,
   findAlternativeSafeExit,
   auditEnclosure,
+  findSafeShelterSite,
+  createDegradedEnclosureBlueprint,
+  getServerFingerprint,
 } = require('../actions/shelter');
 const {
   hasHostileThreatNearby,
@@ -473,6 +478,19 @@ class SurvivalController {
 
     /** Bounded failed_unsafe recovery attempts (Stage 5 v1.1), per run. */
     this._unsafeRecoveryAttempts = 0;
+    /** Stage 5 v1.9 — recovery strategy ladder state: strategies
+     * already spent this run, so recovery never re-plans the
+     * identical doomed goal (H4/H5 v1.8: both attempts burned in
+     * <200 ms with zero actions dispatched). */
+    this._unsafeRecoveryStrategiesUsed = new Set();
+    this._recoveryDispatchBaseline = null;
+    /** Stage 5 v1.9 — pre-dusk shelter-site viability check state. */
+    this._siteViabilityCheckedAtTod = null;
+    this._siteRelocateCount = 0;
+    /** Stage 5 v1.9 — consecutive evade navigates that resolved far
+     * from their destination (H4 v1.8: four instant
+     * destination_distance_exceeded failures at 11.6-12.3 blocks). */
+    this._evadeNavFailures = 0;
 
     /** Stage 4 progression milestones */
     this.milestones = {
@@ -611,6 +629,10 @@ class SurvivalController {
               oldBlock: oldBlock?.name,
               newBlock: newBlock?.name,
               reason: 'block_broken_during_night',
+              // Stage 5 v1.9 — instrumentation gap: H4 v1.8's roof
+              // block vanished and an enderman was identified 1 s
+              // later, but the breach event recorded no actor.
+              nearestHostile: this._nearestHostileTelemetry(),
             });
             this._handleShelterBreach(pos, 'block_broken_during_night', this.currentRunId);
           }
@@ -942,6 +964,43 @@ class SurvivalController {
     return null;
   }
 
+  /** Stage 5 v1.9 — nearest hostile for breach telemetry. */
+  _nearestHostileTelemetry() {
+    try {
+      const threats = this._getNearbyThreats(18.0);
+      if (!threats.length || !this.bot?.entity?.position) return null;
+      const t = threats[0];
+      return {
+        name: t.name || t.type || 'unknown',
+        distance: Math.round(this.bot.entity.position.distanceTo(t.position) * 100) / 100,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Stage 5 v1.9 — is a night breach a small repair rather than a
+   * structural loss? H4 v1.8 held-out savanna: one roof block
+   * removed at TOD 22699 from a 24/25-intact shelter, bot inside
+   * holding materials — and the controller went terminal in 64 ms
+   * because recovery re-planned build_shelter inside the planner's
+   * deadline window. Repair is viable when the bot is inside, the
+   * interior is clear, few coordinates are missing, nothing foreign
+   * occupies the footprint, and held material covers the gap.
+   */
+  _shelterRepairViable(bp) {
+    if (!bp || !this.bot?.blockAt) return null;
+    if (!['enclosed', 'waiting'].includes(bp.buildState)) return null;
+    const audit = auditEnclosure(this.bot, bp);
+    if (!audit.playerInside || !audit.interiorClear) return null;
+    if (audit.missingCoordinates.length === 0 || audit.missingCoordinates.length > 6) return null;
+    if (audit.foreignBlocks.length > 0) return null;
+    const items = this.bot.inventory?.items?.() || [];
+    if (getExpendableBuildingBlocks(items) < audit.missingCoordinates.length) return null;
+    return audit;
+  }
+
   /**
    * Explicit state transition handling when a shelter breach occurs.
    *
@@ -971,9 +1030,11 @@ class SurvivalController {
       this.currentGoal = 'build_shelter';
       this._scheduleTick(0, runId);
     } else {
-      // During night: try a bounded recovery first (Stage 5 v1.1 — see
-      // _attemptUnsafeRecovery); only when the recovery budget is spent
-      // enter the terminal failed_unsafe emergency policy.
+      // Stage 5 v1.9 — night breach = repair first, recovery ladder
+      // second, terminal last. The repair path goes through the
+      // recovery ladder's repair_shelter strategy so it is bounded
+      // and recorded like every other strategy; only when the
+      // ladder is exhausted does the controller go terminal.
       if (this._attemptUnsafeRecovery(runId, 'shelter_breach_night')) return;
       this.status = 'failed_unsafe';
       this.active = false;
@@ -987,48 +1048,128 @@ class SurvivalController {
   }
 
   /**
-   * Stage 5 v1.1 — bounded recovery from failed_unsafe. In v1, once the
-   * controller entered failed_unsafe it only emitted observation ticks
-   * until the run ended (S1, S3): a single failed exit check or gather
-   * failure threw the whole run away. Now it gets up to 2 attempts per
-   * run to re-plan from scratch: abandon the shelter blueprint, clear
-   * the goal stack, and resume from the primary goal in daylight or
-   * build_shelter at dusk/night. Returns true when a recovery started;
-   * false when the budget is spent and the caller must go terminal.
+   * Stage 5 v1.9 — recovery strategy ladder (replaces the v1.1
+   * bounded re-plan). Diagnosis of v1.8: recovery fired in exactly
+   * 2 of 10 runs (H4/H5 held-out) and both terminaled; 0 of 4
+   * attempts produced an action, because recovery re-planned the
+   * identical goal with the same blacklists/deadline/site state and
+   * the planner returned the identical deterministic failure
+   * instantly. At night it was structural: recovery set goal
+   * build_shelter for TOD in [10000, 23000) while the planner
+   * deadline refuses build_shelter in [12000, 23000) — terminal by
+   * construction, however healthy the bot.
+   *
+   * Now each attempt is a genuinely different strategy, spent once
+   * per run, ordered by context:
+   *   repair_shelter       — re-place missing blocks in the existing
+   *                          enclosed shelter (night breach).
+   *   degraded_enclosure   — build a minimal enclosure where the
+   *                          bot stands (proper site unreachable /
+   *                          none reachable by dusk).
+   *   replan_primary       — daylight: abandon blueprint, clear
+   *                          stack, resume primary goal (the v1.1
+   *                          behaviour, which demonstrably worked in
+   *                          daylight when the re-plan was not doomed).
+   *   unstick_then_primary — daylight: the place is wrong, move to
+   *                          standable ground, then primary goal.
+   *   wait_for_dawn        — last rung at dusk/night: wait in place
+   *                          (inside the shelter if enclosed, else
+   *                          outdoors with flee/eat still live)
+   *                          instead of terminal observing.
+   * A zero-action identical failure cannot repeat: the strategy
+   * that produced it is already spent, so the next call escalates.
+   * The ladder is finite, so it cannot loop forever — that is what
+   * the old bound was for. Returns true when a strategy started;
+   * false when the ladder is exhausted and the caller goes terminal.
    *
    * @param {string} runId
    * @param {string} trigger - what put the controller into failed_unsafe.
    * @returns {boolean}
    */
   _attemptUnsafeRecovery(runId, trigger) {
-    const MAX_UNSAFE_RECOVERIES = 2;
-    if ((this._unsafeRecoveryAttempts || 0) >= MAX_UNSAFE_RECOVERIES) return false;
     const rid = runId || this.currentRunId;
     if (!rid) return false;
-    this._unsafeRecoveryAttempts += 1;
+    if (!this._unsafeRecoveryStrategiesUsed) this._unsafeRecoveryStrategiesUsed = new Set();
+    const used = this._unsafeRecoveryStrategiesUsed;
+    const tod = this.bot?.time?.timeOfDay ?? 0;
+    const isNight = tod >= SHELTER_DEADLINE && tod < DAWN_TIME;
+    const isDuskPrep = tod >= SHELTER_PREP_TIME && tod < SHELTER_DEADLINE;
     const bp = loadBlueprint();
-    if (bp && bp.buildState !== 'completed') {
-      bp.buildState = 'abandoned';
-      saveBlueprint(bp);
-    }
-    this.shelterSafetyClaim = false;
+    const items = this.bot?.inventory?.items?.() || [];
+    const expendable = getExpendableBuildingBlocks(items);
+    const shelterTrigger = /shelter|breach|exit_blocked|no_safe_site|no_reachable_site|enclosure|degraded|repair/.test(trigger || '');
+
+    const strategies = [];
+    if (this._shelterRepairViable(bp)) strategies.push('repair_shelter');
+    if ((isNight || isDuskPrep) && expendable >= 4 && !bp?.degraded) strategies.push('degraded_enclosure');
+    if (!isNight && !isDuskPrep) strategies.push('replan_primary', 'unstick_then_primary');
+    if (isDuskPrep && !shelterTrigger) strategies.push('replan_primary');
+    if (isNight || isDuskPrep) strategies.push('wait_for_dawn');
+    if (!isNight && !isDuskPrep && shelterTrigger) strategies.push('wait_for_dawn');
+
+    // wait_for_dawn is the last rung: once spent, the ladder is
+    // exhausted whatever the next trigger claims to be.
+    if (used.has('wait_for_dawn')) return false;
+    const strategy = strategies.find(st => !used.has(st));
+    if (!strategy) return false;
+    used.add(strategy);
+    this._unsafeRecoveryAttempts = (this._unsafeRecoveryAttempts || 0) + 1;
+    this._recoveryDispatchBaseline = this.failureTracker?.getDispatchedActions?.() ?? null;
+
     this.goalStack = [];
     this.currentRunId = rid;
     this.active = true;
     this.status = 'running';
-    const tod = this.bot?.time?.timeOfDay ?? 0;
-    this.currentGoal = (tod >= SHELTER_PREP_TIME && tod < DAWN_TIME)
-      ? 'build_shelter'
-      : this.primaryGoal;
+    this.shelterSafetyClaim = false;
+
+    if (strategy === 'repair_shelter') {
+      // Keep the enclosed blueprint; planner repair mode places the
+      // missing coordinates and completion returns to wait_out_night.
+      this.currentGoal = 'build_shelter';
+    } else if (strategy === 'degraded_enclosure') {
+      const material = selectShelterMaterial(items, 25);
+      const degraded = createDegradedEnclosureBlueprint(this.bot, material, {
+        server: getServerFingerprint(this.bot),
+        dimension: this.bot?.game?.dimension || 'overworld',
+        mcVersion: this.bot?.version || '1.20',
+      });
+      if (!degraded) {
+        // Cannot even site a degraded enclosure (no position):
+        // escalate immediately rather than counting a non-attempt.
+        return this._attemptUnsafeRecovery(rid, trigger);
+      }
+      saveBlueprint(degraded);
+      this.currentGoal = 'build_shelter';
+    } else if (strategy === 'replan_primary') {
+      if (bp && bp.buildState !== 'completed' && bp.buildState !== 'enclosed' && bp.buildState !== 'waiting') {
+        bp.buildState = 'abandoned';
+        saveBlueprint(bp);
+      }
+      this.currentGoal = this.primaryGoal || 'stone_pickaxe';
+    } else if (strategy === 'unstick_then_primary') {
+      this._unstickResumeGoal = this.primaryGoal || 'stone_pickaxe';
+      this.currentGoal = 'unstick_relocate';
+    } else if (strategy === 'wait_for_dawn') {
+      // Inside an enclosed/waiting shelter, wait_out_night is the
+      // right goal (no fleeing out of cover); outdoors, wait_for_dawn
+      // keeps threat/damage preemption live.
+      const insideShelter = bp && ['enclosed', 'waiting'].includes(bp.buildState) &&
+        auditEnclosure(this.bot, bp).playerInside;
+      this.currentGoal = insideShelter ? 'wait_out_night' : 'wait_for_dawn';
+    }
+
     this.telemetry?.emit({
       event: 'controller_unsafe_recovery',
       controllerRunId: rid,
       generation: this.generation,
       trigger,
+      strategy,
       attempt: this._unsafeRecoveryAttempts,
-      maxAttempts: MAX_UNSAFE_RECOVERIES,
+      maxAttempts: strategies.length,
       goal: this.currentGoal,
       timeOfDay: tod,
+      expendableBlocks: expendable,
+      health: this.bot?.health ?? null,
     });
     this._scheduleTick(0, rid);
     return true;
@@ -1085,6 +1226,11 @@ class SurvivalController {
     this._wasActiveAtDeath = false;
     this._resumePending = false;
     this._unsafeRecoveryAttempts = 0;
+    this._unsafeRecoveryStrategiesUsed = new Set();
+    this._recoveryDispatchBaseline = null;
+    this._siteViabilityCheckedAtTod = null;
+    this._siteRelocateCount = 0;
+    this._evadeNavFailures = 0;
     this.goalStack = [];
 
     // Validate any persisted blueprint identity
@@ -1258,6 +1404,11 @@ class SurvivalController {
     this._instantGatherFailStreak = 0;
     this._lastDispatchedPlan = null;
     this._unsafeRecoveryAttempts = 0;
+    this._unsafeRecoveryStrategiesUsed = new Set();
+    this._recoveryDispatchBaseline = null;
+    this._siteViabilityCheckedAtTod = null;
+    this._siteRelocateCount = 0;
+    this._evadeNavFailures = 0;
     this.goalStack = [];
     this._lastHealth = undefined;
     this._lastDamageTime = 0;
@@ -1655,10 +1806,24 @@ class SurvivalController {
       // the dry-land recovery: use the wide shore search (closer and
       // farther tiers, bank tops to +5) instead of the threat-flee
       // tiers that found nothing from swim level in S3 v1.7.
+      // Stage 5 v1.9 — evade destination range mismatch. H4 v1.8:
+      // four evade navigates targeted 11.6-12.3 blocks and all
+      // instant-failed destination_distance_exceeded (arrival cap
+      // 2.5) without the bot moving; the picker kept proposing the
+      // same ~12-block tier because the v1.5 minimum-distance floor
+      // forbade anything nearer. The floor exists to clear the
+      // threat trigger radius, but a nearer escape that actually
+      // moves beats a far one that resolves in place: after an
+      // evade navigate fails far from its destination, later
+      // attempts in the episode may use nearer tiers (still gaining
+      // distance from the threat, still blacklisting failures).
+      const evadeOpts = (this._evadeNavFailures || 0) > 0 && !creeperThreat
+        ? { distanceTiers: [[10], [8], [6]] }
+        : {};
       const safeTarget = (threats.length === 0 && (this._isHeadInWater() || this._inDeepWater()))
         ? findDryLandDestination(this.bot, this._pruneFleeBlacklist())
         : findSafeFleeDestination(this.bot, threats,
-            creeperThreat ? 12 : 12, creeperThreat ? 16 : 18, this._pruneFleeBlacklist());
+            creeperThreat ? 12 : 12, creeperThreat ? 16 : 18, this._pruneFleeBlacklist(), evadeOpts);
 
       if (safeTarget && this.primitives?.navigator) {
         this.telemetry?.emit({
@@ -1697,6 +1862,19 @@ class SurvivalController {
           this._pruneFleeBlacklist();
           const candKey = `${Math.floor(safeTarget.x)},${Math.floor(safeTarget.y)},${Math.floor(safeTarget.z)}`;
           this._failedFleeTargets.set(candKey, Date.now());
+          if (navResult?.reason === 'destination_distance_exceeded') {
+            this._evadeNavFailures = (this._evadeNavFailures || 0) + 1;
+            this.telemetry?.emit({
+              event: 'controller_evade_navigate_failed_far',
+              controllerRunId: runId,
+              generation: this.generation,
+              target: safeTarget,
+              details: navResult.details || null,
+              evadeNavFailures: this._evadeNavFailures,
+            });
+          }
+        } else {
+          this._evadeNavFailures = 0;
         }
         if (!this.active || this.currentRunId !== runId) return;
         this._scheduleTick(100, runId);
@@ -2053,7 +2231,7 @@ class SurvivalController {
     }
 
     // 2. Arbitration: Active Shelter Completion / Dusk Preemption (10000 <= timeOfDay < 23000)
-    if (timeOfDay !== null && timeOfDay >= SHELTER_PREP_TIME && timeOfDay < DAWN_TIME && !isShelterGoal) {
+    if (timeOfDay !== null && timeOfDay >= SHELTER_PREP_TIME && timeOfDay < DAWN_TIME && !isShelterGoal && this.currentGoal !== 'wait_for_dawn') {
       const suspendedGoal = (this.currentGoal === 'observe_daylight') ? (this.primaryGoal || 'stone_pickaxe') : this.currentGoal;
       const frame = {
         goal: suspendedGoal,
@@ -2275,6 +2453,87 @@ class SurvivalController {
       ? (activeFoodTrigger.completionPredicate?.value || this.options.foodReserveNutrition || 10)
       : null;
 
+    // Stage 5 v1.9 — pre-dusk shelter-site viability. H5 v1.8
+    // waited from ~TOD 9479 at a spot with no valid shelter site
+    // within ring 12; at dusk every chosen site was 15+ blocks away
+    // through unreachable terrain and the run terminaled. While
+    // observing daylight with reserve in hand, check (throttled)
+    // that a valid site exists within a small radius; if not,
+    // relocate one water-safe leg during daylight while there is
+    // time to fix it. Bounded legs, none starting after TOD 9200,
+    // so shelter prep stays hard; a viable site is recorded and
+    // not re-checked every tick.
+    if (this.currentGoal === 'observe_daylight' && !this.milestones.nightSurvived &&
+        timeOfDay !== null && timeOfDay >= 7000 && timeOfDay < 9200 &&
+        currentExpendable >= 25 &&
+        (this._siteRelocateCount || 0) < 2 &&
+        (this._siteViabilityCheckedAtTod === null || timeOfDay - this._siteViabilityCheckedAtTod >= 1000)) {
+      this._siteViabilityCheckedAtTod = timeOfDay;
+      const diagnostics = {};
+      const site = findSafeShelterSite(this.bot, this.failureTracker, 8, diagnostics);
+      this.telemetry?.emit({
+        event: 'controller_shelter_site_viability',
+        controllerRunId: runId,
+        generation: this.generation,
+        viable: Boolean(site),
+        center: site?.center || null,
+        timeOfDay,
+        diagnostics,
+      });
+      if (!site && this.primitives?.navigator && this.bot?.entity?.position) {
+        const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
+        const pos = this.bot.entity.position;
+        for (let i = 0; i < 4; i++) {
+          const d = headings[((this._siteRelocateCount || 0) + i) % 4];
+          const target = {
+            x: Math.floor(pos.x) + d.x * 24 + 0.5,
+            y: Math.floor(pos.y),
+            z: Math.floor(pos.z) + d.z * 24 + 0.5,
+          };
+          if (destinationWaterState(this.bot, target.x, target.z, pos.y) === 'water') continue;
+          this._siteRelocateCount = (this._siteRelocateCount || 0) + 1;
+          this._siteViabilityCheckedAtTod = null; // re-check on arrival
+          this.telemetry?.emit({
+            event: 'controller_shelter_site_relocate',
+            controllerRunId: runId,
+            generation: this.generation,
+            attempt: this._siteRelocateCount,
+            target,
+            heading: d,
+            timeOfDay,
+          });
+          let navResult = null;
+          try {
+            if (this.primitives.navigator.goto) {
+              navResult = await this.primitives.navigator.goto(
+                { x: target.x, y: target.y, z: target.z, range: 2 }, 30000);
+            } else if (this.primitives.navigator.navigate) {
+              navResult = await this.primitives.navigator.navigate(target.x, target.y, target.z, 2, 30000);
+            }
+          } catch (err) {
+            this.telemetry?.emit({
+              event: 'controller_warning',
+              controllerRunId: runId,
+              warning: 'shelter_site_relocate_failed',
+              error: err.message,
+            });
+          }
+          if (navResult && navResult.outcome !== 'success') {
+            this.telemetry?.emit({
+              event: 'controller_warning',
+              controllerRunId: runId,
+              warning: 'shelter_site_relocate_failed',
+              reason: navResult.reason || null,
+              details: navResult.details || null,
+            });
+          }
+          if (!this.active || this.currentRunId !== runId) return;
+          this._scheduleTick(0, runId);
+          return;
+        }
+      }
+    }
+
     // 7. Plan Next Action
     const plan = GoalPlanner.planNextAction({
       bot: this.bot,
@@ -2286,6 +2545,25 @@ class SurvivalController {
 
     // 7A. Terminal: Goal Completed
     if (plan.status === 'completed') {
+      if (this.currentGoal === 'wait_for_dawn') {
+        // Stage 5 v1.9 — dawn reached on the recovery ladder's last
+        // rung: resume daytime progression instead of terminal
+        // observing (the H4/H5 v1.8 shape).
+        if (timeOfDay !== null && (timeOfDay >= DAWN_TIME || timeOfDay < 1000)) {
+          this._recordMilestone('night_survived', runId);
+        }
+        this.currentGoal = this.primaryGoal || 'stone_pickaxe';
+        this.telemetry?.emit({
+          event: 'controller_state_transition',
+          controllerRunId: runId,
+          generation: this.generation,
+          from: 'wait_for_dawn',
+          to: this.currentGoal,
+        });
+        this._scheduleTick(0, runId);
+        return;
+      }
+
       if (this.currentGoal === 'build_shelter') {
         this.shelterSafetyClaim = true;
         this._recordMilestone('shelter_enclosed', runId);
@@ -2476,6 +2754,7 @@ class SurvivalController {
                 generation: this.generation,
                 reason: 'periodic_audit_failed',
                 audit,
+                nearestHostile: this._nearestHostileTelemetry(),
               });
               this._handleShelterBreach(audit.missingCoordinates?.[0], 'periodic_audit_failed', runId);
               return;
