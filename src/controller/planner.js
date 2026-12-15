@@ -441,6 +441,39 @@ function findFoodAnimal(bot, failureTracker, maxDistance = 16) {
 
 
 /**
+ * Stage 5 v1.7 — does this stone block have a DRY place to stand while
+ * mining it? The pre-v1.7 filter checked the stone block itself
+ * (fluid within 2, exposed face) but never the approach/standing
+ * cells, so S2 v1.6's chosen stone site repeatedly put the bot in
+ * deep water: three drowning escapes at the same site, two deaths,
+ * inventory lost twice. A stone is only a work site if some adjacent
+ * column offers solid dry footing with dry body/head space at a
+ * reachable feet level (one below, level with, or one above the
+ * stone). General rule — any shoreline/pond stone on any seed.
+ *
+ * @param {import('mineflayer').Bot} bot
+ * @param {{x:number,y:number,z:number}} pos - stone block position
+ * @returns {boolean}
+ */
+function hasDryStandingCell(bot, pos) {
+  if (!bot?.blockAt || !pos) return false;
+  const isFluid = (b) => b && ['water', 'flowing_water', 'lava', 'flowing_lava'].includes(b.name);
+  const offsets = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  for (const [ox, oz] of offsets) {
+    for (const feetY of [pos.y - 1, pos.y, pos.y + 1]) {
+      const floor = bot.blockAt(new Vec3(pos.x + ox, feetY - 1, pos.z + oz));
+      const body = bot.blockAt(new Vec3(pos.x + ox, feetY, pos.z + oz));
+      const head = bot.blockAt(new Vec3(pos.x + ox, feetY + 1, pos.z + oz));
+      if (!floor || floor.boundingBox !== 'block' || isFluid(floor)) continue;
+      if (!body || body.boundingBox === 'block' || isFluid(body)) continue;
+      if (!head || head.boundingBox === 'block' || isFluid(head)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
  * Searches for safe, exposed stone blocks (adjacent to air, not under feet, no gravity hazards overhead).
  *
  * @param {import('mineflayer').Bot} bot
@@ -474,6 +507,11 @@ function findExposedStone(bot, failureTracker, maxDistance = 32) {
 
       // Must not expose fluid or be near water/lava
       if (willExposeFluid(bot, b.position) || isNearFluid(bot, b.position, 2)) return false;
+
+      // Stage 5 v1.7 — must have a dry standing/approach cell (see
+      // hasDryStandingCell; S2 v1.6 drowned twice at a water stone
+      // site the block-only filter had passed).
+      if (!hasDryStandingCell(bot, b.position)) return false;
 
       // Must not have hostile mobs near the stone target
       if (hasHostileThreatNearby(bot, 8.0, b.position)) return false;
@@ -1427,6 +1465,54 @@ class GoalPlanner {
             const tod = bot?.time?.timeOfDay ?? 0;
             const digKey = FailureTracker.makeKey('dig_staircase', 'stone');
             const reserveMet = getExpendableBuildingBlocks(items) >= (targetReserve || 30);
+            // Stage 5 v1.7 — retry stone later the SAME day by
+            // relocating and re-searching, instead of the controller
+            // switching to observe_daylight until dusk. Diagnosis of
+            // v1.6: passing runs finish the chain by ~TOD 3100; any
+            // slip past ~TOD 6000 was terminal because a blocked
+            // stone goal waited for dusk (S1 switched at TOD 6819
+            // with ~145 awaiting_dusk intents after it; S3 at 8979).
+            // "No exposed stone within 64 blocks of HERE" is a
+            // statement about this spot, not the world — attempt-1
+            // S1 passed on the same seed from a luckier standing
+            // spot. So when the reserve is already met (shelter not
+            // at risk) and it is still morning/midday, walk a leg in
+            // a fresh heading and search again. Budget is explicit:
+            // at most 3 legs of 48 blocks, each leg spends budget
+            // even if it fails to path, and no leg starts at/after
+            // TOD 9000 so the shelter-prep deadline (10000) stays
+            // hard — a 45 s leg is ~900 ticks of daylight. Headings
+            // rotate through all four; no heading is seed geography.
+            // Only when relocation is exhausted does the dig below
+            // (slower, never yet observed succeeding live) get tried.
+            if (reserveMet && bot?.entity?.position && (tod < 9000 || tod >= DAWN_TIME)) {
+              if (tod >= DAWN_TIME && !bot._stoneRelocateDawnReset) {
+                bot._stoneRelocateAttempts = 0;
+                bot._stoneRelocateDawnReset = true;
+              }
+              const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
+              while ((bot._stoneRelocateAttempts || 0) < 3) {
+                const attempt = bot._stoneRelocateAttempts || 0;
+                bot._stoneRelocateAttempts = attempt + 1;
+                const d = headings[attempt % 4];
+                const pos = bot.entity.position;
+                const target = {
+                  x: Math.floor(pos.x) + d.x * 48 + 0.5,
+                  y: Math.floor(pos.y),
+                  z: Math.floor(pos.z) + d.z * 48 + 0.5,
+                };
+                const targetKey = FailureTracker.makeKey('navigate', target);
+                if (failureTracker && failureTracker.isBlacklisted(targetKey)) continue;
+                return {
+                  status: 'action_required',
+                  action: 'navigate',
+                  args: [target.x, target.y, target.z, 2, 45000],
+                  reason: 'relocate_for_stone',
+                  details: { attempt: attempt + 1, heading: d, target, timeOfDay: tod },
+                  targetKey,
+                };
+              }
+            }
             if (reserveMet && (tod < 8000 || tod >= DAWN_TIME) && failureTracker &&
                 !failureTracker.isOnCooldown(digKey) && !failureTracker.isBlacklisted(digKey)) {
               return {
@@ -1445,6 +1531,9 @@ class GoalPlanner {
             };
           }
           stonePos = block.position;
+          // Stone found: the relocation budget is for THIS search
+          // episode, not the whole run (v1.7 fix 1).
+          if (bot) bot._stoneRelocateAttempts = 0;
         }
 
         const targetKey = FailureTracker.makeKey('gather', stonePos || 'stone');
@@ -1885,6 +1974,41 @@ class GoalPlanner {
       }
 
       const targetKey = FailureTracker.makeKey('gather', targetPos || targetLog);
+      // Stage 5 v1.7 — wood found beyond gather range: navigate to it
+      // FIRST, then gather on a later tick. S3 v1.6: the spiral found
+      // one log ~68 blocks away, the gather was dispatched with
+      // maxDistance 48 (hardcoded below, while the search passes look
+      // to 128), it failed could_not_reach_block, the explore budget
+      // expired and the day was written off — the log was never
+      // actually gathered. Search range and gather range must agree:
+      // a found log is a destination, not an instant gather. A
+      // blacklisted navigate target returns blocked instead of
+      // re-issuing (same rule as the v1.4 table fallback).
+      if (!simulatedState && targetPos && bot?.entity?.position) {
+        const distToLog = Math.hypot(
+          targetPos.x - bot.entity.position.x,
+          targetPos.z - bot.entity.position.z,
+        );
+        if (distToLog > 48) {
+          const navKey = FailureTracker.makeKey('navigate', targetPos);
+          if (failureTracker && failureTracker.isBlacklisted(navKey)) {
+            return {
+              status: 'blocked',
+              reason: 'no_accessible_log_found',
+              message: 'Found log is beyond gather range and the navigate to it is blacklisted.',
+            };
+          }
+          return {
+            status: 'action_required',
+            action: 'navigate',
+            args: [targetPos.x + 0.5, targetPos.y, targetPos.z + 0.5, 2,
+              Math.min(120000, Math.ceil(distToLog / 4 * 1500) + 15000)],
+            reason: 'navigate_to_found_wood',
+            details: { target: targetPos, distance: Math.round(distToLog) },
+            targetKey: navKey,
+          };
+        }
+      }
       // Far trees (Pass 4, up to 128 blocks) need a longer walk: scale the
       // gather timeout with distance so the approach itself does not time
       // out — a 30 s cap on a 100-block walk would fail every time and the
@@ -2193,6 +2317,7 @@ module.exports = {
   findNearbyCraftingTable,
   findTablePlacementSite,
   findExposedStone,
+  hasDryStandingCell,
   findHarvestableCrop,
   findFoodAnimal,
   SAFE_FOODS,

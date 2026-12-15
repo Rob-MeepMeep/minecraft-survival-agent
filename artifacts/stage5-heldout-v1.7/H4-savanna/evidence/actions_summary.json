@@ -1,0 +1,17 @@
+{
+  "totalAttempted": 639,
+  "succeeded": 2,
+  "failed": 637,
+  "actions": {
+    "gather": 34,
+    "navigate": 605
+  },
+  "failures": {
+    "gather:unsafe_pit_hazard": 4,
+    "gather:drop_not_collected": 4,
+    "gather:cannot_dig_block": 5,
+    "gather:could_not_reach_block": 19,
+    "navigate:No path to the goal!": 566,
+    "navigate:destination_distance_exceeded": 39
+  }
+}

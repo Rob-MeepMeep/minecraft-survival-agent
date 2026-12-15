@@ -37,11 +37,12 @@ function createMockBot(overrides = {}) {
         stone_pickaxe: { id: 274, name: 'stone_pickaxe' },
       },
     },
-    blockAt: overrides.blockAt || ((pos) => ({
-      name: 'air',
-      position: new Vec3(pos.x, pos.y, pos.z),
-      boundingBox: 'empty',
-    })),
+    // Stage 5 v1.7 — mock world has ground (dirt at y<=63): the
+    // dry-standing-cell stone filter correctly rejects stone with
+    // no floor anywhere near it, which an all-air mock modelled.
+    blockAt: overrides.blockAt || ((pos) => (pos.y <= 63
+      ? { name: 'dirt', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' }
+      : { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' })),
     findBlock: overrides.findBlock || (() => null),
     time: overrides.time || { timeOfDay: 1000, day: 1 },
     health: overrides.health ?? 20,
@@ -140,6 +141,7 @@ test('findExposedStone — ignores blocks directly under feet or beneath gravity
       if (blocksMap[key]) {
         return { ...blocksMap[key], position: new Vec3(pos.x, pos.y, pos.z) };
       }
+      if (pos.y <= 63) return { name: 'dirt', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' };
       return { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' };
     },
     findBlock: ({ matching, useExtraInfo }) => {
@@ -236,7 +238,9 @@ test('GoalPlanner — recovery: skips stone coordinate on cooldown and selects n
   const bot = createMockBot({
     heldItem: { name: 'wooden_pickaxe' },
     items: [{ name: 'wooden_pickaxe', count: 1 }],
-    blockAt: () => ({ name: 'air', boundingBox: 'empty' }),
+    blockAt: (pos) => (pos.y <= 63
+      ? { name: 'dirt', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' }
+      : { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' }),
     findBlock: ({ useExtraInfo }) => {
       const candidates = [
         { name: 'stone', position: badStonePos },

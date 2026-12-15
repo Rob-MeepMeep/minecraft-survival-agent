@@ -610,3 +610,71 @@ field. Evidence in `artifacts/stage5-heldout-v1.6/`.
    the shelter sequence does not complete there (H2).
 4. Re-run matrix + held-out on the same seeds/gates/bar; keep
    held-out seeds frozen and untuned. No gate changes, no cap raise.
+
+## Stage 5 v1.7 appendix — 14-15 Dec 2026
+
+Scope approved by Rob 14 Dec ~20:42 GMT: the six tool-progression
+fixes from the read-only diagnosis. General mechanisms only; held-out
+seeds frozen, measurement only. Same five matrix seeds, same 15
+gates, same >=4/5 bar. Action cap NOT raised. Tests 324/324
+(11 new), check clean. Local fixes commit 0694522.
+
+Fixes: (1) stone relocation retry (max 3x48-block legs, none starting
+at/after TOD 9000); (2) dig fallback wider shell + per-block
+telemetry; (3) blocked sub-goal yielding with 60 s windows + stack
+resume audit; (4) dry standing-cell filter for stone sites,
+drowning-site cooldown, deep-water shore flee offsets; (5) gather
+instant-fail tripwire across targets + second drop-pickup attempt
+with telemetry; (6) navigate to found wood beyond gather range.
+
+### Matrix: 4/5 PASSED — bar met for the first time (67/75 gates)
+
+| Seed | Biome | Gates | Notes |
+|---|---|---:|---|
+| S1 | plains | 15/15 PASS | stone pickaxe TOD 2319 (v1.6: 14/15) |
+| S2 | forest | 15/15 PASS | stone pickaxe TOD 2399, no drowning (v1.6: 12/15) |
+| S3 | desert | 7/15 FAIL | wood found+gathered, wooden pickaxe TOD 8379, 2 relocation legs, second ended in water; drowning-escape/observe loop, failed_unsafe, died, no shelter (v1.6: 12/15) |
+| S4 | savanna | 15/15 PASS | stone pickaxe TOD 1659 (v1.6: 14/15) |
+| S5 | mountainous | 15/15 PASS | navigate_to_found_wood fired, stone pickaxe TOD 3039 |
+
+Gate total 67/75, same as v1.6, differently distributed: four clean
+passes and one desert collapse. Judge by totals + held-out, not the
+headline alone.
+
+### Stress tests: both passed
+
+Death recovery: died 64.2 s, respawned 64.7 s, 48 actions after,
+controller running (stress-death-1797288578964). Connection
+failure: disconnected 138.6 s, reconnected 201.2 s, 2 actions
+after, controller running (stress-disconnect-1797288859536).
+
+### Held-out: 2/5, 58/75 gates (v1.6: 2/5, 62/75)
+
+| Seed | Biome | Gates | Notes |
+|---|---|---:|---|
+| H1 | plains | 15/15 PASS | was 13/15 |
+| H2 | forest | 8/15 FAIL | wooden pickaxe only; tripwire fired once (no 300-intent burn); no reserve/shelter sequence (was 7/15) |
+| H3 | desert | 14/15 FAIL | only Tool Progression; wood navigated to and gathered, 6 relocation legs, dig fired once and was damage-preempted, no stone pickaxe; sheltered, survived (was 12/15) |
+| H4 | savanna | 6/15 FAIL | tripwire fired 5x, gather failures from spawn, observe_daylight with nothing, died (was 15/15) |
+| H5 | mountainous | 15/15 PASS | held |
+
+Honest reading: the matrix bar is met, but held-out gates fell
+62 -> 58 and H4 regressed hard, so general reliability is NOT yet
+established. Forest remains weakest. The dig fallback has still
+never succeeded live (fired once, H3, damage-preempted before any
+cobblestone). Relocation fired in S3/H3; in S3 it ended in water
+and the observe/drowning loop that followed is the clearest new
+failure shape. Blocked-food yielding fired once (S1). Tripwire
+fired in H2/H3/H4 and stopped intent-burning, but H4 shows breaking
+out to observe_daylight with no reserve is not survival.
+
+Environment: two VM restarts killed runs mid-flight (matrix S3
+~21:36 UTC, held-out H2 ~23:44 UTC); both re-run cleanly on the
+same commit, partial attempts not counted. Telemetry/transcript
+.gz evidence stays local (connector is text-only).
+
+v1.8 proposals (NOT agreed): water-safe relocation/explore
+destinations and dry-land recovery from observe_daylight; tripwire
+breakout must not strand the bot observing with no reserve;
+forest reserve/shelter sequencing after wooden pickaxe; decide
+whether the dig fallback earns its keep.

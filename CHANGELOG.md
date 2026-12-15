@@ -3,6 +3,52 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v1.7 — 14-15 Dec 2026
+
+- Scope approved by Rob 14 Dec ~20:42 GMT: the six tool-progression
+  fixes from the read-only diagnosis. General mechanisms only, no
+  seed-tailoring or overengineering; held-out seeds frozen,
+  measurement only. Same five matrix seeds, same 15 gates, same
+  >=4/5 bar. Action cap NOT raised.
+- Bot fixes, all with WHY comments citing run evidence:
+  1. Retry stone later the same day: no exposed stone + reserve met
+     + morning/midday relocates (max 3 legs of 48 blocks, rotating
+     headings, no leg starts at/after TOD 9000 so shelter prep at
+     10000 stays hard) and re-searches, instead of observe_daylight
+     until dusk (S1 v1.6 switched at TOD 6819; S3 at 8979).
+  2. Dig fallback: wider stone shell (dx/dz -2..2), cobble-yielding
+     variants (stone/cobblestone), per-block dig telemetry
+     (dugBlockTypes, candidates seen/mined, start/end Y) returned
+     on every exit (S1 v1.6 depth 18, gained 0, no record why).
+  3. Blocked sub-goal yielding: any blocked acquire_food yields to
+     the goal below with a 60 s yield window (S4 v1.6 blocked on
+     raw chicken 377x, stone_pickaxe buried, never crafted planks);
+     blocked reserve yields too when there is time slack; stack
+     resume paths audited with tests.
+  4. Stone-site safety: findExposedStone requires a dry
+     standing/approach cell; a drowning escape cools down the exact
+     gather site + column for 10 minutes (S2 v1.6 drowned twice at
+     the same site); deep-water flee destination search looks up
+     (+2/+3) for shore.
+  5. Gather tripwire generalised: 5 consecutive instant-fail
+     gathers across targets break out to reserve/shelter sequencing
+     (H2 held-out forest: 300 intents in place); drop collection
+     gets a bounded second pickup attempt + drop telemetry
+     (H2 drop_not_collected x5 at the trunk column).
+  6. Wood found beyond gather range is navigated to first
+     (S3 v1.6 log at ~68 blocks, gather capped at 48, never
+     gathered).
+- Tests 324/324 (11 new in test/v1_7_fixes.test.js), check clean.
+- Result: MATRIX 4/5 — >=4/5 bar met for the first time, 67/75
+  gates (S1/S2/S4/S5 15/15; S3 desert 7/15, relocation ended in
+  water, died, no shelter). Both stress tests passed (48 actions
+  after death, 2 after reconnect). Held-out 2/5, 58/75 (H1/H5
+  15/15, H3 14/15, H2 8/15, H4 6/15) — down from 62/75, so
+  general reliability not yet established. Dig fallback fired
+  once live (H3), damage-preempted, still never succeeded live.
+  Two VM restarts killed S3/H2 mid-flight; re-run same commit.
+- Pushed to main as [to be added]
+
 ## Stage 5 v1.6 — 14 Dec 2026
 
 - Scope approved by Rob 14 Dec after his generalisation question
@@ -59,10 +105,15 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   sequence), desert 12/15, savanna 15/15, mountainous 15/15.
   Comparable to the matrix: not seed memorisation, not yet general
   reliability. Forest weakest on both sets.
-- Pushed to main as [to be added] (text files; telemetry/transcript
+- Pushed to main as `73bf3ccddc92ac2cc15a4bf0af1e25f146191cdb`
+  (2026-12-14 ~15:54 UTC, 449 text files; telemetry/transcript
   `.gz` stay local — connector takes UTF-8 only). The pushed
   snapshot's own copy of this file says "to be added" for the SHA
-  line, filled in locally afterwards, as before.
+  line, filled in locally afterwards, as before. Verified by
+  reading back: list_commits shows the new head and
+  STAGE_5_REPORT.md at that head contains the v1.6 appendix. The
+  first push attempt's approval card expired unanswered (~15:10
+  UTC); the retry landed once Rob confirmed he was present.
 
 ## Stage 5 v1.5 — 13 Dec 2026
 

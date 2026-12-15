@@ -212,6 +212,11 @@ test('v1.5 — no exposed stone + reserve met + morning digs a staircase (S3 des
     findBlock: () => null,
     time: { timeOfDay: 2000, age: 2000 },
   });
+  // Stage 5 v1.7 — relocation/re-search now comes first (S1 v1.6:
+  // blocked stone observed until dusk; the dig has never been
+  // observed succeeding live). The dig is still reached the same
+  // morning once the 3 relocation legs are spent.
+  bot._stoneRelocateAttempts = 3;
   const plan = GoalPlanner.planNextAction({ bot, goal: 'stone_pickaxe', failureTracker: new FailureTracker() });
   assert.equal(plan.action, 'dig_staircase');
   assert.equal(plan.reason, 'dig_staircase_for_stone');

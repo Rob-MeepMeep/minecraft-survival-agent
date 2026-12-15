@@ -1050,6 +1050,51 @@ function createGatherer(bot, actionManager) {
         await new Promise(r => setTimeout(r, 100));
       }
 
+      // Stage 5 v1.7 — second pickup attempt before declaring
+      // drop_not_collected. H2 held-out forest broke trunk logs
+      // (finalBlock=air) but collected nothing five times standing
+      // at the trunk column: the drop can land at the bot's feet /
+      // inside the column it is standing in, where the first
+      // GoalNear(0.8) is already satisfied without the item ever
+      // entering pickup range, or the tracked entity was filtered
+      // out by attribution. Step to an adjacent cell and back to
+      // the drop centre, then poll again. Bounded (two short
+      // gotos, each raced against 3 s) and only when the first
+      // attempt collected nothing. Whether H2 was positioning or
+      // collection radius is unproven — the drop telemetry in
+      // baseDetails below exists so the next occurrence is
+      // diagnosable either way.
+      {
+        const invNow = getInventoryCounts(bot);
+        const { matchedAcquisitions: matchedNow } = computeAttribution(
+          computeInventoryDelta(invBeforeDig, invNow), expectedDrops);
+        const finalNow = bot.blockAt ? bot.blockAt(new Vec3(blockPos.x, blockPos.y, blockPos.z)) : null;
+        if (matchedNow.length === 0 && expectedDrops.length > 0 &&
+            (!finalNow || finalNow.name === 'air') && !signal.aborted) {
+          const botPosNow = bot.entity?.position;
+          const stepAside = botPosNow
+            ? new Vec3(Math.floor(botPosNow.x) + 1.5, botPosNow.y, Math.floor(botPosNow.z) + 0.5)
+            : null;
+          for (const dest of [stepAside, blockCenter]) {
+            if (!dest || signal.aborted) continue;
+            try {
+              await Promise.race([
+                bot.pathfinder.goto(new goals.GoalNear(dest.x, dest.y, dest.z, 0.5)),
+                new Promise(r => setTimeout(r, 3000)),
+              ]);
+            } catch { /* pickup attempt is best-effort */ }
+          }
+          const retryStart = Date.now();
+          while (Date.now() - retryStart < 1500) {
+            const curInv = getInventoryCounts(bot);
+            const { matchedAcquisitions } = computeAttribution(
+              computeInventoryDelta(invBeforeDig, curInv), expectedDrops);
+            if (matchedAcquisitions.length > 0) break;
+            await new Promise(r => setTimeout(r, 100));
+          }
+        }
+      }
+
       // 7. Verify post-dig block state
       const finalBlock = bot.blockAt ? bot.blockAt(new Vec3(blockPos.x, blockPos.y, blockPos.z)) : null;
       const finalBlockState = finalBlock ? finalBlock.name : 'air';
@@ -1111,6 +1156,17 @@ function createGatherer(bot, actionManager) {
         block: blockName,
         finalBlockState,
         expectedDrops,
+        // Stage 5 v1.7 — drop telemetry (H2: five drop_not_collected
+        // with no record of where the drop entity was, so positioning
+        // vs collection-radius could not be settled from evidence).
+        dropCandidateCount: rankedCandidates.length,
+        nearestDropDistance: rankedCandidates.length > 0
+          ? Math.round(rankedCandidates[0].dist * 100) / 100 : null,
+        botPositionAtCollect: bot.entity?.position ? {
+          x: Math.round(bot.entity.position.x * 100) / 100,
+          y: Math.round(bot.entity.position.y * 100) / 100,
+          z: Math.round(bot.entity.position.z * 100) / 100,
+        } : null,
         baselineInventory: invBaseline,
         matchedAcquisitions,
         unrelatedAcquisitions,
@@ -1266,6 +1322,26 @@ function createGatherer(bot, actionManager) {
       const startCobble = cobbleCount();
       const stairColumns = [{ x: startPos.x, y: startPos.y, z: startPos.z }];
       let failureReason = null;
+      // Stage 5 v1.7 — dig telemetry. S1 v1.6's dig reached depth 18
+      // with 0 cobblestone in 7.8 s and the record could not say
+      // why: no per-block dig record existed, so "dug through
+      // dirt/non-stone" vs "never actually descended" was inference.
+      // Every cell dug, every stone candidate seen/mined, and the
+      // actual start/end Y are now returned in details, success or
+      // failure, so the next dig failure is diagnosable from the
+      // result alone.
+      const dugBlockTypes = {};
+      let stoneCandidatesSeen = 0;
+      let stoneBlocksMined = 0;
+      const digDetails = () => ({
+        gained: cobbleCount() - startCobble,
+        depth: stairColumns.length - 1,
+        startY: startPos.y,
+        endY: bot.entity?.position ? Math.floor(bot.entity.position.y) : null,
+        dugBlockTypes,
+        stoneCandidatesSeen,
+        stoneBlocksMined,
+      });
 
       const isFluid = (b) => b && FLUID_BLOCK_NAMES.has(b.name);
       const isSolid = (b) => b && b.boundingBox === 'block';
@@ -1282,7 +1358,9 @@ function createGatherer(bot, actionManager) {
           await equipTool(block);
           try {
             if (bot.canDigBlock && !bot.canDigBlock(block)) return false;
+            const dugName = block.name;
             await bot.dig(block);
+            dugBlockTypes[dugName] = (dugBlockTypes[dugName] || 0) + 1;
           } catch {
             return false;
           }
@@ -1295,14 +1373,37 @@ function createGatherer(bot, actionManager) {
         // Mine stone exposed around the current stair column until
         // enough cobblestone is held. Never dig the floor underfoot
         // or the step the bot needs to climb back on.
+        // Stage 5 v1.7 — wider shell, cobble-yielding variants. The
+        // old candidate set was 12 cells (cardinal neighbours at
+        // dy -1..1) matching only 'stone': a stair descending
+        // through dirt beside a stone layer could pass within a
+        // block of cobble-yielding rock and never see it (S1 v1.6:
+        // depth 18, gained 0). Scan the full dx/dz -2..2 shell at
+        // dy -1..1 (excluding the bot's own column and the adjacent
+        // floor cells the stair stands on), accept 'stone' and
+        // 'cobblestone' (both yield cobblestone with a pickaxe;
+        // granite/diorite/andesite yield themselves and are useless
+        // for the pickaxe recipe, so they stay excluded), nearest
+        // first. canDigBlock in digCell still gates actual reach.
         const pos = bot.entity.position.floored();
         const candidates = [];
-        for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[1,1,0],[-1,1,0],[0,1,1],[0,1,-1],[1,-1,0],[-1,-1,0],[0,-1,1],[0,-1,-1]]) {
-          const p = new Vec3(pos.x + dx, pos.y + dy, pos.z + dz);
-          const b = bot.blockAt(p);
-          if (b && b.name === 'stone') candidates.push(p);
+        for (let dx = -2; dx <= 2; dx++) {
+          for (let dz = -2; dz <= 2; dz++) {
+            if (dx === 0 && dz === 0) continue;
+            for (const dy of [-1, 0, 1]) {
+              if (dy === -1 && Math.max(Math.abs(dx), Math.abs(dz)) <= 1) continue;
+              const p = new Vec3(pos.x + dx, pos.y + dy, pos.z + dz);
+              const b = bot.blockAt(p);
+              if (b && (b.name === 'stone' || b.name === 'cobblestone')) {
+                candidates.push({ p, dist: Math.hypot(dx, dy, dz) });
+              }
+            }
+          }
         }
-        for (const p of candidates) {
+        candidates.sort((a, b) => a.dist - b.dist);
+        stoneCandidatesSeen += candidates.length;
+        const candidatePositions = candidates.map(c => c.p);
+        for (const p of candidatePositions) {
           if (cobbleCount() - startCobble >= needed) return true;
           if (signal.aborted) return false;
           const pick = (bot.inventory?.items() || []).find(i => i.name.endsWith('_pickaxe'));
@@ -1310,6 +1411,7 @@ function createGatherer(bot, actionManager) {
             try { await bot.equip(pick, 'hand'); } catch {}
           }
           if (await digCell(p)) {
+            stoneBlocksMined += 1;
             await sleep(300);
             // Walk onto the drop if it fell beside the stair.
             try {
@@ -1347,7 +1449,7 @@ function createGatherer(bot, actionManager) {
         if (isSolid(aheadFloor) && !isFluid(aheadFeet) && !isFluid(aheadHead)) { dir = d; break; }
       }
       if (!dir) {
-        return { outcome: 'failed', reason: 'no_safe_dig_direction' };
+        return { outcome: 'failed', reason: 'no_safe_dig_direction', details: digDetails() };
       }
 
       try {
@@ -1392,12 +1494,12 @@ function createGatherer(bot, actionManager) {
       const gained = cobbleCount() - startCobble;
       await climbBack();
       if (gained >= needed) {
-        return { outcome: 'success', reason: 'cobblestone_dug', details: { gained, depth: stairColumns.length - 1 } };
+        return { outcome: 'success', reason: 'cobblestone_dug', details: digDetails() };
       }
       return {
         outcome: 'failed',
         reason: failureReason || 'stone_not_reached',
-        details: { gained, depth: stairColumns.length - 1 },
+        details: digDetails(),
       };
     });
   }

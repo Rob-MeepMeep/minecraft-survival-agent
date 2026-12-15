@@ -316,7 +316,11 @@ function makeStoneBot({ stoneDistance, returnAt }) {
       },
     },
     entity: { position: new Vec3(0, 64, 0) },
-    blockAt: () => ({ name: 'air', boundingBox: 'empty' }),
+    // Stage 5 v1.7 — ground at y<=63 so the stone has a dry
+    // standing cell (all-air mock modelled stone floating in void).
+    blockAt: (pos) => (pos.y <= 63
+      ? { name: 'dirt', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'block' }
+      : { name: 'air', position: new Vec3(pos.x, pos.y, pos.z), boundingBox: 'empty' }),
     findBlock: ({ maxDistance, useExtraInfo }) => {
       if (maxDistance < returnAt) return null;
       const stone = { name: 'stone', position: stonePos };
@@ -411,9 +415,14 @@ test('v1.2 — stone blocked in daytime with reserve met waits for dusk instead 
     // to buried stone (S3 desert was capped at 14/15) instead of
     // waiting for dusk. The v1.2 intent still holds: no morning
     // shelter build (asserted below).
+    // Stage 5 v1.7 — relocation/re-search comes before the dig
+    // (S1 v1.6 blocked stone observed until dusk; dig never yet
+    // observed succeeding live), so the first intent is now a
+    // relocate navigate, still not a morning shelter build and
+    // still not observe-until-dusk.
     assert.equal(controller.currentGoal, 'stone_pickaxe');
-    assert.ok(events.some((e) => e.event === 'controller_intent' && e.action === 'dig_staircase'),
-      'Expected a staircase dig intent, not a morning shelter build');
+    assert.ok(events.some((e) => e.event === 'controller_intent' && e.reason === 'relocate_for_stone'),
+      'Expected a relocate-for-stone intent, not a morning shelter build');
     assert.ok(!events.some((e) => e.event === 'controller_goal_switched' && e.to === 'build_shelter'),
       'Must not switch to build_shelter in the morning');
   } finally {

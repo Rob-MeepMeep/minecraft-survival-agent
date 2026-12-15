@@ -1,0 +1,309 @@
+[10.3s] status_sample {"controllerActive":false,"controllerStatus":"idle"}
+[22:49:52.497] login  mc=1.21.11 protocol=774 requested=1.21.11
+[13.7s] spawn {"sessionId":1,"pos":{"x":0.5,"y":88,"z":3.5}}
+[13.7s] controller_start_attempt {"goal":"stone_pickaxe","rebuild":false}
+[22:49:52.681] controller_start  [controller-run-1] goal=stone_pickaxe dryRun=false gen=1
+[13.7s] controller_started {"status":"running"}
+[22:49:52.690] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[64.5,88,3.5,2,64000]
+[22:49:52.860] spawn  pos=(0.5, 88, 3.5) dim=overworld session=1
+[22:49:56.372] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[0.5,88,-60.5,2,64000]
+[22:49:56.372] action_start  [action-1] action=navigate target=(0.5, 88, -60.5) requestedRange=2 arrivalTolerance=0.5 timeout=64s
+[22:49:57.158] action_end  [action-1] action=navigate outcome=failed reason=destination_distance_exceeded duration=786ms finalPos=(0.5, 89.3, 3.4) dist=63.9 (requestedRange=2 tol=0.5 max=2.5)
+[22:50:02.916] controller_intent  [controller-run-1] step=1 action=navigate reason=explore_for_wood args=[-127.5,88,3.5,2,120000]
+[22:50:02.975] action_start  [action-2] action=navigate target=(-127.5, 88, 3.5) requestedRange=2 arrivalTolerance=0.5 timeout=120s
+[24.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-0.05392563645365861,"y":88,"z":3.437501424145413}}
+[22:50:03.685] snapshot  hp=20 food=20 pos=(-0.1, 88, 3.4)
+[35.2s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-14.7,"y":96,"z":4.052004108935123}}
+[22:50:14.161] snapshot  hp=20 food=20 pos=(-14.7, 96, 4.1)
+[45.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-36.348428484088224,"y":97,"z":0.7338752714224664}}
+[22:50:24.659] snapshot  hp=20 food=20 pos=(-36.3, 97, 0.7)
+[55.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-52.93737592629675,"y":90,"z":-1.333459091472837}}
+[22:50:34.665] snapshot  hp=20 food=20 pos=(-52.9, 90, -1.3)
+[22:50:39.463] controller_preemption  [controller-run-1] PREEMPTION reason=hostile_threat_nearby
+[22:50:39.479] action_end  [action-2] action=navigate outcome=cancelled reason=hostile_threat_nearby duration=36504ms finalPos=(-51.9, 89.3, -2.3) dist=n/a
+[22:50:39.584] controller_intent  [controller-run-1] step=1 action=navigate reason=evade_hostile_threat args=undefined
+[22:50:39.587] action_start  [action-3] action=navigate target=(-43.5, 89, -10.5) requestedRange=2 arrivalTolerance=0.5 timeout=6s
+[22:50:40.666] action_end  [action-3] action=navigate outcome=success reason=reached_destination duration=1079ms finalPos=(-43.7, 89, -8.5) dist=2 (requestedRange=2 tol=0.5 max=2.5)
+[22:50:40.770] controller_intent  [controller-run-1] step=1 action=navigate reason=evade_hostile_threat args=undefined
+[22:50:40.772] action_start  [action-4] action=navigate target=(-57.5, 87, -5.5) requestedRange=2 arrivalTolerance=0.5 timeout=6s
+[22:50:43.083] damage_received  hp=20 source=unknown
+[22:50:43.167] vital_change  hp=0 (-20) food=20 (+0)
+[22:50:43.169] death  Bot died; awaiting respawn. session=1
+[64.2s] death {"controllerStatus":"died","controllerActive":false}
+[22:50:43.183] action_end  [action-4] action=navigate outcome=cancelled reason=controller_died duration=2411ms finalPos=(-53.5, 90, -0.5) dist=n/a
+[22:50:43.258] controller_stop  [controller-run-1] stopped reason=died status=died
+[22:50:43.665] vital_change  hp=20 (+20) food=20 (+0)
+[22:50:43.666] controller_resumed
+[64.7s] spawn {"sessionId":2,"health":20,"pos":{"x":0.5,"y":88,"z":8.5}}
+[22:50:46.185] controller_intent  [controller-run-2] step=1 action=navigate reason=navigate_to_found_wood args=[-27.5,95,57.5,2,36096]
+[22:50:46.659] spawn  pos=(0.5, 88, 8.5) dim=overworld session=2
+[22:50:49.682] controller_intent  [controller-run-2] step=1 action=navigate reason=navigate_to_found_wood args=[-27.5,95,57.5,2,36096]
+[22:50:49.683] action_start  [action-5] action=navigate target=(-27.5, 95, 57.5) requestedRange=2 arrivalTolerance=0.5 timeout=36s
+[70.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":0.5,"y":88,"z":8.5}}
+[22:50:56.660] snapshot  hp=20 food=20 pos=(-23.5, 104, 28)
+[80.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-24.8241097382986,"y":94,"z":57.43168044747278}}
+[22:50:59.765] action_end  [action-5] action=navigate outcome=success reason=reached_destination duration=10082ms finalPos=(-26.3, 94, 57.5) dist=1.5 (requestedRange=2 tol=0.5 max=2.5)
+[22:51:00.091] controller_intent  [controller-run-2] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":95,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[22:51:00.094] action_start  [action-6] action=gather block=oak_log pos=(-28, 95, 57) expected=[oak_log] timeout=30s
+[22:51:06.680] snapshot  hp=20 food=20 pos=(-26.3, 94, 57.5)
+[90.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-26.31483911780894,"y":94,"z":57.50733926165354}}
+[22:51:10.276] action_end  [action-6] action=gather outcome=failed reason=drop_not_collected duration=10183ms matched=[none] finalBlock=air finalPos=(-26.3, 94, 57.5)
+[22:51:10.436] controller_intent  [controller-run-2] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":96,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[22:51:10.436] action_start  [action-7] action=gather block=oak_log pos=(-28, 96, 57) expected=[oak_log] timeout=30s
+[22:51:14.071] action_end  [action-7] action=gather outcome=success reason=gathered_item duration=3635ms matched=[oak_log:+1] finalBlock=air finalPos=(-26.3, 94, 57.5)
+[22:51:14.111] inventory_change  trigger=player_collect items=[oak_log:1]
+[22:51:14.231] controller_intent  [controller-run-2] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":97,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[22:51:14.232] action_start  [action-8] action=gather block=oak_log pos=(-28, 97, 57) expected=[oak_log] timeout=30s
+[22:51:16.680] snapshot  hp=20 food=20 pos=(-26.8, 98.3, 54.9)
+[22:51:16.843] action_end  [action-8] action=gather outcome=failed reason=unsafe_pit_hazard duration=2611ms matched=[none] finalPos=(-26.5, 98, 55.4)
+[22:51:17.032] controller_intent  [controller-run-2] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-28,"y":98,"z":57},{"maxDistance":48,"timeoutMs":30000}]
+[22:51:17.032] action_start  [action-9] action=gather block=oak_log pos=(-28, 98, 57) expected=[oak_log] timeout=30s
+[100.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-26.5,"y":98,"z":55.437694439497406}}
+[22:51:21.146] inventory_change  trigger=player_collect items=[oak_log:2]
+[22:51:25.556] action_end  [action-9] action=gather outcome=success reason=gathered_item duration=8524ms matched=[oak_log:+1] finalBlock=air finalPos=(-28.5, 98, 56.5)
+[22:51:26.258] controller_intent  [controller-run-2] step=1 action=gather reason=gather_logs_for_planks args=[{"x":-62,"y":117,"z":46},{"maxDistance":48,"timeoutMs":30000}]
+[22:51:26.259] action_start  [action-10] action=gather block=oak_log pos=(-62, 117, 46) expected=[oak_log] timeout=30s
+[22:51:26.681] snapshot  hp=20 food=20 pos=(-30.8, 99, 54.4)
+[110.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-40.29340147586055,"y":103,"z":53.518030146374485}}
+[22:51:36.682] snapshot  hp=20 food=20 pos=(-56.8, 115, 46.5)
+[120.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-59.5,"y":116,"z":46.51930968190783}}
+[22:51:41.068] inventory_change  trigger=player_collect items=[oak_log:3]
+[22:51:45.479] action_end  [action-10] action=gather outcome=success reason=gathered_item duration=19220ms matched=[oak_log:+1] finalBlock=air finalPos=(-60.3, 116, 46.5)
+[22:51:45.663] controller_intent  [controller-run-2] step=1 action=craft reason=craft_planks args=["oak_planks",1]
+[22:51:45.665] action_start  [action-11] action=craft item=oak_planks times=1 [2x2 grid] timeout=30s
+[22:51:46.171] action_end  [action-11] action=craft outcome=success reason=crafted_item duration=506ms yield=oak_planks:+4 consumed=[oak_log:1]
+[22:51:46.342] controller_intent  [controller-run-2] step=1 action=craft reason=craft_planks args=["oak_planks",1]
+[22:51:46.342] action_start  [action-12] action=craft item=oak_planks times=1 [2x2 grid] timeout=30s
+[22:51:46.683] snapshot  hp=20 food=20 pos=(-60.3, 116, 46.5)
+[22:51:46.821] action_end  [action-12] action=craft outcome=success reason=crafted_item duration=479ms yield=oak_planks:+4 consumed=[oak_log:1]
+[22:51:46.984] controller_intent  [controller-run-2] step=1 action=craft reason=craft_planks args=["oak_planks",1]
+[22:51:46.984] action_start  [action-13] action=craft item=oak_planks times=1 [2x2 grid] timeout=30s
+[22:51:47.472] action_end  [action-13] action=craft outcome=success reason=crafted_item duration=488ms yield=oak_planks:+4 consumed=[oak_log:1]
+[22:51:47.637] controller_intent  [controller-run-2] step=1 action=craft reason=craft_sticks args=["stick",1]
+[22:51:47.638] action_start  [action-14] action=craft item=stick times=1 [2x2 grid] timeout=30s
+[22:51:48.170] action_end  [action-14] action=craft outcome=success reason=crafted_item duration=532ms yield=stick:+4 consumed=[oak_planks:2]
+[22:51:48.337] controller_intent  [controller-run-2] step=1 action=craft reason=craft_crafting_table args=["crafting_table",1]
+[22:51:48.338] action_start  [action-15] action=craft item=crafting_table times=1 [2x2 grid] timeout=30s
+[22:51:48.970] action_end  [action-15] action=craft outcome=success reason=crafted_item duration=632ms yield=crafting_table:+1 consumed=[oak_planks:4]
+[22:51:49.134] controller_intent  [controller-run-2] step=1 action=place reason=place_crafting_table args=[-60,116,46,"crafting_table"]
+[22:51:49.135] action_start  [action-16] action=place block=crafting_table pos=(-60, 116, 46) timeout=15s
+[130.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-60.31480930949966,"y":116,"z":46.50863747768438}}
+[22:51:50.382] action_end  [action-16] action=place outcome=success reason=block_placed block=crafting_table pos=(-60, 116, 46) consumed=1 duration=1247ms
+[22:51:50.530] controller_intent  [controller-run-2] step=1 action=craft reason=craft_wooden_pickaxe args=["wooden_pickaxe",1]
+[22:51:50.531] action_start  [action-17] action=craft item=wooden_pickaxe times=1 [requires crafting_table] timeout=30s
+[22:51:51.320] action_end  [action-17] action=craft outcome=success reason=crafted_item duration=789ms yield=wooden_pickaxe:+1 consumed=[oak_planks:3, stick:2]
+[22:51:51.422] milestone_achieved
+[22:51:51.523] controller_intent  [controller-run-2] step=1 action=equip reason=equip_pickaxe_for_mining args=["wooden_pickaxe","hand"]
+[22:51:51.524] action_start  [action-18] action=equip item=wooden_pickaxe destination=hand
+[22:51:51.725] action_end  [action-18] action=equip outcome=success reason=item_equipped item=wooden_pickaxe dest=hand slot=36
+[22:51:51.998] controller_intent  [controller-run-2] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":-61,"y":115,"z":38},{"maxDistance":32,"timeoutMs":30000}]
+[22:51:51.998] action_start  [action-19] action=gather block=stone pos=(-61, 115, 38) expected=[cobblestone] timeout=30s
+[22:51:56.683] snapshot  hp=20 food=20 pos=(-60.5, 116, 39.4)
+[140.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"stone_pickaxe","health":20,"pos":{"x":-60.495026041600944,"y":115.23152379758702,"z":38.5}}
+[22:51:59.831] action_end  [action-19] action=gather outcome=success reason=gathered_item duration=7833ms matched=[cobblestone:+1] finalBlock=air finalPos=(-60.5, 115, 38.5)
+[22:51:59.836] inventory_change  trigger=player_collect items=[stick:2, oak_planks:3, wooden_pickaxe:1, cobblestone:1]
+[22:52:00.135] controller_intent  [controller-run-2] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":-62,"y":115,"z":38},{"maxDistance":32,"timeoutMs":30000}]
+[22:52:00.136] action_start  [action-20] action=gather block=stone pos=(-62, 115, 38) expected=[cobblestone] timeout=30s
+[22:52:02.348] action_end  [action-20] action=gather outcome=success reason=gathered_item duration=2212ms matched=[cobblestone:+1] finalBlock=air finalPos=(-61.3, 115, 38.5)
+[22:52:02.422] inventory_change  trigger=player_collect items=[stick:2, oak_planks:3, wooden_pickaxe:1, cobblestone:2]
+[22:52:02.597] controller_intent  [controller-run-2] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":-63,"y":115,"z":38},{"maxDistance":32,"timeoutMs":30000}]
+[22:52:02.598] action_start  [action-21] action=gather block=stone pos=(-63, 115, 38) expected=[cobblestone] timeout=30s
+[22:52:04.360] action_end  [action-21] action=gather outcome=success reason=gathered_item duration=1763ms matched=[cobblestone:+1] finalBlock=air finalPos=(-62.4, 115, 38.5)
+[22:52:04.373] inventory_change  trigger=player_collect items=[stick:2, oak_planks:3, wooden_pickaxe:1, cobblestone:3]
+[22:52:04.501] controller_intent  [controller-run-2] step=1 action=craft reason=craft_stone_pickaxe args=["stone_pickaxe",1]
+[22:52:04.501] action_start  [action-22] action=craft item=stone_pickaxe times=1 [requires crafting_table] timeout=30s
+[22:52:06.682] snapshot  hp=20 food=20 pos=(-59.6, 116.5, 43)
+[22:52:07.773] action_end  [action-22] action=craft outcome=success reason=crafted_item duration=3272ms yield=stone_pickaxe:+1 consumed=[cobblestone:3, stick:2]
+[22:52:07.873] milestone_achieved
+[22:52:07.903] controller_goal_completed  [controller-run-2] GOAL COMPLETED goal=stone_pickaxe actions=20
+[22:52:07.950] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":115,"z":44},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:07.950] action_start  [action-23] action=gather block=grass_block pos=(-61, 115, 44) expected=[dirt] timeout=20s
+[150.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-60.641867632017515,"y":115.92159999847412,"z":44.50000000000007}}
+[22:52:09.965] action_end  [action-23] action=gather outcome=success reason=gathered_item duration=2015ms matched=[dirt:+1] finalBlock=air finalPos=(-60.6, 115, 44.5)
+[22:52:09.972] inventory_change  trigger=player_collect items=[oak_planks:3, wooden_pickaxe:1, stone_pickaxe:1, dirt:1]
+[22:52:10.110] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":115,"z":45},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:10.110] action_start  [action-24] action=gather block=grass_block pos=(-61, 115, 45) expected=[dirt] timeout=20s
+[22:52:12.125] action_end  [action-24] action=gather outcome=success reason=gathered_item duration=2015ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 115, 45.3)
+[22:52:12.172] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:2, oak_planks:3]
+[22:52:12.271] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":115,"z":46},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:12.271] action_start  [action-25] action=gather block=grass_block pos=(-61, 115, 46) expected=[dirt] timeout=20s
+[22:52:13.783] action_end  [action-25] action=gather outcome=success reason=gathered_item duration=1512ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 115, 46.4)
+[22:52:13.821] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:3, oak_planks:3]
+[22:52:13.928] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":115,"z":47},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:13.928] action_start  [action-26] action=gather block=grass_block pos=(-61, 115, 47) expected=[dirt] timeout=20s
+[22:52:15.390] action_end  [action-26] action=gather outcome=success reason=gathered_item duration=1461ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 115, 47.5)
+[22:52:15.473] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:4, oak_planks:3]
+[22:52:15.535] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":115,"z":47},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:15.536] action_start  [action-27] action=gather block=grass_block pos=(-62, 115, 47) expected=[dirt] timeout=20s
+[22:52:16.683] snapshot  hp=20 food=20 pos=(-60.5, 115, 47.5)
+[22:52:17.553] action_end  [action-27] action=gather outcome=success reason=gathered_item duration=2017ms matched=[dirt:+1] finalBlock=air finalPos=(-61.3, 115, 47.5)
+[22:52:17.573] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:5, oak_planks:3]
+[22:52:17.696] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":116,"z":47},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:17.696] action_start  [action-28] action=gather block=grass_block pos=(-63, 116, 47) expected=[dirt] timeout=20s
+[22:52:19.163] action_end  [action-28] action=gather outcome=success reason=gathered_item duration=1467ms matched=[dirt:+1] finalBlock=air finalPos=(-62.5, 116, 47.5)
+[22:52:19.224] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:6, oak_planks:3]
+[22:52:19.304] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":116,"z":46},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:19.305] action_start  [action-29] action=gather block=grass_block pos=(-63, 116, 46) expected=[dirt] timeout=20s
+[160.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-62.5,"y":116,"z":47.50000000000011}}
+[22:52:21.269] action_end  [action-29] action=gather outcome=success reason=gathered_item duration=1964ms matched=[dirt:+1] finalBlock=air finalPos=(-62.5, 116, 46.7)
+[22:52:21.323] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:7, oak_planks:3]
+[22:52:21.409] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":116,"z":45},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:21.410] action_start  [action-30] action=gather block=grass_block pos=(-63, 116, 45) expected=[dirt] timeout=20s
+[22:52:22.925] action_end  [action-30] action=gather outcome=success reason=gathered_item duration=1514ms matched=[dirt:+1] finalBlock=air finalPos=(-62.5, 116, 45.6)
+[22:52:22.974] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:8, oak_planks:3]
+[22:52:23.067] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":116,"z":44},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:23.068] action_start  [action-31] action=gather block=grass_block pos=(-63, 116, 44) expected=[dirt] timeout=20s
+[22:52:24.530] action_end  [action-31] action=gather outcome=success reason=gathered_item duration=1462ms matched=[dirt:+1] finalBlock=air finalPos=(-62.5, 116, 44.5)
+[22:52:24.622] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:9, oak_planks:3]
+[22:52:24.671] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":116,"z":43},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:24.671] action_start  [action-32] action=gather block=grass_block pos=(-63, 116, 43) expected=[dirt] timeout=20s
+[22:52:26.140] action_end  [action-32] action=gather outcome=success reason=gathered_item duration=1469ms matched=[dirt:+1] finalBlock=air finalPos=(-62.5, 116, 43.7)
+[22:52:26.222] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:10, oak_planks:3]
+[22:52:26.281] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-63,"y":116,"z":42},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:26.281] action_start  [action-33] action=gather block=grass_block pos=(-63, 116, 42) expected=[dirt] timeout=20s
+[22:52:26.683] snapshot  hp=20 food=20 pos=(-62.5, 116, 43.7)
+[22:52:27.800] action_end  [action-33] action=gather outcome=success reason=gathered_item duration=1519ms matched=[dirt:+1] finalBlock=air finalPos=(-62.5, 116, 42.6)
+[22:52:27.823] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:11, oak_planks:3]
+[22:52:27.941] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":116,"z":42},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:27.942] action_start  [action-34] action=gather block=grass_block pos=(-62, 116, 42) expected=[dirt] timeout=20s
+[170.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-61.68926574728519,"y":116,"z":42.51997667354698}}
+[22:52:29.811] action_end  [action-34] action=gather outcome=success reason=gathered_item duration=1869ms matched=[dirt:+1] finalBlock=air finalPos=(-61.7, 116, 42.5)
+[22:52:29.873] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:12, oak_planks:3]
+[22:52:29.956] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":116,"z":41},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:29.956] action_start  [action-35] action=gather block=grass_block pos=(-62, 116, 41) expected=[dirt] timeout=20s
+[22:52:31.819] action_end  [action-35] action=gather outcome=success reason=gathered_item duration=1863ms matched=[dirt:+1] finalBlock=air finalPos=(-61.5, 116, 41.5)
+[22:52:31.871] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:13, oak_planks:3]
+[22:52:31.959] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":116,"z":40},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:31.959] action_start  [action-36] action=gather block=grass_block pos=(-62, 116, 40) expected=[dirt] timeout=20s
+[22:52:33.424] action_end  [action-36] action=gather outcome=success reason=gathered_item duration=1465ms matched=[dirt:+1] finalBlock=air finalPos=(-61.5, 116, 40.7)
+[22:52:33.522] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:14, oak_planks:3]
+[22:52:33.565] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":116,"z":40},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:33.565] action_start  [action-37] action=gather block=grass_block pos=(-61, 116, 40) expected=[dirt] timeout=20s
+[22:52:35.444] action_end  [action-37] action=gather outcome=success reason=gathered_item duration=1879ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 116, 40.5)
+[22:52:35.522] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:15, oak_planks:3]
+[22:52:35.585] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":116,"z":41},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:35.585] action_start  [action-38] action=gather block=grass_block pos=(-61, 116, 41) expected=[dirt] timeout=20s
+[22:52:36.683] snapshot  hp=20 food=20 pos=(-60.5, 116, 40.5)
+[22:52:37.606] action_end  [action-38] action=gather outcome=success reason=gathered_item duration=2021ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 116, 41.4)
+[22:52:37.680] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:16, oak_planks:3]
+[22:52:37.749] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":116,"z":42},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:37.749] action_start  [action-39] action=gather block=grass_block pos=(-61, 116, 42) expected=[dirt] timeout=20s
+[22:52:39.221] action_end  [action-39] action=gather outcome=success reason=gathered_item duration=1472ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 116, 42.5)
+[22:52:39.273] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:17, oak_planks:3]
+[22:52:39.362] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-61,"y":116,"z":43},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:39.362] action_start  [action-40] action=gather block=grass_block pos=(-61, 116, 43) expected=[dirt] timeout=20s
+[180.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-60.49999999999995,"y":116,"z":42.5}}
+[22:52:40.922] action_end  [action-40] action=gather outcome=success reason=gathered_item duration=1560ms matched=[dirt:+1] finalBlock=air finalPos=(-60.5, 116, 43.3)
+[22:52:40.922] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:18, oak_planks:3]
+[22:52:41.061] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":116,"z":43},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:41.061] action_start  [action-41] action=gather block=grass_block pos=(-62, 116, 43) expected=[dirt] timeout=20s
+[22:52:42.983] action_end  [action-41] action=gather outcome=success reason=gathered_item duration=1921ms matched=[dirt:+1] finalBlock=air finalPos=(-61.3, 116, 43.5)
+[22:52:43.073] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:19, oak_planks:3]
+[22:52:43.124] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":116,"z":44},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:43.124] action_start  [action-42] action=gather block=grass_block pos=(-62, 116, 44) expected=[dirt] timeout=20s
+[22:52:44.946] action_end  [action-42] action=gather outcome=success reason=gathered_item duration=1822ms matched=[dirt:+1] finalBlock=air finalPos=(-61.5, 116, 44.5)
+[22:52:45.023] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:20, oak_planks:3]
+[22:52:45.085] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-62,"y":116,"z":45},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:45.086] action_start  [action-43] action=gather block=grass_block pos=(-62, 116, 45) expected=[dirt] timeout=20s
+[22:52:46.553] action_end  [action-43] action=gather outcome=success reason=gathered_item duration=1467ms matched=[dirt:+1] finalBlock=air finalPos=(-61.5, 116, 45.3)
+[22:52:46.623] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:21, oak_planks:3]
+[22:52:46.695] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":115,"z":45},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:46.696] action_start  [action-44] action=gather block=grass_block pos=(-60, 115, 45) expected=[dirt] timeout=20s
+[22:52:46.700] snapshot  hp=20 food=20 pos=(-61.5, 116, 45.3)
+[22:52:48.712] action_end  [action-44] action=gather outcome=success reason=gathered_item duration=2017ms matched=[dirt:+1] finalBlock=air finalPos=(-59.7, 115, 45.6)
+[22:52:48.721] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:22, oak_planks:3]
+[22:52:48.851] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":115,"z":44},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:48.852] action_start  [action-45] action=gather block=grass_block pos=(-60, 115, 44) expected=[dirt] timeout=20s
+[190.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-59.69573999065809,"y":115,"z":45.59178161914392}}
+[22:52:50.673] action_end  [action-45] action=gather outcome=success reason=gathered_item duration=1821ms matched=[dirt:+1] finalBlock=air finalPos=(-59.6, 115, 44.5)
+[22:52:50.722] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:23, oak_planks:3]
+[22:52:50.821] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":115,"z":43},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:50.825] action_start  [action-46] action=gather block=grass_block pos=(-60, 115, 43) expected=[dirt] timeout=20s
+[22:52:52.285] action_end  [action-46] action=gather outcome=success reason=gathered_item duration=1461ms matched=[dirt:+1] finalBlock=air finalPos=(-59.5, 115, 43.7)
+[22:52:52.372] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:24, oak_planks:3]
+[22:52:52.443] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-60,"y":115,"z":42},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:52.444] action_start  [action-47] action=gather block=grass_block pos=(-60, 115, 42) expected=[dirt] timeout=20s
+[22:52:53.956] action_end  [action-47] action=gather outcome=success reason=gathered_item duration=1512ms matched=[dirt:+1] finalBlock=air finalPos=(-59.5, 115, 42.6)
+[22:52:53.972] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:25, oak_planks:3]
+[22:52:54.096] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":115,"z":42},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:54.096] action_start  [action-48] action=gather block=grass_block pos=(-59, 115, 42) expected=[dirt] timeout=20s
+[22:52:56.018] action_end  [action-48] action=gather outcome=success reason=gathered_item duration=1922ms matched=[dirt:+1] finalBlock=air finalPos=(-58.7, 115, 42.5)
+[22:52:56.072] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:26, oak_planks:3]
+[22:52:56.157] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":115,"z":43},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:56.158] action_start  [action-49] action=gather block=grass_block pos=(-59, 115, 43) expected=[dirt] timeout=20s
+[22:52:56.700] snapshot  hp=20 food=20 pos=(-58.7, 115, 42.5)
+[22:52:58.073] action_end  [action-49] action=gather outcome=success reason=gathered_item duration=1915ms matched=[dirt:+1] finalBlock=air finalPos=(-58.5, 115, 43.3)
+[22:52:58.172] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:27, oak_planks:3]
+[22:52:58.211] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":115,"z":44},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:58.211] action_start  [action-50] action=gather block=grass_block pos=(-59, 115, 44) expected=[dirt] timeout=20s
+[200.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"maintain_building_reserve","health":20,"pos":{"x":-58.51207791832205,"y":115,"z":44.401043863078236}}
+[22:52:59.782] action_end  [action-50] action=gather outcome=success reason=gathered_item duration=1571ms matched=[dirt:+1] finalBlock=air finalPos=(-58.5, 115, 44.4)
+[22:52:59.823] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:28, oak_planks:3]
+[22:52:59.924] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":114,"z":45},{"maxDistance":24,"timeoutMs":20000}]
+[22:52:59.925] action_start  [action-51] action=gather block=grass_block pos=(-59, 114, 45) expected=[dirt] timeout=20s
+[22:53:01.435] action_end  [action-51] action=gather outcome=success reason=gathered_item duration=1510ms matched=[dirt:+1] finalBlock=air finalPos=(-58.5, 114.5, 45.5)
+[22:53:01.473] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:29, oak_planks:3]
+[22:53:01.575] controller_intent  [controller-run-2] step=1 action=gather reason=gather_dirt_reserve args=[{"x":-59,"y":114,"z":46},{"maxDistance":24,"timeoutMs":20000}]
+[22:53:01.575] action_start  [action-52] action=gather block=grass_block pos=(-59, 114, 46) expected=[dirt] timeout=20s
+[22:53:03.545] action_end  [action-52] action=gather outcome=success reason=gathered_item duration=1970ms matched=[dirt:+1] finalBlock=air finalPos=(-58.5, 114, 46.5)
+[22:53:03.623] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, stone_pickaxe:1, dirt:30, oak_planks:3]
+[22:53:03.645] milestone_achieved
+[22:53:03.646] controller_goal_completed  [controller-run-2] GOAL COMPLETED goal=maintain_building_reserve actions=50
+[22:53:04.707] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:05.740] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:06.699] snapshot  hp=20 food=20 pos=(-58.5, 114, 46.5)
+[22:53:06.794] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:07.827] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:08.861] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[210.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"observe_daylight","health":20,"pos":{"x":-58.50147752671455,"y":114,"z":46.5}}
+[22:53:09.892] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:10.926] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:11.957] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:12.987] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:14.017] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:15.047] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:16.079] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:16.699] snapshot  hp=20 food=20 pos=(-58.5, 114, 46.5)
+[22:53:17.110] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:18.147] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:19.179] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[220.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"observe_daylight","health":20,"pos":{"x":-58.50147752671455,"y":114,"z":46.5}}
+[22:53:20.208] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:21.241] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:22.270] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:23.301] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:24.336] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:25.371] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:26.403] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:26.700] snapshot  hp=20 food=20 pos=(-58.5, 114, 46.5)
+[22:53:27.436] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:28.468] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:29.502] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[230.7s] status_sample {"controllerActive":true,"controllerStatus":"running","currentGoal":"observe_daylight","health":20,"pos":{"x":-58.50147752671455,"y":114,"z":46.5}}
+[22:53:30.535] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:31.568] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:32.657] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:33.696] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:34.732] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:35.774] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:36.700] snapshot  hp=20 food=20 pos=(-58.5, 114, 46.5)
+[22:53:36.860] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:37.896] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[22:53:38.932] controller_intent  [controller-run-2] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[240.3s] verdict {"mode":"death","observeSeconds":240,"runId":"stress-death-1797288578964","logPath":"/home/hatch/workspace/minecraft-survival-agent/runs/v1.7/stress-death.jsonl","deathAtSeconds":64.218,"respawnAtSeconds":64.705,"actionsBeforeDeath":4,"actionsAfterDeath":48,"controllerActiveAtEnd":true,"controllerStatusAtEnd":"running","passed":true,"summary":"PASS: bot died, respawned, and the controller resumed dispatching actions."}
+
+===== STRESS VERDICT =====
+{
+  "mode": "death",
+  "observeSeconds": 240,
+  "runId": "stress-death-1797288578964",
+  "logPath": "/home/hatch/workspace/minecraft-survival-agent/runs/v1.7/stress-death.jsonl",
+  "deathAtSeconds": 64.218,
+  "respawnAtSeconds": 64.705,
+  "actionsBeforeDeath": 4,
+  "actionsAfterDeath": 48,
+  "controllerActiveAtEnd": true,
+  "controllerStatusAtEnd": "running",
+  "passed": true,
+  "summary": "PASS: bot died, respawned, and the controller resumed dispatching actions."
+}

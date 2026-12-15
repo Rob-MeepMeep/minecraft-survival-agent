@@ -1,0 +1,17 @@
+{
+  "totalAttempted": 76,
+  "succeeded": 74,
+  "failed": 2,
+  "actions": {
+    "gather": 38,
+    "craft": 7,
+    "place": 26,
+    "equip": 1,
+    "navigate": 3,
+    "attack": 1
+  },
+  "failures": {
+    "navigate:Exceeded timeout of 20000ms": 1,
+    "attack:population_preservation_limit": 1
+  }
+}

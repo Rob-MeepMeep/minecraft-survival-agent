@@ -138,8 +138,14 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
 
   // Progressive angle offsets (including lateral escape vectors)
   const angleOffsets = [0, 0.44, -0.44, 0.87, -0.87, 1.3, -1.3, 1.74, -1.74, 2.18, -2.18, Math.PI];
-  // Vertical offsets covering natural jumpable inclines (0, +1) and descents (-1 to -3)
-  const verticalOffsets = [0, 1, -1, -2, -3];
+  // Vertical offsets covering natural jumpable inclines (0, +1) and descents (-1 to -3).
+  // Stage 5 v1.7 — also look UP (+2, +3) for shore: in deep water the
+  // bot's feet are well below bank level, so every candidate at
+  // dy <= +1 is still water footing and the picker returned null
+  // while the bot drowned (S2 v1.6 deep-water flee found no dry
+  // destination). A bank 2-3 blocks above swim level is a real
+  // escape; pathfinder swims/climbs to it.
+  const verticalOffsets = [0, 1, -1, 2, -2, 3, -3];
 
   // Stage 5 v1.5 — minimum flee distance is a floor, not a suggestion.
   // S4 v1.4 ping-ponged between four spots ~4 blocks apart for 1,197
@@ -354,6 +360,23 @@ class SurvivalController {
      * the same plan signature that never start an action. */
     this._lastDispatchedSignature = null;
     this._noProgressStreak = 0;
+    this._foodYieldUntil = 0;
+    this._reserveYieldUntil = 0;
+    this._instantGatherFailStreak = 0;
+    this._lastDispatchedPlan = null;
+
+    /** Stage 5 v1.7 — blocked sub-goal yielding: after acquire_food /
+     * maintain_building_reserve yields, arbitration must not re-push it
+     * on the very next tick (that loop is what buried stone_pickaxe in
+     * S4 v1.6). Yield windows are wall-clock ms. */
+    this._foodYieldUntil = 0;
+    this._reserveYieldUntil = 0;
+    /** Stage 5 v1.7 — consecutive instant-fail gathers across targets
+     * (H2 held-out forest: 300 instant-fail gather intents in place). */
+    this._instantGatherFailStreak = 0;
+    /** Stage 5 v1.7 — last dispatched plan, so a drowning escape can
+     * cool down the exact gather site that put the bot in the water. */
+    this._lastDispatchedPlan = null;
 
     /** Death-recovery state (Stage 5 v1.1): set on death, consumed on respawn. */
     this._diedAt = null;
@@ -607,6 +630,36 @@ class SurvivalController {
     const pos = this.bot.entity?.position;
     if (pos && (threats || []).some(t => (t.name || t.type) === 'creeper' && pos.distanceTo(t.position) <= 7)) return false;
     return true;
+  }
+
+  /**
+   * Stage 5 v1.7 — cool down the gather site that put the bot in the
+   * water. S2 v1.6: drowning escape worked once, the planner then
+   * re-sent the bot to the SAME water stone site, and it drowned.
+   * The site (exact target key + its column, both consulted by
+   * findExposedStone / findSafeBlock) is cooled down for 10 minutes
+   * — effectively the rest of the morning — so the next stone search
+   * picks somewhere else. General rule: a site that nearly drowned
+   * the bot is not retried today, whatever the biome.
+   */
+  _coolDownDrowningSite() {
+    const plan = this._lastDispatchedPlan;
+    if (!plan || plan.action !== 'gather') return;
+    if (plan.targetKey) {
+      this.failureTracker.recordFailure(plan.targetKey, 'drowning_escape_at_site', 600000);
+    }
+    const arg = plan.args?.[0];
+    if (arg && typeof arg.x === 'number' && typeof arg.z === 'number') {
+      const colKey = `gather:col:${Math.floor(arg.x)},${Math.floor(arg.z)}`;
+      this.failureTracker.recordFailure(colKey, 'drowning_escape_at_site', 600000);
+    }
+    this.telemetry?.emit({
+      event: 'controller_drowning_site_cooldown',
+      controllerRunId: this.currentRunId,
+      generation: this.generation,
+      targetKey: plan.targetKey || null,
+      reason: plan.reason || null,
+    });
   }
 
   /**
@@ -920,6 +973,10 @@ class SurvivalController {
     this.breachDetected = false;
     this._lastDispatchedSignature = null;
     this._noProgressStreak = 0;
+    this._foodYieldUntil = 0;
+    this._reserveYieldUntil = 0;
+    this._instantGatherFailStreak = 0;
+    this._lastDispatchedPlan = null;
     this._diedAt = null;
     this._wasActiveAtDeath = false;
     this._resumePending = false;
@@ -1092,6 +1149,10 @@ class SurvivalController {
     this.breachDetected = false;
     this._lastDispatchedSignature = null;
     this._noProgressStreak = 0;
+    this._foodYieldUntil = 0;
+    this._reserveYieldUntil = 0;
+    this._instantGatherFailStreak = 0;
+    this._lastDispatchedPlan = null;
     this._unsafeRecoveryAttempts = 0;
     this.goalStack = [];
     this._lastHealth = undefined;
@@ -1210,6 +1271,7 @@ class SurvivalController {
         this.currentGoal === 'wait_out_night' ||
         this.currentGoal === 'leave_shelter';
       if (!shelterGoal && this.currentGoal !== 'flee_threat') {
+        this._coolDownDrowningSite();
         if (this.actionManager?.isBusy) this.actionManager.cancel('drowning_escape');
         this.goalStack.push({
           goal: this.currentGoal,
@@ -1797,7 +1859,10 @@ class SurvivalController {
     const latestSafeStart = getLatestSafeGatherStart(items, targetReserve);
 
     if (timeOfDay !== null && timeOfDay < SHELTER_PREP_TIME && !isShelterGoal) {
-      if (currentExpendable < targetReserve && timeOfDay >= latestSafeStart && this.currentGoal !== 'maintain_building_reserve') {
+      // Stage 5 v1.7 — honour the reserve yield window (see 7C): a
+      // reserve goal that just yielded as blocked must not be
+      // re-pushed on the next tick, or the goal below it never plans.
+      if (currentExpendable < targetReserve && timeOfDay >= latestSafeStart && this.currentGoal !== 'maintain_building_reserve' && Date.now() >= (this._reserveYieldUntil || 0)) {
         const frame = {
           goal: this.currentGoal,
           args: [],
@@ -1847,7 +1912,7 @@ class SurvivalController {
         this._scheduleTick(0, runId);
         return;
       }
-    } else if (timeOfDay !== null && timeOfDay < SHELTER_PREP_TIME && timeOfDay < latestSafeStart && !isShelterGoal && this.currentGoal !== 'maintain_building_reserve') {
+    } else if (timeOfDay !== null && timeOfDay < SHELTER_PREP_TIME && timeOfDay < latestSafeStart && !isShelterGoal && this.currentGoal !== 'maintain_building_reserve' && Date.now() >= (this._foodYieldUntil || 0)) {
       const targetNutrition = this.options.foodReserveNutrition || 10;
       if (currentNutrition < targetNutrition) {
         const hasFoodSource =
@@ -1884,8 +1949,13 @@ class SurvivalController {
       }
     }
 
-    // Starvation without held food or food sources
-    if (snap.food !== null && snap.food <= this.options.criticalFood) {
+    // Starvation without held food or food sources.
+    // Stage 5 v1.7 — while a food yield window is active, fall
+    // through to planning the goal below instead of re-pushing
+    // acquire_food (or stopping starving_no_food) every tick: the
+    // food goal just proved blocked (e.g. only raw chicken, S4
+    // v1.6), and progression work is better than a blocked loop.
+    if (snap.food !== null && snap.food <= this.options.criticalFood && Date.now() >= (this._foodYieldUntil || 0)) {
       const hasFood = items.some(i => this.primitives?.eater?.isFood?.(i.name));
       if (!hasFood) {
         const isFoodGoalActive = this.currentGoal === 'acquire_food' ||
@@ -2116,7 +2186,7 @@ class SurvivalController {
           this._scheduleTick(0, runId);
           return;
         }
-        if (currentNutrition < (this.options.foodReserveNutrition || 10)) {
+        if (currentNutrition < (this.options.foodReserveNutrition || 10) && Date.now() >= (this._foodYieldUntil || 0)) {
           const hasFoodSource =
             findHarvestableCrop(this.bot, this.failureTracker, 24) ||
             findFoodAnimal(this.bot, this.failureTracker, 16);
@@ -2267,7 +2337,30 @@ class SurvivalController {
 
     // 7C. Blocked State
     if (plan.status === 'blocked') {
-      if (this.currentGoal === 'acquire_food' && plan.reason === 'no_food_source_available') {
+      // Stage 5 v1.7 — blocked sub-goal yielding, generalised. Only
+      // no_food_source_available used to yield; S4 v1.6 blocked on
+      // unsafe_food_requires_cooking (only raw chicken nearby) 377
+      // times over ~4m20s at ~1 intent/sec, reserve preemption then
+      // buried stone_pickaxe under acquire_food, and the chain never
+      // even crafted planks. ANY blocked acquire_food now yields to
+      // the goal below it, and a 60 s yield window stops arbitration
+      // re-pushing it next tick (the loop that would otherwise
+      // replace the blocked loop). Same shape for a blocked
+      // maintain_building_reserve: yield to the suspended goal
+      // (usually stone_pickaxe) instead of ticking blocked forever
+      // with progression buried underneath. Shelter timing is not
+      // weakened: dusk preemption still fires at SHELTER_PREP_TIME
+      // regardless of yield windows.
+      // Reserve yielding is gated on time slack: at/after
+      // latestSafeStart the reserve IS the shelter-critical path,
+      // so a blocked reserve keeps retrying there rather than
+      // handing the afternoon back to progression.
+      if (this.currentGoal === 'acquire_food' ||
+          (this.currentGoal === 'maintain_building_reserve' &&
+           (timeOfDay === null || timeOfDay < latestSafeStart))) {
+        const yieldingGoal = this.currentGoal;
+        if (yieldingGoal === 'acquire_food') this._foodYieldUntil = Date.now() + 60000;
+        else this._reserveYieldUntil = Date.now() + 60000;
         if (this.goalStack.length > 0) {
           const restored = this.goalStack.pop();
           this.telemetry?.emit({
@@ -2275,32 +2368,33 @@ class SurvivalController {
             controllerRunId: runId,
             generation: this.generation,
             goal: restored.goal,
-            reason: 'food_acquisition_unachievable_yielding_to_progression',
+            reason: `${yieldingGoal}_blocked_yielding:${plan.reason}`,
             stackDepth: this.goalStack.length,
           });
           this.currentGoal = restored.goal;
           this._scheduleTick(0, runId);
           return;
-        } else {
-          const expendable = getExpendableBuildingBlocks(items);
-          if (expendable < (this.options.targetReserve || 30)) {
-            this.currentGoal = 'maintain_building_reserve';
-          } else if (timeOfDay !== null && timeOfDay >= SHELTER_PREP_TIME) {
-            this.currentGoal = 'build_shelter';
-          } else {
-            this.currentGoal = 'observe_daylight';
-          }
-          this.telemetry?.emit({
-            event: 'controller_goal_switched',
-            controllerRunId: runId,
-            generation: this.generation,
-            from: 'acquire_food',
-            to: this.currentGoal,
-            reason: 'food_acquisition_unachievable_fallback',
-          });
-          this._scheduleTick(0, runId);
-          return;
         }
+        const expendableNow = getExpendableBuildingBlocks(items);
+        if (yieldingGoal === 'acquire_food' && expendableNow < (this.options.targetReserve || 30)) {
+          this.currentGoal = 'maintain_building_reserve';
+        } else if (timeOfDay !== null && timeOfDay >= SHELTER_PREP_TIME && timeOfDay < DAWN_TIME) {
+          this.currentGoal = 'build_shelter';
+        } else if (yieldingGoal === 'maintain_building_reserve') {
+          this.currentGoal = this.primaryGoal || 'stone_pickaxe';
+        } else {
+          this.currentGoal = 'observe_daylight';
+        }
+        this.telemetry?.emit({
+          event: 'controller_goal_switched',
+          controllerRunId: runId,
+          generation: this.generation,
+          from: yieldingGoal,
+          to: this.currentGoal,
+          reason: `${yieldingGoal}_blocked_fallback:${plan.reason}`,
+        });
+        this._scheduleTick(0, runId);
+        return;
       }
 
       if ((this.currentGoal === 'stone_pickaxe' || this.currentGoal === 'wooden_pickaxe') &&
@@ -2450,6 +2544,10 @@ class SurvivalController {
    * @param {string} runId
    */
   async _dispatchAction(plan, runId) {
+      // Stage 5 v1.7 — remember the in-flight plan so a drowning
+      // escape can cool down the exact gather site (see
+      // _coolDownDrowningSite).
+      this._lastDispatchedPlan = plan;
       let result;
       try {
         switch (plan.action) {
@@ -2562,6 +2660,69 @@ class SurvivalController {
         result.durationMs < 100;
       if (actionStarted && !isInstantNavigateFailure) {
         this.failureTracker.incrementDispatchedActions(this.currentGoal);
+      }
+
+      // Stage 5 v1.7 — generalised instant-fail gather tripwire.
+      // The v1.1 no-progress detector only catches the SAME plan
+      // signature repeated; H2 held-out forest cycled DIFFERENT
+      // targets (could_not_reach_block / cannot_dig_block, ~55 ms
+      // each) to 300 gather_logs_for_planks intents without moving,
+      // and the v1.6 bare-log blacklist never fired because each
+      // target was new. Count consecutive instant-fail gathers
+      // ACROSS targets (pre-start refusal, or started and failed in
+      // <250 ms — no real work happened either way); at 5, break out
+      // to reserve/shelter sequencing instead of burning intents in
+      // place. A gather that succeeds or runs longer resets the
+      // streak. The action cap is untouched: this stops waste, it
+      // does not grant more actions.
+      if (plan.action === 'gather') {
+        const instantFail = result.outcome !== 'success' &&
+          (!actionStarted || (typeof result.durationMs === 'number' && result.durationMs < 250));
+        if (instantFail) {
+          this._instantGatherFailStreak = (this._instantGatherFailStreak || 0) + 1;
+        } else {
+          this._instantGatherFailStreak = 0;
+        }
+        if (this._instantGatherFailStreak >= 5) {
+          this._instantGatherFailStreak = 0;
+          if (plan.targetKey) {
+            this.failureTracker.recordFailure(plan.targetKey, 'instant_gather_tripwire', 60000);
+          }
+          const itemsNow = this.bot?.inventory?.items?.() || [];
+          const expendableNow = getExpendableBuildingBlocks(itemsNow);
+          const todNow = this.bot?.time?.timeOfDay ?? null;
+          const fromGoal = this.currentGoal;
+          let toGoal;
+          if (fromGoal !== 'maintain_building_reserve' && expendableNow < (this.options.targetReserve || 30)) {
+            this.goalStack.push({
+              goal: fromGoal,
+              args: [],
+              trigger: 'instant_gather_tripwire',
+              completionPredicate: { type: 'has_expendable_blocks', count: this.options.targetReserve || 30 },
+              controllerRunId: runId,
+            });
+            toGoal = 'maintain_building_reserve';
+          } else if (todNow !== null && todNow >= SHELTER_PREP_TIME && todNow < DAWN_TIME) {
+            toGoal = 'build_shelter';
+          } else {
+            // Reserve met (or reserve itself is tripping): observe
+            // until dusk preemption / yield window expiry retries.
+            if (fromGoal === 'maintain_building_reserve') {
+              this._reserveYieldUntil = Date.now() + 60000;
+            }
+            toGoal = 'observe_daylight';
+          }
+          this.telemetry?.emit({
+            event: 'controller_gather_tripwire',
+            controllerRunId: runId,
+            generation: this.generation,
+            from: fromGoal,
+            to: toGoal,
+            reason: plan.reason || null,
+            targetKey: plan.targetKey || null,
+          });
+          this.currentGoal = toGoal;
+        }
       }
 
       // Stage 5 v1.1 — no-progress detector. The same plan signature

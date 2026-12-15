@@ -1,0 +1,15 @@
+{
+  "totalAttempted": 81,
+  "succeeded": 74,
+  "failed": 7,
+  "actions": {
+    "gather": 45,
+    "craft": 7,
+    "place": 25,
+    "equip": 1,
+    "navigate": 3
+  },
+  "failures": {
+    "gather:drop_not_collected": 7
+  }
+}

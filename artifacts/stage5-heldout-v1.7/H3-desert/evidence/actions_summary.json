@@ -1,0 +1,20 @@
+{
+  "totalAttempted": 112,
+  "succeeded": 75,
+  "failed": 36,
+  "actions": {
+    "navigate": 24,
+    "gather": 56,
+    "craft": 6,
+    "place": 24,
+    "equip": 1,
+    "dig_staircase": 1
+  },
+  "failures": {
+    "navigate:Took to long to decide path to goal!": 6,
+    "navigate:hostile_threat_nearby": 2,
+    "gather:block_not_broken": 11,
+    "dig_staircase:hostile_threat_nearby": 1,
+    "gather:hostile_threat_nearby": 16
+  }
+}

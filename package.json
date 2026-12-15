@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node --env-file=.env src/main.js",
     "check": "node --check src/config.js && node --check src/telemetry.js && node --check src/observer.js && node --check src/connection.js && node --check src/actions/manager.js && node --check src/actions/navigate.js && node --check src/actions/gather.js && node --check src/actions/craft.js && node --check src/actions/equip.js && node --check src/actions/eat.js && node --check src/actions/place.js && node --check src/actions/attack.js && node --check src/actions/shelter.js && node --check src/controller/failure_tracker.js && node --check src/controller/planner.js && node --check src/controller/survival_controller.js && node --check src/main.js && node --check src/agent_stack.js && node --check scripts/analyze-damage.js && node --check scripts/death-navigation.js && node --check scripts/focused-crop-test.js && node --check scripts/focused-dirt-trial.js && node --check scripts/live-controller-test.js && node --check scripts/live-craft-test.js && node --check scripts/live-eat-test.js && node --check scripts/live-food-test.js && node --check scripts/live-gather-test.js && node --check scripts/live-place-test.js && node --check scripts/live-shelter-test.js && node --check scripts/live-stage4-natural-night.js && node --check scripts/live-stone-test.js && node --check scripts/package-historical-run.js && node --check scripts/probe-spawn.js && node --check scripts/record-seed.js && node --check scripts/stress-recovery.js && node --check reference/policy.test.js",
-    "test": "node --test test/config.test.js test/gather.test.js test/navigation.test.js test/craft.test.js test/eat.test.js test/place.test.js test/controller.test.js test/stone_progression.test.js test/attack.test.js test/food_acquisition.test.js test/shelter.test.js test/stage4.test.js test/stage4_health_policy.test.js test/matrix_scenarios.test.js test/release_hardening.test.js test/v1_1_recovery.test.js test/v1_2_fixes.test.js test/v1_3_fixes.test.js test/v1_4_fixes.test.js test/v1_5_fixes.test.js test/v1_6_fixes.test.js reference/policy.test.js",
+    "test": "node --test test/config.test.js test/gather.test.js test/navigation.test.js test/craft.test.js test/eat.test.js test/place.test.js test/controller.test.js test/stone_progression.test.js test/attack.test.js test/food_acquisition.test.js test/shelter.test.js test/stage4.test.js test/stage4_health_policy.test.js test/matrix_scenarios.test.js test/release_hardening.test.js test/v1_1_recovery.test.js test/v1_2_fixes.test.js test/v1_3_fixes.test.js test/v1_4_fixes.test.js test/v1_5_fixes.test.js test/v1_6_fixes.test.js test/v1_7_fixes.test.js reference/policy.test.js",
     "test:craft": "node --env-file=.env scripts/live-craft-test.js",
     "test:eat": "node --env-file=.env scripts/live-eat-test.js",
     "test:place": "node --env-file=.env scripts/live-place-test.js",
@@ -17,7 +17,6 @@
     "test:death": "node --env-file=.env scripts/death-navigation.js",
     "test:dirt": "node --env-file=.env scripts/focused-dirt-trial.js",
     "test:stage4": "node --env-file=.env scripts/live-stage4-natural-night.js"
-
   },
   "engines": {
     "node": ">=22"

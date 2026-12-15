@@ -1,0 +1,116 @@
+{
+  "found": {
+    "plains": {
+      "seed": "9",
+      "biome": "plains",
+      "position": {
+        "x": -2.5,
+        "y": 71,
+        "z": -2.5
+      },
+      "source": "sequential probing, v1 setup checked list",
+      "verifiedOn": "vanilla 1.21.11 server, probe-spawn.js"
+    },
+    "forest": {
+      "seed": "5",
+      "biome": "forest",
+      "position": {
+        "x": 6.5,
+        "y": 65,
+        "z": 8.5
+      },
+      "source": "sequential probing, v1 setup checked list",
+      "verifiedOn": "vanilla 1.21.11 server, probe-spawn.js"
+    },
+    "desert": {
+      "seed": "-8647751576211178654",
+      "biome": "desert",
+      "position": {
+        "x": 8.5,
+        "y": 65,
+        "z": -9.5
+      },
+      "source": "minecraft-guides.com Best Minecraft 1.21 Desert Seeds",
+      "verifiedOn": "vanilla 1.21.11 server, probe-spawn.js"
+    },
+    "savanna": {
+      "seed": "2212213750112143082",
+      "biome": "savanna",
+      "position": {
+        "x": 1.5,
+        "y": 77,
+        "z": -6.5
+      },
+      "source": "ezseed.net 1.21.11 savanna spawn",
+      "verifiedOn": "vanilla 1.21.11 server, probe-spawn.js"
+    },
+    "mountainous": {
+      "seed": "6156808765062772374",
+      "biome": "windswept_hills",
+      "position": {
+        "x": 2.5,
+        "y": 82,
+        "z": -4.5
+      },
+      "source": "ezseed.net 1.21.11 windswept hills spawn",
+      "verifiedOn": "vanilla 1.21.11 server, probe-spawn.js"
+    }
+  },
+  "checked": [
+    {
+      "target": "plains",
+      "seed": "9",
+      "biome": "plains",
+      "position": {
+        "x": -2.5,
+        "y": 71,
+        "z": -2.5
+      },
+      "source": "sequential probing, v1 setup checked list"
+    },
+    {
+      "target": "forest",
+      "seed": "5",
+      "biome": "forest",
+      "position": {
+        "x": 6.5,
+        "y": 65,
+        "z": 8.5
+      },
+      "source": "sequential probing, v1 setup checked list"
+    },
+    {
+      "target": "desert",
+      "seed": "-8647751576211178654",
+      "biome": "desert",
+      "position": {
+        "x": 8.5,
+        "y": 65,
+        "z": -9.5
+      },
+      "source": "minecraft-guides.com Best Minecraft 1.21 Desert Seeds"
+    },
+    {
+      "target": "savanna",
+      "seed": "2212213750112143082",
+      "biome": "savanna",
+      "position": {
+        "x": 1.5,
+        "y": 77,
+        "z": -6.5
+      },
+      "source": "ezseed.net 1.21.11 savanna spawn"
+    },
+    {
+      "target": "mountainous",
+      "seed": "6156808765062772374",
+      "biome": "windswept_hills",
+      "position": {
+        "x": 2.5,
+        "y": 82,
+        "z": -4.5
+      },
+      "source": "ezseed.net 1.21.11 windswept hills spawn"
+    }
+  ]
+}

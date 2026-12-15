@@ -1,0 +1,2266 @@
+========================================================================
+🚀 STAGE 4: Final Fresh-World Resource-Clean Survival Verification
+========================================================================
+
+[2026-12-15T00:48:44.620Z] Run ID: stage4-1797295724619
+[2026-12-15T00:48:44.630Z] Source Commit: 0694522d5d6debc9e55bd71eb7af8d0baad904ce
+[2026-12-15T00:48:44.630Z] Evidence Directory: /home/hatch/workspace/minecraft-survival-agent/repo/artifacts/stage4-runs/stage4-1797295724619
+[2026-12-15T00:48:44.630Z] Checking server time for natural morning start window (timeOfDay 500..2000)...
+[2026-12-15T00:48:51.928Z] Probe failed (Server probe timed out). Retrying in 5s...
+[2026-12-15T00:48:59.342Z] Server probe: worldAge=311, timeOfDay=311
+[2026-12-15T00:48:59.342Z] Current timeOfDay is 311 (afternoon/night). Permitted morning window passed.
+[2026-12-15T00:48:59.342Z] Waiting offline for natural dawn. Approx 189 ticks (~9s) remaining...
+[2026-12-15T00:49:05.747Z] Server probe: worldAge=459, timeOfDay=459
+[2026-12-15T00:49:05.748Z] Current timeOfDay is 459 (afternoon/night). Permitted morning window passed.
+[2026-12-15T00:49:05.748Z] Waiting offline for natural dawn. Approx 41 ticks (~2s) remaining...
+[2026-12-15T00:49:11.858Z] Server probe: worldAge=579, timeOfDay=579
+[2026-12-15T00:49:11.858Z] >>> Natural morning detected (timeOfDay: 579). Morning window is OPEN. Launching verification! <<<
+[2026-12-15T00:49:11.927Z] Waiting for agent to spawn and load chunks...
+[00:49:12.427] login  mc=1.21.11 protocol=774 requested=1.21.11
+[00:49:12.546] spawn  pos=(-3.5, 82, -5.5) dim=overworld session=1
+[2026-12-15T00:49:14.448Z] Executing standard non-resource server environment baseline...
+[2026-12-15T00:49:14.552Z] Preflight Command REJECTED by server: "/gamerule doDaylightCycle true" -> "Incorrect argument for command"
+[2026-12-15T00:49:14.557Z] Preflight Command REJECTED by server: "/gamerule doMobSpawning true" -> "Incorrect argument for command"
+[2026-12-15T00:49:14.726Z] Preflight Command ACCEPTED by server: "/weather clear" -> "Set the weather to clear"
+[2026-12-15T00:49:14.759Z] Preflight Command ACCEPTED by server: "/clear @s" -> "No items were found on player SurvivalAgent"
+[2026-12-15T00:49:14.760Z] Discarding any existing inventory items naturally...
+[2026-12-15T00:49:15.260Z] Starting Inventory snapshot: [] (must be [])
+[00:49:15.328] natural_run_started
+[2026-12-15T00:49:15.336Z] ========================================================================
+[2026-12-15T00:49:15.336Z] 🌟 BOUNDARY DEMARCATION: natural_run_started at worldAge=639, timeOfDay=639
+[2026-12-15T00:49:15.336Z] Zero harness commands, zero production commands, zero injections enforced henceforth.
+[2026-12-15T00:49:15.336Z] ========================================================================
+[2026-12-15T00:49:15.336Z] Launching SurvivalController with primary goal: "stone_pickaxe"...
+[00:49:15.337] controller_start  [controller-run-1] goal=stone_pickaxe dryRun=false gen=1
+[00:49:16.027] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":15,"y":82,"z":1},{"maxDistance":48,"timeoutMs":30000}]
+[00:49:16.029] action_start  [action-1] action=gather block=spruce_log pos=(15, 82, 1) expected=[spruce_log] timeout=30s
+[00:49:22.547] snapshot  hp=20 food=20 pos=(14.5, 80, 0.3)
+[2026-12-15T00:49:26.170Z] Progress: 220/24000 ticks (1%) | TOD: 859 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 11s
+[00:49:28.328] action_end  [action-1] action=gather outcome=failed reason=drop_not_collected duration=12299ms matched=[none] finalBlock=air finalPos=(14.5, 80, 0.3)
+[00:49:29.244] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":15,"y":80,"z":1},{"maxDistance":48,"timeoutMs":30000}]
+[00:49:29.247] action_start  [action-2] action=gather block=spruce_log pos=(15, 80, 1) expected=[spruce_log] timeout=30s
+[00:49:32.729] snapshot  hp=20 food=20 pos=(14.5, 80, 0.3)
+[2026-12-15T00:49:37.026Z] Progress: 440/24000 ticks (2%) | TOD: 1079 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 22s
+[00:49:37.667] action_end  [action-2] action=gather outcome=failed reason=drop_not_collected duration=8420ms matched=[none] finalBlock=air finalPos=(14.5, 80, 0.3)
+[00:49:38.237] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":15,"y":81,"z":1},{"maxDistance":48,"timeoutMs":30000}]
+[00:49:38.238] action_start  [action-3] action=gather block=spruce_log pos=(15, 81, 1) expected=[spruce_log] timeout=30s
+[00:49:43.127] snapshot  hp=20 food=20 pos=(14.5, 80, 0.3)
+[00:49:47.227] action_end  [action-3] action=gather outcome=failed reason=drop_not_collected duration=8989ms matched=[none] finalBlock=air finalPos=(14.5, 80, 0.3)
+[2026-12-15T00:49:47.234Z] Progress: 640/24000 ticks (3%) | TOD: 1279 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 32s
+[00:49:47.669] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":15,"y":83,"z":1},{"maxDistance":48,"timeoutMs":30000}]
+[00:49:47.670] action_start  [action-4] action=gather block=spruce_log pos=(15, 83, 1) expected=[spruce_log] timeout=30s
+[00:49:52.627] action_end  [action-4] action=gather outcome=success reason=gathered_item duration=4958ms matched=[spruce_log:+1] finalBlock=air finalPos=(14.5, 80, 0.3)
+[00:49:52.633] inventory_change  trigger=player_collect items=[spruce_log:1]
+[00:49:52.942] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":15,"y":84,"z":1},{"maxDistance":48,"timeoutMs":30000}]
+[00:49:52.943] action_start  [action-5] action=gather block=spruce_log pos=(15, 84, 1) expected=[spruce_log] timeout=30s
+[00:49:53.387] snapshot  hp=20 food=20 pos=(14.5, 80, 0.3)
+[2026-12-15T00:49:57.352Z] Progress: 840/24000 ticks (4%) | TOD: 1479 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 42s
+[00:50:00.835] action_end  [action-5] action=gather outcome=failed reason=drop_not_collected duration=7887ms matched=[none] finalBlock=air finalPos=(14.5, 80, 0.3)
+[00:50:01.381] controller_intent  [controller-run-1] step=1 action=gather reason=gather_logs_for_planks args=[{"x":15,"y":85,"z":1},{"maxDistance":48,"timeoutMs":30000}]
+[00:50:01.381] action_start  [action-6] action=gather block=spruce_log pos=(15, 85, 1) expected=[spruce_log] timeout=30s
+[00:50:03.527] snapshot  hp=20 food=20 pos=(14.5, 80, 0.3)
+[2026-12-15T00:50:08.030Z] Progress: 1060/24000 ticks (4%) | TOD: 1699 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 53s
+[00:50:09.527] inventory_change  trigger=player_collect items=[spruce_log:2]
+[00:50:10.627] action_end  [action-6] action=gather outcome=success reason=gathered_item duration=9246ms matched=[spruce_log:+3] finalBlock=air finalPos=(15.6, 80, 1.5)
+[00:50:10.631] inventory_change  trigger=player_collect items=[spruce_log:4]
+[00:50:11.055] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["spruce_planks",1]
+[00:50:11.056] action_start  [action-7] action=craft item=spruce_planks times=1 [2x2 grid] timeout=30s
+[00:50:11.671] action_end  [action-7] action=craft outcome=success reason=crafted_item duration=614ms yield=spruce_planks:+4 consumed=[spruce_log:1]
+[00:50:12.161] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["spruce_planks",1]
+[00:50:12.162] action_start  [action-8] action=craft item=spruce_planks times=1 [2x2 grid] timeout=30s
+[00:50:12.663] action_end  [action-8] action=craft outcome=success reason=crafted_item duration=502ms yield=spruce_planks:+4 consumed=[spruce_log:1]
+[00:50:12.885] controller_intent  [controller-run-1] step=1 action=craft reason=craft_planks args=["spruce_planks",1]
+[00:50:12.886] action_start  [action-9] action=craft item=spruce_planks times=1 [2x2 grid] timeout=30s
+[00:50:13.364] action_end  [action-9] action=craft outcome=success reason=crafted_item duration=478ms yield=spruce_planks:+4 consumed=[spruce_log:1]
+[00:50:13.608] controller_intent  [controller-run-1] step=1 action=craft reason=craft_sticks args=["stick",1]
+[00:50:13.609] action_start  [action-10] action=craft item=stick times=1 [2x2 grid] timeout=30s
+[00:50:13.613] snapshot  hp=20 food=20 pos=(16.5, 80, 2.5)
+[00:50:14.163] action_end  [action-10] action=craft outcome=success reason=crafted_item duration=554ms yield=stick:+4 consumed=[spruce_planks:2]
+[00:50:14.354] controller_intent  [controller-run-1] step=1 action=craft reason=craft_crafting_table args=["crafting_table",1]
+[00:50:14.355] action_start  [action-11] action=craft item=crafting_table times=1 [2x2 grid] timeout=30s
+[00:50:14.963] action_end  [action-11] action=craft outcome=success reason=crafted_item duration=608ms yield=crafting_table:+1 consumed=[spruce_planks:4]
+[00:50:15.153] controller_intent  [controller-run-1] step=1 action=place reason=place_crafting_table args=[17,80,2,"crafting_table"]
+[00:50:15.154] action_start  [action-12] action=place block=crafting_table pos=(17, 80, 2) timeout=15s
+[00:50:16.327] action_end  [action-12] action=place outcome=success reason=block_placed block=crafting_table pos=(17, 80, 2) consumed=1 duration=1173ms
+[00:50:16.479] controller_intent  [controller-run-1] step=1 action=craft reason=craft_wooden_pickaxe args=["wooden_pickaxe",1]
+[00:50:16.480] action_start  [action-13] action=craft item=wooden_pickaxe times=1 [requires crafting_table] timeout=30s
+[00:50:17.264] action_end  [action-13] action=craft outcome=success reason=crafted_item duration=784ms yield=wooden_pickaxe:+1 consumed=[spruce_planks:3, stick:2]
+[00:50:17.365] milestone_achieved
+[2026-12-15T00:50:17.365Z] 🎯 MILESTONE: [wooden_pickaxe] worldAge=1899, TOD=1899, delta=1260, drift=0, Goal=stone_pickaxe, StackDepth=0
+[00:50:17.413] controller_intent  [controller-run-1] step=1 action=equip reason=equip_pickaxe_for_mining args=["wooden_pickaxe","hand"]
+[00:50:17.414] action_start  [action-14] action=equip item=wooden_pickaxe destination=hand
+[00:50:17.615] action_end  [action-14] action=equip outcome=success reason=item_equipped item=wooden_pickaxe dest=hand slot=36
+[00:50:17.813] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":79,"z":1},{"maxDistance":32,"timeoutMs":30000}]
+[00:50:17.813] action_start  [action-15] action=gather block=stone pos=(17, 79, 1) expected=[cobblestone] timeout=30s
+[2026-12-15T00:50:18.317Z] Progress: 1280/24000 ticks (5%) | TOD: 1919 | HP: 20 | Food: 20 | Goal: stone_pickaxe | WallTime: 63s
+[00:50:20.627] action_end  [action-15] action=gather outcome=success reason=gathered_item duration=2814ms matched=[cobblestone:+1] finalBlock=air finalPos=(17.5, 79.2, 1.4)
+[00:50:20.683] inventory_change  trigger=player_collect items=[spruce_log:1, stick:2, spruce_planks:3, wooden_pickaxe:1, cobblestone:1]
+[00:50:20.807] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":79,"z":0},{"maxDistance":32,"timeoutMs":30000}]
+[00:50:20.808] action_start  [action-16] action=gather block=stone pos=(17, 79, 0) expected=[cobblestone] timeout=30s
+[00:50:23.123] action_end  [action-16] action=gather outcome=success reason=gathered_item duration=2315ms matched=[cobblestone:+1] finalBlock=air finalPos=(17.5, 79, 0.5)
+[00:50:23.167] inventory_change  trigger=player_collect items=[spruce_log:1, stick:2, spruce_planks:3, wooden_pickaxe:1, cobblestone:2]
+[00:50:23.297] controller_intent  [controller-run-1] step=1 action=gather reason=gather_stone_for_cobblestone args=[{"x":17,"y":78,"z":1},{"maxDistance":32,"timeoutMs":30000}]
+[00:50:23.297] action_start  [action-17] action=gather block=stone pos=(17, 78, 1) expected=[cobblestone] timeout=30s
+[00:50:23.613] snapshot  hp=20 food=20 pos=(17.5, 79, 0.5)
+[00:50:26.062] action_end  [action-17] action=gather outcome=success reason=gathered_item duration=2765ms matched=[cobblestone:+1] finalBlock=air finalPos=(17.5, 78, 1.6)
+[00:50:26.068] inventory_change  trigger=player_collect items=[spruce_log:1, stick:2, spruce_planks:3, wooden_pickaxe:1, cobblestone:3]
+[00:50:26.179] controller_intent  [controller-run-1] step=1 action=craft reason=craft_stone_pickaxe args=["stone_pickaxe",1]
+[00:50:26.180] action_start  [action-18] action=craft item=stone_pickaxe times=1 [requires crafting_table] timeout=30s
+[00:50:27.066] action_end  [action-18] action=craft outcome=success reason=crafted_item duration=886ms yield=stone_pickaxe:+1 consumed=[cobblestone:3, stick:2]
+[00:50:27.167] milestone_achieved
+[2026-12-15T00:50:27.168Z] 🎯 MILESTONE: [stone_pickaxe] worldAge=2079, TOD=2079, delta=1440, drift=0, Goal=stone_pickaxe, StackDepth=0
+[00:50:27.175] controller_goal_completed  [controller-run-1] GOAL COMPLETED goal=stone_pickaxe actions=18
+[00:50:27.203] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":1},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:27.204] action_start  [action-19] action=gather block=grass_block pos=(16, 79, 1) expected=[dirt] timeout=20s
+[2026-12-15T00:50:28.319Z] Progress: 1480/24000 ticks (6%) | TOD: 2119 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 73s
+[00:50:29.224] action_end  [action-19] action=gather outcome=success reason=gathered_item duration=2020ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 1.5)
+[00:50:29.317] inventory_change  trigger=player_collect items=[stone_pickaxe:1, spruce_planks:3, wooden_pickaxe:1, spruce_log:1, dirt:1]
+[00:50:29.349] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":0},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:29.350] action_start  [action-20] action=gather block=grass_block pos=(16, 79, 0) expected=[dirt] timeout=20s
+[00:50:31.338] action_end  [action-20] action=gather outcome=success reason=gathered_item duration=1988ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 0.6)
+[00:50:31.417] inventory_change  trigger=player_collect items=[spruce_planks:3, wooden_pickaxe:1, spruce_log:1, dirt:2, stone_pickaxe:1]
+[00:50:31.463] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":2},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:31.464] action_start  [action-21] action=gather block=grass_block pos=(16, 79, 2) expected=[dirt] timeout=20s
+[00:50:33.614] snapshot  hp=20 food=20 pos=(16.5, 79, 1.2)
+[00:50:33.979] action_end  [action-21] action=gather outcome=success reason=gathered_item duration=2515ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 2.5)
+[00:50:34.017] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:3, stone_pickaxe:1, spruce_planks:3]
+[00:50:34.106] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":3},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:34.107] action_start  [action-22] action=gather block=grass_block pos=(16, 79, 3) expected=[dirt] timeout=20s
+[00:50:35.567] action_end  [action-22] action=gather outcome=success reason=gathered_item duration=1461ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 3.3)
+[00:50:35.617] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:4, stone_pickaxe:1, spruce_planks:3]
+[00:50:35.692] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":4},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:35.692] action_start  [action-23] action=gather block=grass_block pos=(16, 79, 4) expected=[dirt] timeout=20s
+[00:50:37.225] action_end  [action-23] action=gather outcome=success reason=gathered_item duration=1533ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 4.4)
+[00:50:37.266] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:5, stone_pickaxe:1, spruce_planks:3]
+[00:50:37.348] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:37.349] action_start  [action-24] action=gather block=grass_block pos=(16, 79, 5) expected=[dirt] timeout=20s
+[2026-12-15T00:50:38.325Z] Progress: 1680/24000 ticks (7%) | TOD: 2319 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 83s
+[00:50:38.808] action_end  [action-24] action=gather outcome=success reason=gathered_item duration=1459ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 5.5)
+[00:50:38.868] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:6, stone_pickaxe:1, spruce_planks:3]
+[00:50:38.933] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:38.933] action_start  [action-25] action=gather block=grass_block pos=(16, 79, 6) expected=[dirt] timeout=20s
+[00:50:40.416] action_end  [action-25] action=gather outcome=success reason=gathered_item duration=1483ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 6.3)
+[00:50:40.466] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:7, stone_pickaxe:1, spruce_planks:3]
+[00:50:40.544] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:40.544] action_start  [action-26] action=gather block=grass_block pos=(16, 79, 7) expected=[dirt] timeout=20s
+[00:50:42.056] action_end  [action-26] action=gather outcome=success reason=gathered_item duration=1512ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 7.4)
+[00:50:42.067] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:8, stone_pickaxe:1, spruce_planks:3]
+[00:50:42.184] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:42.184] action_start  [action-27] action=gather block=grass_block pos=(16, 79, 8) expected=[dirt] timeout=20s
+[00:50:43.614] snapshot  hp=20 food=20 pos=(16.5, 79, 8.5)
+[00:50:43.665] action_end  [action-27] action=gather outcome=success reason=gathered_item duration=1481ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 8.5)
+[00:50:43.716] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:9, stone_pickaxe:1, spruce_planks:3]
+[00:50:43.787] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":9},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:43.787] action_start  [action-28] action=gather block=grass_block pos=(16, 79, 9) expected=[dirt] timeout=20s
+[00:50:45.272] action_end  [action-28] action=gather outcome=success reason=gathered_item duration=1485ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 9.3)
+[00:50:45.367] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:10, stone_pickaxe:1, spruce_planks:3]
+[00:50:45.403] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":10},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:45.403] action_start  [action-29] action=gather block=grass_block pos=(16, 79, 10) expected=[dirt] timeout=20s
+[00:50:46.928] action_end  [action-29] action=gather outcome=success reason=gathered_item duration=1525ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 10.4)
+[00:50:46.969] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:11, stone_pickaxe:1, spruce_planks:3]
+[00:50:47.064] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":11},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:47.064] action_start  [action-30] action=gather block=grass_block pos=(16, 79, 11) expected=[dirt] timeout=20s
+[2026-12-15T00:50:48.332Z] Progress: 1880/24000 ticks (8%) | TOD: 2519 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 93s
+[00:50:48.531] action_end  [action-30] action=gather outcome=success reason=gathered_item duration=1467ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 11.5)
+[00:50:48.616] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:12, stone_pickaxe:1, spruce_planks:3]
+[00:50:48.653] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":12},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:48.654] action_start  [action-31] action=gather block=grass_block pos=(16, 79, 12) expected=[dirt] timeout=20s
+[00:50:50.113] action_end  [action-31] action=gather outcome=success reason=gathered_item duration=1459ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 12.3)
+[00:50:50.166] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:13, stone_pickaxe:1, spruce_planks:3]
+[00:50:50.236] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":16,"y":79,"z":13},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:50.236] action_start  [action-32] action=gather block=grass_block pos=(16, 79, 13) expected=[dirt] timeout=20s
+[00:50:51.766] action_end  [action-32] action=gather outcome=success reason=gathered_item duration=1530ms matched=[dirt:+1] finalBlock=air finalPos=(16.5, 79, 13.4)
+[00:50:51.815] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:14, stone_pickaxe:1, spruce_planks:3]
+[00:50:51.888] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":13},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:51.889] action_start  [action-33] action=gather block=grass_block pos=(17, 79, 13) expected=[dirt] timeout=20s
+[00:50:53.614] snapshot  hp=20 food=20 pos=(17.3, 79, 13.5)
+[00:50:53.828] action_end  [action-33] action=gather outcome=success reason=gathered_item duration=1940ms matched=[dirt:+1] finalBlock=air finalPos=(17.3, 79, 13.5)
+[00:50:53.916] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:15, stone_pickaxe:1, spruce_planks:3]
+[00:50:53.949] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":12},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:53.950] action_start  [action-34] action=gather block=grass_block pos=(17, 79, 12) expected=[dirt] timeout=20s
+[00:50:55.883] action_end  [action-34] action=gather outcome=success reason=gathered_item duration=1933ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 12.7)
+[00:50:55.965] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:16, stone_pickaxe:1, spruce_planks:3]
+[00:50:56.005] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":11},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:56.005] action_start  [action-35] action=gather block=grass_block pos=(17, 79, 11) expected=[dirt] timeout=20s
+[00:50:57.466] action_end  [action-35] action=gather outcome=success reason=gathered_item duration=1461ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 11.6)
+[00:50:57.565] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:17, stone_pickaxe:1, spruce_planks:3]
+[00:50:57.588] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":10},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:57.588] action_start  [action-36] action=gather block=grass_block pos=(17, 79, 10) expected=[dirt] timeout=20s
+[2026-12-15T00:50:58.342Z] Progress: 2080/24000 ticks (9%) | TOD: 2719 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 103s
+[00:50:59.073] action_end  [action-36] action=gather outcome=success reason=gathered_item duration=1485ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 10.5)
+[00:50:59.166] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:18, stone_pickaxe:1, spruce_planks:3]
+[00:50:59.194] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":9},{"maxDistance":24,"timeoutMs":20000}]
+[00:50:59.195] action_start  [action-37] action=gather block=grass_block pos=(17, 79, 9) expected=[dirt] timeout=20s
+[00:51:00.682] action_end  [action-37] action=gather outcome=success reason=gathered_item duration=1487ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 9.7)
+[00:51:00.765] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:19, stone_pickaxe:1, spruce_planks:3]
+[00:51:00.804] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:00.805] action_start  [action-38] action=gather block=grass_block pos=(17, 79, 8) expected=[dirt] timeout=20s
+[00:51:02.339] action_end  [action-38] action=gather outcome=success reason=gathered_item duration=1534ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 8.6)
+[00:51:02.366] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:20, stone_pickaxe:1, spruce_planks:3]
+[00:51:02.461] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":7},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:02.461] action_start  [action-39] action=gather block=grass_block pos=(17, 79, 7) expected=[dirt] timeout=20s
+[00:51:03.614] snapshot  hp=20 food=20 pos=(17.5, 79, 8)
+[00:51:03.921] action_end  [action-39] action=gather outcome=success reason=gathered_item duration=1460ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 7.5)
+[00:51:04.015] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:21, stone_pickaxe:1, spruce_planks:3]
+[00:51:04.043] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":6},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:04.043] action_start  [action-40] action=gather block=grass_block pos=(17, 79, 6) expected=[dirt] timeout=20s
+[00:51:05.582] action_end  [action-40] action=gather outcome=success reason=gathered_item duration=1539ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 6.7)
+[00:51:05.615] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:22, stone_pickaxe:1, spruce_planks:3]
+[00:51:05.704] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":17,"y":79,"z":5},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:05.704] action_start  [action-41] action=gather block=grass_block pos=(17, 79, 5) expected=[dirt] timeout=20s
+[00:51:07.117] action_end  [action-41] action=gather outcome=success reason=gathered_item duration=1412ms matched=[dirt:+1] finalBlock=air finalPos=(17.5, 79, 5.6)
+[00:51:07.215] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:23, stone_pickaxe:1, spruce_planks:3]
+[00:51:07.238] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":18,"y":79,"z":8},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:07.238] action_start  [action-42] action=gather block=grass_block pos=(18, 79, 8) expected=[dirt] timeout=20s
+[2026-12-15T00:51:08.348Z] Progress: 2280/24000 ticks (10%) | TOD: 2919 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 113s
+[00:51:09.615] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:24, stone_pickaxe:1, spruce_planks:3]
+[00:51:09.622] action_end  [action-42] action=gather outcome=success reason=gathered_item duration=2384ms matched=[dirt:+1] finalBlock=air finalPos=(18.5, 79, 8.5)
+[00:51:09.744] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":18,"y":79,"z":9},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:09.744] action_start  [action-43] action=gather block=grass_block pos=(18, 79, 9) expected=[dirt] timeout=20s
+[00:51:11.782] action_end  [action-43] action=gather outcome=success reason=gathered_item duration=2038ms matched=[dirt:+1] finalBlock=air finalPos=(18.5, 79, 9.4)
+[00:51:11.815] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:25, stone_pickaxe:1, spruce_planks:3]
+[00:51:11.905] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":18,"y":79,"z":10},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:11.905] action_start  [action-44] action=gather block=grass_block pos=(18, 79, 10) expected=[dirt] timeout=20s
+[00:51:13.363] action_end  [action-44] action=gather outcome=success reason=gathered_item duration=1458ms matched=[dirt:+1] finalBlock=air finalPos=(18.5, 79, 10.5)
+[00:51:13.415] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:26, stone_pickaxe:1, spruce_planks:3]
+[00:51:13.485] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":18,"y":79,"z":11},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:13.486] action_start  [action-45] action=gather block=grass_block pos=(18, 79, 11) expected=[dirt] timeout=20s
+[00:51:13.614] snapshot  hp=20 food=20 pos=(18.5, 79, 10.5)
+[00:51:14.974] action_end  [action-45] action=gather outcome=success reason=gathered_item duration=1488ms matched=[dirt:+1] finalBlock=air finalPos=(18.5, 79, 11.3)
+[00:51:15.065] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:27, stone_pickaxe:1, spruce_planks:3]
+[00:51:15.095] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":18,"y":79,"z":12},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:15.095] action_start  [action-46] action=gather block=grass_block pos=(18, 79, 12) expected=[dirt] timeout=20s
+[00:51:16.610] action_end  [action-46] action=gather outcome=success reason=gathered_item duration=1515ms matched=[dirt:+1] finalBlock=air finalPos=(18.5, 79, 12.4)
+[00:51:16.615] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:28, stone_pickaxe:1, spruce_planks:3]
+[00:51:16.731] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":18,"y":79,"z":13},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:16.731] action_start  [action-47] action=gather block=grass_block pos=(18, 79, 13) expected=[dirt] timeout=20s
+[00:51:18.196] action_end  [action-47] action=gather outcome=success reason=gathered_item duration=1465ms matched=[dirt:+1] finalBlock=air finalPos=(18.5, 79, 13.5)
+[00:51:18.266] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:29, stone_pickaxe:1, spruce_planks:3]
+[00:51:18.337] controller_intent  [controller-run-1] step=1 action=gather reason=gather_dirt_reserve args=[{"x":19,"y":79,"z":13},{"maxDistance":24,"timeoutMs":20000}]
+[00:51:18.338] action_start  [action-48] action=gather block=grass_block pos=(19, 79, 13) expected=[dirt] timeout=20s
+[2026-12-15T00:51:18.356Z] Progress: 2480/24000 ticks (10%) | TOD: 3119 | HP: 20 | Food: 20 | Goal: maintain_building_reserve | WallTime: 123s
+[00:51:20.308] action_end  [action-48] action=gather outcome=success reason=gathered_item duration=1970ms matched=[dirt:+1] finalBlock=air finalPos=(19.3, 79, 13.5)
+[00:51:20.365] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:30, stone_pickaxe:1, spruce_planks:3]
+[00:51:20.413] milestone_achieved
+[2026-12-15T00:51:20.413Z] 🎯 MILESTONE: [building_reserve_acquired] worldAge=3159, TOD=3159, delta=2520, drift=0, Goal=maintain_building_reserve, StackDepth=0
+[00:51:20.414] controller_goal_completed  [controller-run-1] GOAL COMPLETED goal=maintain_building_reserve actions=48
+[00:51:21.428] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:22.435] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:23.442] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:23.615] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:51:24.448] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:25.456] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:26.464] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:27.477] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:51:28.362Z] Progress: 2680/24000 ticks (11%) | TOD: 3319 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 133s
+[00:51:28.484] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:29.492] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:30.499] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:31.505] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:32.512] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:33.527] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:33.616] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:51:34.534] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:35.541] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:36.548] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:37.555] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:51:38.369Z] Progress: 2880/24000 ticks (12%) | TOD: 3519 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 143s
+[00:51:38.570] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:39.576] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:40.584] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:41.592] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:42.600] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:43.609] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:43.616] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:51:44.616] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:45.623] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:46.631] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:47.638] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:51:48.377Z] Progress: 3080/24000 ticks (13%) | TOD: 3719 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 153s
+[00:51:48.648] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:49.655] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:50.663] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:51.671] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:52.679] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:53.615] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:51:53.687] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:54.695] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:55.702] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:56.710] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:57.717] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:51:58.384Z] Progress: 3280/24000 ticks (14%) | TOD: 3919 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 163s
+[00:51:58.725] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:51:59.744] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:00.752] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:01.759] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:02.782] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:03.615] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:52:03.795] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:04.807] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:05.818] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:06.829] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:07.838] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:52:08.395Z] Progress: 3480/24000 ticks (14%) | TOD: 4119 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 173s
+[00:52:08.845] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:09.854] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:10.862] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:11.870] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:12.880] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:13.616] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:52:13.887] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:14.896] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:15.904] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:16.913] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:17.922] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:52:18.423Z] Progress: 3680/24000 ticks (15%) | TOD: 4319 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 183s
+[00:52:18.931] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:19.939] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:20.946] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:21.954] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:22.963] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:23.616] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:52:23.971] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:24.983] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:25.994] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:27.002] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:28.011] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:52:28.513Z] Progress: 3880/24000 ticks (16%) | TOD: 4519 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 193s
+[00:52:29.020] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:30.029] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:31.037] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:32.046] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:33.058] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:33.617] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:52:34.068] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:35.077] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:36.085] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:37.095] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:38.105] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:52:38.605Z] Progress: 4080/24000 ticks (17%) | TOD: 4719 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 203s
+[00:52:39.114] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:40.122] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:41.129] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:42.137] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:43.146] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:43.617] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:52:44.153] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:45.163] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:46.172] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:47.179] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:48.188] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:52:48.689Z] Progress: 4280/24000 ticks (18%) | TOD: 4919 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 213s
+[00:52:49.196] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:50.204] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:51.212] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:52.220] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:53.229] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:53.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:52:54.238] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:55.247] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:56.255] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:57.263] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:52:58.272] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:52:58.774Z] Progress: 4480/24000 ticks (19%) | TOD: 5119 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 223s
+[00:52:59.280] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:00.288] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:01.297] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:02.305] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:03.314] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:03.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:53:04.322] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:05.331] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:06.340] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:07.347] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:08.355] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:53:08.857Z] Progress: 4680/24000 ticks (20%) | TOD: 5319 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 234s
+[00:53:09.363] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:10.372] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:11.380] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:12.388] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:13.395] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:13.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:53:14.404] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:15.411] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:16.420] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:17.427] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:18.436] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:53:18.937Z] Progress: 4880/24000 ticks (20%) | TOD: 5519 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 244s
+[00:53:19.444] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:20.457] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:21.465] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:22.473] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:23.482] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:23.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:53:24.491] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:25.501] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:26.509] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:27.518] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:28.526] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:53:29.026Z] Progress: 5080/24000 ticks (21%) | TOD: 5719 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 254s
+[00:53:29.534] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:30.542] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:31.550] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:32.559] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:33.570] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:33.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:53:34.579] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:35.589] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:36.597] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:37.604] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:38.612] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:53:39.113Z] Progress: 5280/24000 ticks (22%) | TOD: 5919 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 264s
+[00:53:39.620] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:40.628] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:41.637] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:42.646] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:43.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:53:43.657] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:44.684] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:45.700] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:46.719] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:47.732] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:48.751] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:53:49.253Z] Progress: 5480/24000 ticks (23%) | TOD: 6119 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 274s
+[00:53:49.765] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:50.787] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:51.797] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:52.811] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:53.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:53:53.824] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:54.832] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:55.840] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:56.848] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:57.856] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:53:58.864] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:53:59.365Z] Progress: 5700/24000 ticks (24%) | TOD: 6339 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 284s
+[00:53:59.873] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:00.880] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:01.889] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:02.898] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:03.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:54:03.907] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:04.916] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:05.925] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:06.934] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:07.943] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:08.951] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:54:09.452Z] Progress: 5900/24000 ticks (25%) | TOD: 6539 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 294s
+[00:54:09.960] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:10.968] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:11.976] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:12.985] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:13.617] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:54:13.994] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:15.003] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:16.011] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:17.021] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:18.031] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:19.040] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:54:19.540Z] Progress: 6100/24000 ticks (25%) | TOD: 6739 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 304s
+[00:54:20.048] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:21.058] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:22.066] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:23.075] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:23.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:54:24.083] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:25.092] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:26.100] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:27.108] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:28.116] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:29.124] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:54:29.623Z] Progress: 6300/24000 ticks (26%) | TOD: 6939 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 314s
+[00:54:30.132] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:31.141] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:32.151] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:33.160] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:33.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:54:34.168] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:35.176] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:36.185] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:37.194] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:38.203] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:39.212] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:54:39.713Z] Progress: 6500/24000 ticks (27%) | TOD: 7139 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 324s
+[00:54:40.220] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:41.229] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:42.239] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:43.247] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:43.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:54:44.256] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:45.265] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:46.273] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:47.282] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:48.291] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:49.300] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:54:49.802Z] Progress: 6700/24000 ticks (28%) | TOD: 7339 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 334s
+[00:54:50.309] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:51.317] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:52.326] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:53.343] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:53.617] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:54:54.352] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:55.363] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:56.373] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:57.383] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:58.392] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:54:59.402] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:54:59.902Z] Progress: 6900/24000 ticks (29%) | TOD: 7539 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 345s
+[00:55:00.410] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:01.418] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:02.427] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:03.435] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:03.617] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:55:04.443] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:05.450] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:06.459] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:07.470] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:08.479] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:09.487] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:55:09.988Z] Progress: 7100/24000 ticks (30%) | TOD: 7739 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 355s
+[00:55:10.495] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:11.505] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:12.515] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:13.523] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:13.618] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:55:14.531] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:15.539] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:16.546] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:17.555] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:18.563] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:19.571] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:55:20.073Z] Progress: 7300/24000 ticks (30%) | TOD: 7939 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 365s
+[00:55:20.580] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:21.589] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:22.597] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:23.605] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:23.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:55:24.614] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:25.624] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:26.632] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:27.645] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:28.654] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:29.663] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:55:30.164Z] Progress: 7500/24000 ticks (31%) | TOD: 8139 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 375s
+[00:55:30.672] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:31.682] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:32.692] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:33.621] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:55:33.701] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:34.710] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:35.721] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:36.730] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:37.738] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:38.747] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:39.756] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:55:40.257Z] Progress: 7700/24000 ticks (32%) | TOD: 8339 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 385s
+[00:55:40.764] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:41.773] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:42.781] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:43.621] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:55:43.789] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:44.798] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:45.806] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:46.816] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:47.825] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:48.833] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:49.842] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:55:50.342Z] Progress: 7920/24000 ticks (33%) | TOD: 8559 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 395s
+[00:55:50.852] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:51.862] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:52.871] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:53.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:55:53.879] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:54.888] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:55.896] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:56.905] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:57.913] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:58.922] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:55:59.930] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:56:00.431Z] Progress: 8120/24000 ticks (34%) | TOD: 8759 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 405s
+[00:56:00.939] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:01.947] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:02.956] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:03.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:56:03.967] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:04.976] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:05.985] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:06.993] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:08.001] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:09.009] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:10.018] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:56:10.519Z] Progress: 8320/24000 ticks (35%) | TOD: 8959 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 415s
+[00:56:11.027] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:12.035] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:13.044] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:13.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:56:14.051] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:15.059] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:16.068] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:17.079] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:18.087] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:19.095] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:20.102] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:56:20.604Z] Progress: 8520/24000 ticks (36%) | TOD: 9159 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 425s
+[00:56:21.111] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:22.122] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:23.129] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:23.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:56:24.138] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:25.147] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:26.156] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:27.165] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:28.173] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:29.182] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:30.190] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:56:30.691Z] Progress: 8720/24000 ticks (36%) | TOD: 9359 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 435s
+[00:56:31.199] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:32.207] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:33.216] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:33.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:56:34.224] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:35.232] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:36.240] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:37.251] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:38.260] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:39.269] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:40.276] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:56:40.777Z] Progress: 8920/24000 ticks (37%) | TOD: 9559 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 445s
+[00:56:41.284] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:42.293] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:43.301] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:43.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:56:44.309] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:45.318] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:46.325] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:47.334] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:48.343] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:49.351] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:50.360] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:56:50.862Z] Progress: 9120/24000 ticks (38%) | TOD: 9759 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 456s
+[00:56:51.369] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:52.377] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:53.385] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:53.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:56:54.393] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:55.401] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:56.412] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:57.420] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:58.428] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:56:59.437] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:57:00.445] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T00:57:00.945Z] Progress: 9320/24000 ticks (39%) | TOD: 9959 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 466s
+[00:57:01.453] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:57:02.462] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[00:57:03.463] controller_goal_suspended  [controller-run-1] GOAL SUSPENDED goal=stone_pickaxe trigger=dusk_preemption newGoal=build_shelter
+[00:57:03.537] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,79,13,"dirt"]
+[00:57:03.538] action_start  [action-49] action=place block=dirt pos=(20, 79, 13) timeout=15s
+[00:57:03.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:57:03.816] action_end  [action-49] action=place outcome=success reason=block_placed block=dirt pos=(20, 79, 13) consumed=1 duration=278ms
+[00:57:03.933] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,79,14,"dirt"]
+[00:57:03.933] action_start  [action-50] action=place block=dirt pos=(20, 79, 14) timeout=15s
+[00:57:04.412] action_end  [action-50] action=place outcome=success reason=block_placed block=dirt pos=(20, 79, 14) consumed=1 duration=479ms
+[00:57:04.527] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,79,14,"dirt"]
+[00:57:04.528] action_start  [action-51] action=place block=dirt pos=(18, 79, 14) timeout=15s
+[00:57:05.312] action_end  [action-51] action=place outcome=success reason=block_placed block=dirt pos=(18, 79, 14) consumed=1 duration=784ms
+[00:57:05.428] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,79,13,"dirt"]
+[00:57:05.429] action_start  [action-52] action=place block=dirt pos=(18, 79, 13) timeout=15s
+[00:57:05.962] action_end  [action-52] action=place outcome=success reason=block_placed block=dirt pos=(18, 79, 13) consumed=1 duration=533ms
+[00:57:06.077] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,79,12,"dirt"]
+[00:57:06.077] action_start  [action-53] action=place block=dirt pos=(18, 79, 12) timeout=15s
+[00:57:06.613] action_end  [action-53] action=place outcome=success reason=block_placed block=dirt pos=(18, 79, 12) consumed=1 duration=536ms
+[00:57:06.729] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[19,80,12,"dirt"]
+[00:57:06.729] action_start  [action-54] action=place block=dirt pos=(19, 80, 12) timeout=15s
+[00:57:07.312] action_end  [action-54] action=place outcome=success reason=block_placed block=dirt pos=(19, 80, 12) consumed=1 duration=583ms
+[00:57:07.429] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,80,12,"dirt"]
+[00:57:07.429] action_start  [action-55] action=place block=dirt pos=(20, 80, 12) timeout=15s
+[00:57:07.863] action_end  [action-55] action=place outcome=success reason=block_placed block=dirt pos=(20, 80, 12) consumed=1 duration=434ms
+[00:57:07.978] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,80,13,"dirt"]
+[00:57:07.979] action_start  [action-56] action=place block=dirt pos=(20, 80, 13) timeout=15s
+[00:57:08.462] action_end  [action-56] action=place outcome=success reason=block_placed block=dirt pos=(20, 80, 13) consumed=1 duration=483ms
+[00:57:08.579] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,80,14,"dirt"]
+[00:57:08.579] action_start  [action-57] action=place block=dirt pos=(20, 80, 14) timeout=15s
+[00:57:09.063] action_end  [action-57] action=place outcome=success reason=block_placed block=dirt pos=(20, 80, 14) consumed=1 duration=484ms
+[00:57:09.178] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,80,14,"dirt"]
+[00:57:09.178] action_start  [action-58] action=place block=dirt pos=(18, 80, 14) timeout=15s
+[00:57:09.963] action_end  [action-58] action=place outcome=success reason=block_placed block=dirt pos=(18, 80, 14) consumed=1 duration=785ms
+[00:57:10.078] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,80,13,"dirt"]
+[00:57:10.079] action_start  [action-59] action=place block=dirt pos=(18, 80, 13) timeout=15s
+[00:57:10.612] action_end  [action-59] action=place outcome=success reason=block_placed block=dirt pos=(18, 80, 13) consumed=1 duration=533ms
+[00:57:10.729] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,80,12,"dirt"]
+[00:57:10.729] action_start  [action-60] action=place block=dirt pos=(18, 80, 12) timeout=15s
+[2026-12-15T00:57:10.983Z] Progress: 9520/24000 ticks (40%) | TOD: 10159 | HP: 20 | Food: 20 | Goal: build_shelter | WallTime: 476s
+[00:57:11.263] action_end  [action-60] action=place outcome=success reason=block_placed block=dirt pos=(18, 80, 12) consumed=1 duration=534ms
+[00:57:11.378] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[19,81,12,"dirt"]
+[00:57:11.379] action_start  [action-61] action=place block=dirt pos=(19, 81, 12) timeout=15s
+[00:57:11.962] action_end  [action-61] action=place outcome=success reason=block_placed block=dirt pos=(19, 81, 12) consumed=1 duration=583ms
+[00:57:12.107] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,81,12,"dirt"]
+[00:57:12.107] action_start  [action-62] action=place block=dirt pos=(20, 81, 12) timeout=15s
+[00:57:12.612] action_end  [action-62] action=place outcome=success reason=block_placed block=dirt pos=(20, 81, 12) consumed=1 duration=505ms
+[00:57:12.728] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,81,13,"dirt"]
+[00:57:12.728] action_start  [action-63] action=place block=dirt pos=(20, 81, 13) timeout=15s
+[00:57:13.262] action_end  [action-63] action=place outcome=success reason=block_placed block=dirt pos=(20, 81, 13) consumed=1 duration=534ms
+[00:57:13.382] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[20,81,14,"dirt"]
+[00:57:13.382] action_start  [action-64] action=place block=dirt pos=(20, 81, 14) timeout=15s
+[00:57:13.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:57:13.864] action_end  [action-64] action=place outcome=success reason=block_placed block=dirt pos=(20, 81, 14) consumed=1 duration=482ms
+[00:57:13.984] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,81,14,"dirt"]
+[00:57:13.984] action_start  [action-65] action=place block=dirt pos=(18, 81, 14) timeout=15s
+[00:57:14.762] action_end  [action-65] action=place outcome=success reason=block_placed block=dirt pos=(18, 81, 14) consumed=1 duration=778ms
+[00:57:14.879] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,81,13,"dirt"]
+[00:57:14.879] action_start  [action-66] action=place block=dirt pos=(18, 81, 13) timeout=15s
+[00:57:15.413] action_end  [action-66] action=place outcome=success reason=block_placed block=dirt pos=(18, 81, 13) consumed=1 duration=534ms
+[00:57:15.528] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[18,81,12,"dirt"]
+[00:57:15.529] action_start  [action-67] action=place block=dirt pos=(18, 81, 12) timeout=15s
+[00:57:16.062] action_end  [action-67] action=place outcome=success reason=block_placed block=dirt pos=(18, 81, 12) consumed=1 duration=533ms
+[00:57:16.177] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[19,81,14,"dirt"]
+[00:57:16.178] action_start  [action-68] action=place block=dirt pos=(19, 81, 14) timeout=15s
+[00:57:17.162] action_end  [action-68] action=place outcome=success reason=block_placed block=dirt pos=(19, 81, 14) consumed=1 duration=984ms
+[00:57:17.279] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[19,81,13,"dirt"]
+[00:57:17.279] action_start  [action-69] action=place block=dirt pos=(19, 81, 13) timeout=15s
+[00:57:18.013] action_end  [action-69] action=place outcome=success reason=block_placed block=dirt pos=(19, 81, 13) consumed=1 duration=734ms
+[00:57:18.128] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[19,79,14,"dirt"]
+[00:57:18.128] action_start  [action-70] action=place block=dirt pos=(19, 79, 14) timeout=15s
+[00:57:19.012] action_end  [action-70] action=place outcome=success reason=block_placed block=dirt pos=(19, 79, 14) consumed=1 duration=884ms
+[00:57:19.127] controller_intent  [controller-run-1] step=1 action=place reason=place_shelter_block args=[19,80,14,"dirt"]
+[00:57:19.128] action_start  [action-71] action=place block=dirt pos=(19, 80, 14) timeout=15s
+[00:57:19.412] action_end  [action-71] action=place outcome=success reason=block_placed block=dirt pos=(19, 80, 14) consumed=1 duration=284ms
+[00:57:19.545] milestone_achieved
+[2026-12-15T00:57:19.545Z] 🎯 MILESTONE: [shelter_enclosed] worldAge=10339, TOD=10339, delta=9700, drift=0, Goal=build_shelter, StackDepth=1
+[00:57:19.558] controller_state_transition
+[00:57:19.559] controller_sheltered_tick
+[2026-12-15T00:57:20.010Z] ✅ Shelter sealed at timeOfDay 10339 (< 12000)
+[00:57:20.059] controller_sheltered_tick
+[00:57:20.559] controller_sheltered_tick
+[2026-12-15T00:57:21.013Z] Progress: 9720/24000 ticks (41%) | TOD: 10359 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 486s
+[00:57:21.060] controller_sheltered_tick
+[00:57:21.561] controller_sheltered_tick
+[00:57:22.062] controller_sheltered_tick
+[00:57:22.563] controller_sheltered_tick
+[00:57:23.064] controller_sheltered_tick
+[00:57:23.565] controller_sheltered_tick
+[00:57:23.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:57:24.066] controller_sheltered_tick
+[00:57:24.566] controller_sheltered_tick
+[00:57:25.067] controller_sheltered_tick
+[00:57:25.567] controller_sheltered_tick
+[00:57:26.067] controller_sheltered_tick
+[00:57:26.568] controller_sheltered_tick
+[00:57:27.068] controller_sheltered_tick
+[00:57:27.569] controller_sheltered_tick
+[00:57:28.069] controller_sheltered_tick
+[00:57:28.570] controller_sheltered_tick
+[00:57:29.070] controller_sheltered_tick
+[00:57:29.571] controller_sheltered_tick
+[00:57:30.072] controller_sheltered_tick
+[00:57:30.572] controller_sheltered_tick
+[2026-12-15T00:57:31.029Z] Progress: 9920/24000 ticks (41%) | TOD: 10559 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 496s
+[00:57:31.072] controller_sheltered_tick
+[00:57:31.572] controller_sheltered_tick
+[00:57:32.072] controller_sheltered_tick
+[00:57:32.572] controller_sheltered_tick
+[00:57:33.073] controller_sheltered_tick
+[00:57:33.574] controller_sheltered_tick
+[00:57:33.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:57:34.074] controller_sheltered_tick
+[00:57:34.574] controller_sheltered_tick
+[00:57:35.075] controller_sheltered_tick
+[00:57:35.576] controller_sheltered_tick
+[00:57:36.076] controller_sheltered_tick
+[00:57:36.577] controller_sheltered_tick
+[00:57:37.078] controller_sheltered_tick
+[00:57:37.578] controller_sheltered_tick
+[00:57:38.079] controller_sheltered_tick
+[00:57:38.580] controller_sheltered_tick
+[00:57:39.081] controller_sheltered_tick
+[00:57:39.582] controller_sheltered_tick
+[00:57:40.084] controller_sheltered_tick
+[00:57:40.584] controller_sheltered_tick
+[2026-12-15T00:57:41.043Z] Progress: 10120/24000 ticks (42%) | TOD: 10759 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 506s
+[00:57:41.084] controller_sheltered_tick
+[00:57:41.585] controller_sheltered_tick
+[00:57:42.086] controller_sheltered_tick
+[00:57:42.586] controller_sheltered_tick
+[00:57:43.087] controller_sheltered_tick
+[00:57:43.588] controller_sheltered_tick
+[00:57:43.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:57:44.088] controller_sheltered_tick
+[00:57:44.588] controller_sheltered_tick
+[00:57:45.089] controller_sheltered_tick
+[00:57:45.590] controller_sheltered_tick
+[00:57:46.091] controller_sheltered_tick
+[00:57:46.592] controller_sheltered_tick
+[00:57:47.093] controller_sheltered_tick
+[00:57:47.593] controller_sheltered_tick
+[00:57:48.094] controller_sheltered_tick
+[00:57:48.594] controller_sheltered_tick
+[00:57:49.095] controller_sheltered_tick
+[00:57:49.594] controller_sheltered_tick
+[00:57:50.095] controller_sheltered_tick
+[00:57:50.596] controller_sheltered_tick
+[2026-12-15T00:57:51.060Z] Progress: 10320/24000 ticks (43%) | TOD: 10959 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 516s
+[00:57:51.096] controller_sheltered_tick
+[00:57:51.597] controller_sheltered_tick
+[00:57:52.098] controller_sheltered_tick
+[00:57:52.598] controller_sheltered_tick
+[00:57:53.099] controller_sheltered_tick
+[00:57:53.600] controller_sheltered_tick
+[00:57:53.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:57:54.102] controller_sheltered_tick
+[00:57:54.602] controller_sheltered_tick
+[00:57:55.103] controller_sheltered_tick
+[00:57:55.603] controller_sheltered_tick
+[00:57:56.103] controller_sheltered_tick
+[00:57:56.603] controller_sheltered_tick
+[00:57:57.103] controller_sheltered_tick
+[00:57:57.604] controller_sheltered_tick
+[00:57:58.105] controller_sheltered_tick
+[00:57:58.606] controller_sheltered_tick
+[00:57:59.106] controller_sheltered_tick
+[00:57:59.607] controller_sheltered_tick
+[00:58:00.108] controller_sheltered_tick
+[00:58:00.608] controller_sheltered_tick
+[2026-12-15T00:58:01.070Z] Progress: 10520/24000 ticks (44%) | TOD: 11159 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 526s
+[00:58:01.109] controller_sheltered_tick
+[00:58:01.609] controller_sheltered_tick
+[00:58:02.110] controller_sheltered_tick
+[00:58:02.611] controller_sheltered_tick
+[00:58:03.110] controller_sheltered_tick
+[00:58:03.611] controller_sheltered_tick
+[00:58:03.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:58:04.112] controller_sheltered_tick
+[00:58:04.612] controller_sheltered_tick
+[00:58:05.112] controller_sheltered_tick
+[00:58:05.613] controller_sheltered_tick
+[00:58:06.114] controller_sheltered_tick
+[00:58:06.614] controller_sheltered_tick
+[00:58:07.115] controller_sheltered_tick
+[00:58:07.616] controller_sheltered_tick
+[00:58:08.117] controller_sheltered_tick
+[00:58:08.618] controller_sheltered_tick
+[00:58:09.119] controller_sheltered_tick
+[00:58:09.620] controller_sheltered_tick
+[00:58:10.120] controller_sheltered_tick
+[00:58:10.621] controller_sheltered_tick
+[2026-12-15T00:58:11.086Z] Progress: 10720/24000 ticks (45%) | TOD: 11359 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 536s
+[00:58:11.122] controller_sheltered_tick
+[00:58:11.623] controller_sheltered_tick
+[00:58:12.123] controller_sheltered_tick
+[00:58:12.624] controller_sheltered_tick
+[00:58:13.125] controller_sheltered_tick
+[00:58:13.621] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:58:13.626] controller_sheltered_tick
+[00:58:14.126] controller_sheltered_tick
+[00:58:14.627] controller_sheltered_tick
+[00:58:15.128] controller_sheltered_tick
+[00:58:15.628] controller_sheltered_tick
+[00:58:16.129] controller_sheltered_tick
+[00:58:16.630] controller_sheltered_tick
+[00:58:17.131] controller_sheltered_tick
+[00:58:17.632] controller_sheltered_tick
+[00:58:18.132] controller_sheltered_tick
+[00:58:18.633] controller_sheltered_tick
+[00:58:19.135] controller_sheltered_tick
+[00:58:19.635] controller_sheltered_tick
+[00:58:20.136] controller_sheltered_tick
+[00:58:20.636] controller_sheltered_tick
+[2026-12-15T00:58:21.101Z] Progress: 10920/24000 ticks (46%) | TOD: 11559 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 546s
+[00:58:21.137] controller_sheltered_tick
+[00:58:21.638] controller_sheltered_tick
+[00:58:22.137] controller_sheltered_tick
+[00:58:22.637] controller_sheltered_tick
+[00:58:23.138] controller_sheltered_tick
+[00:58:23.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:58:23.639] controller_sheltered_tick
+[00:58:24.140] controller_sheltered_tick
+[00:58:24.640] controller_sheltered_tick
+[00:58:25.141] controller_sheltered_tick
+[00:58:25.641] controller_sheltered_tick
+[00:58:26.142] controller_sheltered_tick
+[00:58:26.642] controller_sheltered_tick
+[00:58:27.143] controller_sheltered_tick
+[00:58:27.643] controller_sheltered_tick
+[00:58:28.144] controller_sheltered_tick
+[00:58:28.644] controller_sheltered_tick
+[00:58:29.146] controller_sheltered_tick
+[00:58:29.646] controller_sheltered_tick
+[00:58:30.146] controller_sheltered_tick
+[00:58:30.647] controller_sheltered_tick
+[2026-12-15T00:58:31.116Z] Progress: 11120/24000 ticks (46%) | TOD: 11759 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 556s
+[00:58:31.148] controller_sheltered_tick
+[00:58:31.649] controller_sheltered_tick
+[00:58:32.150] controller_sheltered_tick
+[00:58:32.651] controller_sheltered_tick
+[00:58:33.152] controller_sheltered_tick
+[00:58:33.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:58:33.653] controller_sheltered_tick
+[00:58:34.153] controller_sheltered_tick
+[00:58:34.654] controller_sheltered_tick
+[00:58:35.155] controller_sheltered_tick
+[00:58:35.655] controller_sheltered_tick
+[00:58:36.156] controller_sheltered_tick
+[00:58:36.657] controller_sheltered_tick
+[00:58:37.157] controller_sheltered_tick
+[00:58:37.657] controller_sheltered_tick
+[00:58:38.158] controller_sheltered_tick
+[00:58:38.659] controller_sheltered_tick
+[00:58:39.160] controller_sheltered_tick
+[00:58:39.660] controller_sheltered_tick
+[00:58:40.161] controller_sheltered_tick
+[00:58:40.661] controller_sheltered_tick
+[2026-12-15T00:58:41.124Z] Progress: 11320/24000 ticks (47%) | TOD: 11959 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 566s
+[00:58:41.161] controller_sheltered_tick
+[00:58:41.661] controller_sheltered_tick
+[00:58:42.162] controller_sheltered_tick
+[00:58:42.662] controller_sheltered_tick
+[00:58:43.163] controller_sheltered_tick
+[00:58:43.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:58:43.668] controller_sheltered_tick
+[00:58:44.170] controller_sheltered_tick
+[00:58:44.687] controller_sheltered_tick
+[00:58:45.192] controller_sheltered_tick
+[00:58:45.692] controller_sheltered_tick
+[00:58:46.192] controller_sheltered_tick
+[00:58:46.692] controller_sheltered_tick
+[00:58:47.193] controller_sheltered_tick
+[00:58:47.694] controller_sheltered_tick
+[00:58:48.194] controller_sheltered_tick
+[00:58:48.695] controller_sheltered_tick
+[00:58:49.196] controller_sheltered_tick
+[00:58:49.697] controller_sheltered_tick
+[00:58:50.197] controller_sheltered_tick
+[00:58:50.698] controller_sheltered_tick
+[2026-12-15T00:58:51.137Z] Progress: 11520/24000 ticks (48%) | TOD: 12159 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 576s
+[00:58:51.198] controller_sheltered_tick
+[00:58:51.699] controller_sheltered_tick
+[00:58:52.200] controller_sheltered_tick
+[00:58:52.701] controller_sheltered_tick
+[00:58:53.202] controller_sheltered_tick
+[00:58:53.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:58:53.703] controller_sheltered_tick
+[00:58:54.204] controller_sheltered_tick
+[00:58:54.705] controller_sheltered_tick
+[00:58:55.206] controller_sheltered_tick
+[00:58:55.706] controller_sheltered_tick
+[00:58:56.207] controller_sheltered_tick
+[00:58:56.707] controller_sheltered_tick
+[00:58:57.207] controller_sheltered_tick
+[00:58:57.707] controller_sheltered_tick
+[00:58:58.207] controller_sheltered_tick
+[00:58:58.708] controller_sheltered_tick
+[00:58:59.208] controller_sheltered_tick
+[00:58:59.709] controller_sheltered_tick
+[00:59:00.210] controller_sheltered_tick
+[00:59:00.710] controller_sheltered_tick
+[2026-12-15T00:59:01.148Z] Progress: 11720/24000 ticks (49%) | TOD: 12359 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 586s
+[00:59:01.211] controller_sheltered_tick
+[00:59:01.711] controller_sheltered_tick
+[00:59:02.212] controller_sheltered_tick
+[00:59:02.714] controller_sheltered_tick
+[00:59:03.214] controller_sheltered_tick
+[00:59:03.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:59:03.716] controller_sheltered_tick
+[00:59:04.216] controller_sheltered_tick
+[00:59:04.717] controller_sheltered_tick
+[00:59:05.218] controller_sheltered_tick
+[00:59:05.719] controller_sheltered_tick
+[00:59:06.220] controller_sheltered_tick
+[00:59:06.720] controller_sheltered_tick
+[00:59:07.221] controller_sheltered_tick
+[00:59:07.722] controller_sheltered_tick
+[00:59:08.222] controller_sheltered_tick
+[00:59:08.733] controller_sheltered_tick
+[00:59:09.235] controller_sheltered_tick
+[00:59:09.735] controller_sheltered_tick
+[00:59:10.236] controller_sheltered_tick
+[00:59:10.737] controller_sheltered_tick
+[2026-12-15T00:59:11.161Z] Progress: 11920/24000 ticks (50%) | TOD: 12559 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 596s
+[00:59:11.237] controller_sheltered_tick
+[00:59:11.738] controller_sheltered_tick
+[00:59:12.238] controller_sheltered_tick
+[00:59:12.738] controller_sheltered_tick
+[00:59:13.238] controller_sheltered_tick
+[00:59:13.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:59:13.738] controller_sheltered_tick
+[00:59:14.242] controller_sheltered_tick
+[00:59:14.743] controller_sheltered_tick
+[00:59:15.244] controller_sheltered_tick
+[00:59:15.744] controller_sheltered_tick
+[00:59:16.245] controller_sheltered_tick
+[00:59:16.746] controller_sheltered_tick
+[00:59:17.246] controller_sheltered_tick
+[00:59:17.747] controller_sheltered_tick
+[00:59:18.247] controller_sheltered_tick
+[00:59:18.748] controller_sheltered_tick
+[00:59:19.249] controller_sheltered_tick
+[00:59:19.750] controller_sheltered_tick
+[00:59:20.250] controller_sheltered_tick
+[00:59:20.751] controller_sheltered_tick
+[2026-12-15T00:59:21.174Z] Progress: 12120/24000 ticks (51%) | TOD: 12759 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 606s
+[00:59:21.251] controller_sheltered_tick
+[00:59:21.752] controller_sheltered_tick
+[00:59:22.253] controller_sheltered_tick
+[00:59:22.753] controller_sheltered_tick
+[00:59:23.254] controller_sheltered_tick
+[00:59:23.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:59:23.754] controller_sheltered_tick
+[00:59:24.256] controller_sheltered_tick
+[00:59:24.757] controller_sheltered_tick
+[00:59:25.257] controller_sheltered_tick
+[00:59:25.757] controller_sheltered_tick
+[00:59:26.258] controller_sheltered_tick
+[00:59:26.758] controller_sheltered_tick
+[00:59:27.258] controller_sheltered_tick
+[00:59:27.762] controller_sheltered_tick
+[00:59:28.262] controller_sheltered_tick
+[00:59:28.763] controller_sheltered_tick
+[00:59:29.264] controller_sheltered_tick
+[00:59:29.766] controller_sheltered_tick
+[00:59:30.266] controller_sheltered_tick
+[00:59:30.767] controller_sheltered_tick
+[2026-12-15T00:59:31.189Z] Progress: 12320/24000 ticks (51%) | TOD: 12959 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 616s
+[00:59:31.268] controller_sheltered_tick
+[00:59:31.768] controller_sheltered_tick
+[00:59:32.269] controller_sheltered_tick
+[00:59:32.770] controller_sheltered_tick
+[00:59:33.270] controller_sheltered_tick
+[00:59:33.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:59:33.771] controller_sheltered_tick
+[00:59:34.273] controller_sheltered_tick
+[00:59:34.773] controller_sheltered_tick
+[00:59:35.274] controller_sheltered_tick
+[00:59:35.775] controller_sheltered_tick
+[00:59:36.275] controller_sheltered_tick
+[00:59:36.776] controller_sheltered_tick
+[00:59:37.276] controller_sheltered_tick
+[00:59:37.777] controller_sheltered_tick
+[00:59:38.278] controller_sheltered_tick
+[00:59:38.780] controller_sheltered_tick
+[00:59:39.281] controller_sheltered_tick
+[00:59:39.782] controller_sheltered_tick
+[00:59:40.282] controller_sheltered_tick
+[00:59:40.782] controller_sheltered_tick
+[2026-12-15T00:59:41.202Z] Progress: 12520/24000 ticks (52%) | TOD: 13159 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 626s
+[00:59:41.282] controller_sheltered_tick
+[00:59:41.783] controller_sheltered_tick
+[00:59:42.283] controller_sheltered_tick
+[00:59:42.784] controller_sheltered_tick
+[00:59:43.285] controller_sheltered_tick
+[00:59:43.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:59:43.786] controller_sheltered_tick
+[00:59:44.288] controller_sheltered_tick
+[00:59:44.788] controller_sheltered_tick
+[00:59:45.289] controller_sheltered_tick
+[00:59:45.789] controller_sheltered_tick
+[00:59:46.290] controller_sheltered_tick
+[00:59:46.791] controller_sheltered_tick
+[00:59:47.292] controller_sheltered_tick
+[00:59:47.792] controller_sheltered_tick
+[00:59:48.293] controller_sheltered_tick
+[00:59:48.794] controller_sheltered_tick
+[00:59:49.295] controller_sheltered_tick
+[00:59:49.796] controller_sheltered_tick
+[00:59:50.297] controller_sheltered_tick
+[00:59:50.798] controller_sheltered_tick
+[2026-12-15T00:59:51.213Z] Progress: 12720/24000 ticks (53%) | TOD: 13359 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 636s
+[00:59:51.298] controller_sheltered_tick
+[00:59:51.798] controller_sheltered_tick
+[00:59:52.298] controller_sheltered_tick
+[00:59:52.799] controller_sheltered_tick
+[00:59:53.299] controller_sheltered_tick
+[00:59:53.622] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[00:59:53.801] controller_sheltered_tick
+[00:59:54.302] controller_sheltered_tick
+[00:59:54.802] controller_sheltered_tick
+[00:59:55.303] controller_sheltered_tick
+[00:59:55.804] controller_sheltered_tick
+[00:59:56.305] controller_sheltered_tick
+[00:59:56.806] controller_sheltered_tick
+[00:59:57.307] controller_sheltered_tick
+[00:59:57.808] controller_sheltered_tick
+[00:59:58.310] controller_sheltered_tick
+[00:59:58.812] controller_sheltered_tick
+[00:59:59.313] controller_sheltered_tick
+[00:59:59.813] controller_sheltered_tick
+[01:00:00.314] controller_sheltered_tick
+[01:00:00.814] controller_sheltered_tick
+[2026-12-15T01:00:01.230Z] Progress: 12920/24000 ticks (54%) | TOD: 13559 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 646s
+[01:00:01.315] controller_sheltered_tick
+[01:00:01.816] controller_sheltered_tick
+[01:00:02.316] controller_sheltered_tick
+[01:00:02.817] controller_sheltered_tick
+[01:00:03.317] controller_sheltered_tick
+[01:00:03.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:00:03.817] controller_sheltered_tick
+[01:00:04.319] controller_sheltered_tick
+[01:00:04.819] controller_sheltered_tick
+[01:00:05.319] controller_sheltered_tick
+[01:00:05.820] controller_sheltered_tick
+[01:00:06.320] controller_sheltered_tick
+[01:00:06.820] controller_sheltered_tick
+[01:00:07.321] controller_sheltered_tick
+[01:00:07.822] controller_sheltered_tick
+[01:00:08.323] controller_sheltered_tick
+[01:00:08.823] controller_sheltered_tick
+[01:00:09.325] controller_sheltered_tick
+[01:00:09.825] controller_sheltered_tick
+[01:00:10.326] controller_sheltered_tick
+[01:00:10.826] controller_sheltered_tick
+[2026-12-15T01:00:11.248Z] Progress: 13120/24000 ticks (55%) | TOD: 13759 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 656s
+[01:00:11.327] controller_sheltered_tick
+[01:00:11.828] controller_sheltered_tick
+[01:00:12.329] controller_sheltered_tick
+[01:00:12.830] controller_sheltered_tick
+[01:00:13.331] controller_sheltered_tick
+[01:00:13.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:00:13.831] controller_sheltered_tick
+[01:00:14.333] controller_sheltered_tick
+[01:00:14.833] controller_sheltered_tick
+[01:00:15.333] controller_sheltered_tick
+[01:00:15.834] controller_sheltered_tick
+[01:00:16.335] controller_sheltered_tick
+[01:00:16.835] controller_sheltered_tick
+[01:00:17.336] controller_sheltered_tick
+[01:00:17.836] controller_sheltered_tick
+[01:00:18.336] controller_sheltered_tick
+[01:00:18.837] controller_sheltered_tick
+[01:00:19.337] controller_sheltered_tick
+[01:00:19.837] controller_sheltered_tick
+[01:00:20.337] controller_sheltered_tick
+[01:00:20.837] controller_sheltered_tick
+[2026-12-15T01:00:21.257Z] Progress: 13320/24000 ticks (56%) | TOD: 13959 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 666s
+[01:00:21.337] controller_sheltered_tick
+[01:00:21.838] controller_sheltered_tick
+[01:00:22.339] controller_sheltered_tick
+[01:00:22.840] controller_sheltered_tick
+[01:00:23.341] controller_sheltered_tick
+[01:00:23.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:00:23.841] controller_sheltered_tick
+[01:00:24.342] controller_sheltered_tick
+[01:00:24.842] controller_sheltered_tick
+[01:00:25.343] controller_sheltered_tick
+[01:00:25.842] controller_sheltered_tick
+[01:00:26.343] controller_sheltered_tick
+[01:00:26.844] controller_sheltered_tick
+[01:00:27.344] controller_sheltered_tick
+[01:00:27.845] controller_sheltered_tick
+[01:00:28.346] controller_sheltered_tick
+[01:00:28.846] controller_sheltered_tick
+[01:00:29.347] controller_sheltered_tick
+[01:00:29.847] controller_sheltered_tick
+[01:00:30.348] controller_sheltered_tick
+[01:00:30.849] controller_sheltered_tick
+[2026-12-15T01:00:31.267Z] Progress: 13520/24000 ticks (56%) | TOD: 14159 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 676s
+[01:00:31.350] controller_sheltered_tick
+[01:00:31.851] controller_sheltered_tick
+[01:00:32.352] controller_sheltered_tick
+[01:00:32.853] controller_sheltered_tick
+[01:00:33.353] controller_sheltered_tick
+[01:00:33.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:00:33.853] controller_sheltered_tick
+[01:00:34.353] controller_sheltered_tick
+[01:00:34.854] controller_sheltered_tick
+[01:00:35.354] controller_sheltered_tick
+[01:00:35.854] controller_sheltered_tick
+[01:00:36.354] controller_sheltered_tick
+[01:00:36.855] controller_sheltered_tick
+[01:00:37.357] controller_sheltered_tick
+[01:00:37.857] controller_sheltered_tick
+[01:00:38.357] controller_sheltered_tick
+[01:00:38.857] controller_sheltered_tick
+[01:00:39.358] controller_sheltered_tick
+[01:00:39.859] controller_sheltered_tick
+[01:00:40.360] controller_sheltered_tick
+[01:00:40.861] controller_sheltered_tick
+[2026-12-15T01:00:41.281Z] Progress: 13720/24000 ticks (57%) | TOD: 14359 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 686s
+[01:00:41.360] controller_sheltered_tick
+[01:00:41.861] controller_sheltered_tick
+[01:00:42.361] controller_sheltered_tick
+[01:00:42.862] controller_sheltered_tick
+[01:00:43.363] controller_sheltered_tick
+[01:00:43.623] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:00:43.864] controller_sheltered_tick
+[01:00:44.365] controller_sheltered_tick
+[01:00:44.865] controller_sheltered_tick
+[01:00:45.366] controller_sheltered_tick
+[01:00:45.867] controller_sheltered_tick
+[01:00:46.368] controller_sheltered_tick
+[01:00:46.868] controller_sheltered_tick
+[01:00:47.369] controller_sheltered_tick
+[01:00:47.870] controller_sheltered_tick
+[01:00:48.371] controller_sheltered_tick
+[01:00:48.872] controller_sheltered_tick
+[01:00:49.374] controller_sheltered_tick
+[01:00:49.874] controller_sheltered_tick
+[01:00:50.374] controller_sheltered_tick
+[01:00:50.874] controller_sheltered_tick
+[2026-12-15T01:00:51.295Z] Progress: 13920/24000 ticks (58%) | TOD: 14559 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 696s
+[01:00:51.375] controller_sheltered_tick
+[01:00:51.876] controller_sheltered_tick
+[01:00:52.377] controller_sheltered_tick
+[01:00:52.878] controller_sheltered_tick
+[01:00:53.379] controller_sheltered_tick
+[01:00:53.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:00:53.880] controller_sheltered_tick
+[01:00:54.382] controller_sheltered_tick
+[01:00:54.882] controller_sheltered_tick
+[01:00:55.382] controller_sheltered_tick
+[01:00:55.883] controller_sheltered_tick
+[01:00:56.384] controller_sheltered_tick
+[01:00:56.885] controller_sheltered_tick
+[01:00:57.386] controller_sheltered_tick
+[01:00:57.887] controller_sheltered_tick
+[01:00:58.388] controller_sheltered_tick
+[01:00:58.888] controller_sheltered_tick
+[01:00:59.389] controller_sheltered_tick
+[01:00:59.890] controller_sheltered_tick
+[01:01:00.391] controller_sheltered_tick
+[01:01:00.892] controller_sheltered_tick
+[2026-12-15T01:01:01.310Z] Progress: 14120/24000 ticks (59%) | TOD: 14759 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 706s
+[01:01:01.393] controller_sheltered_tick
+[01:01:01.895] controller_sheltered_tick
+[01:01:02.395] controller_sheltered_tick
+[01:01:02.896] controller_sheltered_tick
+[01:01:03.396] controller_sheltered_tick
+[01:01:03.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:01:03.897] controller_sheltered_tick
+[01:01:04.397] controller_sheltered_tick
+[01:01:04.897] controller_sheltered_tick
+[01:01:05.397] controller_sheltered_tick
+[01:01:05.898] controller_sheltered_tick
+[01:01:06.399] controller_sheltered_tick
+[01:01:06.900] controller_sheltered_tick
+[01:01:07.399] controller_sheltered_tick
+[01:01:07.900] controller_sheltered_tick
+[01:01:08.401] controller_sheltered_tick
+[01:01:08.902] controller_sheltered_tick
+[01:01:09.402] controller_sheltered_tick
+[01:01:09.902] controller_sheltered_tick
+[01:01:10.402] controller_sheltered_tick
+[01:01:10.902] controller_sheltered_tick
+[2026-12-15T01:01:11.327Z] Progress: 14340/24000 ticks (60%) | TOD: 14979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 716s
+[01:01:11.403] controller_sheltered_tick
+[01:01:11.904] controller_sheltered_tick
+[01:01:12.405] controller_sheltered_tick
+[01:01:12.905] controller_sheltered_tick
+[01:01:13.406] controller_sheltered_tick
+[01:01:13.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:01:13.906] controller_sheltered_tick
+[01:01:14.408] controller_sheltered_tick
+[01:01:14.908] controller_sheltered_tick
+[01:01:15.409] controller_sheltered_tick
+[01:01:15.909] controller_sheltered_tick
+[01:01:16.410] controller_sheltered_tick
+[01:01:16.910] controller_sheltered_tick
+[01:01:17.410] controller_sheltered_tick
+[01:01:17.911] controller_sheltered_tick
+[01:01:18.412] controller_sheltered_tick
+[01:01:18.913] controller_sheltered_tick
+[01:01:19.414] controller_sheltered_tick
+[01:01:19.914] controller_sheltered_tick
+[01:01:20.415] controller_sheltered_tick
+[01:01:20.915] controller_sheltered_tick
+[2026-12-15T01:01:21.341Z] Progress: 14540/24000 ticks (61%) | TOD: 15179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 726s
+[01:01:21.415] controller_sheltered_tick
+[01:01:21.915] controller_sheltered_tick
+[01:01:22.414] controller_sheltered_tick
+[01:01:22.915] controller_sheltered_tick
+[01:01:23.414] controller_sheltered_tick
+[01:01:23.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:01:23.914] controller_sheltered_tick
+[01:01:24.416] controller_sheltered_tick
+[01:01:24.917] controller_sheltered_tick
+[01:01:25.417] controller_sheltered_tick
+[01:01:25.918] controller_sheltered_tick
+[01:01:26.418] controller_sheltered_tick
+[01:01:26.919] controller_sheltered_tick
+[01:01:27.420] controller_sheltered_tick
+[01:01:27.921] controller_sheltered_tick
+[01:01:28.421] controller_sheltered_tick
+[01:01:28.921] controller_sheltered_tick
+[01:01:29.423] controller_sheltered_tick
+[01:01:29.923] controller_sheltered_tick
+[01:01:30.424] controller_sheltered_tick
+[01:01:30.925] controller_sheltered_tick
+[2026-12-15T01:01:31.359Z] Progress: 14740/24000 ticks (61%) | TOD: 15379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 736s
+[01:01:31.425] controller_sheltered_tick
+[01:01:31.925] controller_sheltered_tick
+[01:01:32.426] controller_sheltered_tick
+[01:01:32.927] controller_sheltered_tick
+[01:01:33.428] controller_sheltered_tick
+[01:01:33.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:01:33.929] controller_sheltered_tick
+[01:01:34.430] controller_sheltered_tick
+[01:01:34.931] controller_sheltered_tick
+[01:01:35.432] controller_sheltered_tick
+[01:01:35.933] controller_sheltered_tick
+[01:01:36.434] controller_sheltered_tick
+[01:01:36.935] controller_sheltered_tick
+[01:01:37.436] controller_sheltered_tick
+[01:01:37.937] controller_sheltered_tick
+[01:01:38.437] controller_sheltered_tick
+[01:01:38.937] controller_sheltered_tick
+[01:01:39.438] controller_sheltered_tick
+[01:01:39.937] controller_sheltered_tick
+[01:01:40.438] controller_sheltered_tick
+[01:01:40.939] controller_sheltered_tick
+[2026-12-15T01:01:41.371Z] Progress: 14940/24000 ticks (62%) | TOD: 15579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 746s
+[01:01:41.440] controller_sheltered_tick
+[01:01:41.940] controller_sheltered_tick
+[01:01:42.441] controller_sheltered_tick
+[01:01:42.941] controller_sheltered_tick
+[01:01:43.441] controller_sheltered_tick
+[01:01:43.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:01:43.942] controller_sheltered_tick
+[01:01:44.442] controller_sheltered_tick
+[01:01:44.969] controller_sheltered_tick
+[01:01:45.470] controller_sheltered_tick
+[01:01:45.970] controller_sheltered_tick
+[01:01:46.470] controller_sheltered_tick
+[01:01:46.971] controller_sheltered_tick
+[01:01:47.472] controller_sheltered_tick
+[01:01:47.973] controller_sheltered_tick
+[01:01:48.474] controller_sheltered_tick
+[01:01:48.975] controller_sheltered_tick
+[01:01:49.477] controller_sheltered_tick
+[01:01:49.977] controller_sheltered_tick
+[01:01:50.478] controller_sheltered_tick
+[01:01:50.979] controller_sheltered_tick
+[2026-12-15T01:01:51.384Z] Progress: 15140/24000 ticks (63%) | TOD: 15779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 756s
+[01:01:51.479] controller_sheltered_tick
+[01:01:51.980] controller_sheltered_tick
+[01:01:52.481] controller_sheltered_tick
+[01:01:52.981] controller_sheltered_tick
+[01:01:53.481] controller_sheltered_tick
+[01:01:53.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:01:53.981] controller_sheltered_tick
+[01:01:54.482] controller_sheltered_tick
+[01:01:54.983] controller_sheltered_tick
+[01:01:55.484] controller_sheltered_tick
+[01:01:55.985] controller_sheltered_tick
+[01:01:56.486] controller_sheltered_tick
+[01:01:56.987] controller_sheltered_tick
+[01:01:57.488] controller_sheltered_tick
+[01:01:57.989] controller_sheltered_tick
+[01:01:58.490] controller_sheltered_tick
+[01:01:58.991] controller_sheltered_tick
+[01:01:59.493] controller_sheltered_tick
+[01:01:59.993] controller_sheltered_tick
+[01:02:00.494] controller_sheltered_tick
+[01:02:00.995] controller_sheltered_tick
+[2026-12-15T01:02:01.399Z] Progress: 15340/24000 ticks (64%) | TOD: 15979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 766s
+[01:02:01.495] controller_sheltered_tick
+[01:02:01.995] controller_sheltered_tick
+[01:02:02.495] controller_sheltered_tick
+[01:02:02.996] controller_sheltered_tick
+[01:02:03.496] controller_sheltered_tick
+[01:02:03.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:02:03.995] controller_sheltered_tick
+[01:02:04.497] controller_sheltered_tick
+[01:02:05.000] controller_sheltered_tick
+[01:02:05.500] controller_sheltered_tick
+[01:02:06.001] controller_sheltered_tick
+[01:02:06.501] controller_sheltered_tick
+[01:02:07.002] controller_sheltered_tick
+[01:02:07.503] controller_sheltered_tick
+[01:02:08.004] controller_sheltered_tick
+[01:02:08.505] controller_sheltered_tick
+[01:02:09.005] controller_sheltered_tick
+[01:02:09.506] controller_sheltered_tick
+[01:02:10.007] controller_sheltered_tick
+[01:02:10.507] controller_sheltered_tick
+[01:02:11.008] controller_sheltered_tick
+[2026-12-15T01:02:11.411Z] Progress: 15540/24000 ticks (65%) | TOD: 16179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 776s
+[01:02:11.508] controller_sheltered_tick
+[01:02:12.009] controller_sheltered_tick
+[01:02:12.510] controller_sheltered_tick
+[01:02:13.011] controller_sheltered_tick
+[01:02:13.512] controller_sheltered_tick
+[01:02:13.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:02:14.012] controller_sheltered_tick
+[01:02:14.513] controller_sheltered_tick
+[01:02:15.014] controller_sheltered_tick
+[01:02:15.514] controller_sheltered_tick
+[01:02:16.014] controller_sheltered_tick
+[01:02:16.514] controller_sheltered_tick
+[01:02:17.014] controller_sheltered_tick
+[01:02:17.515] controller_sheltered_tick
+[01:02:18.016] controller_sheltered_tick
+[01:02:18.517] controller_sheltered_tick
+[01:02:19.017] controller_sheltered_tick
+[01:02:19.519] controller_sheltered_tick
+[01:02:20.019] controller_sheltered_tick
+[01:02:20.519] controller_sheltered_tick
+[01:02:21.020] controller_sheltered_tick
+[2026-12-15T01:02:21.424Z] Progress: 15740/24000 ticks (66%) | TOD: 16379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 786s
+[01:02:21.521] controller_sheltered_tick
+[01:02:22.022] controller_sheltered_tick
+[01:02:22.522] controller_sheltered_tick
+[01:02:23.023] controller_sheltered_tick
+[01:02:23.524] controller_sheltered_tick
+[01:02:23.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:02:24.024] controller_sheltered_tick
+[01:02:24.525] controller_sheltered_tick
+[01:02:25.026] controller_sheltered_tick
+[01:02:25.527] controller_sheltered_tick
+[01:02:26.028] controller_sheltered_tick
+[01:02:26.529] controller_sheltered_tick
+[01:02:27.030] controller_sheltered_tick
+[01:02:27.531] controller_sheltered_tick
+[01:02:28.032] controller_sheltered_tick
+[01:02:28.532] controller_sheltered_tick
+[01:02:29.033] controller_sheltered_tick
+[01:02:29.534] controller_sheltered_tick
+[01:02:30.035] controller_sheltered_tick
+[01:02:30.536] controller_sheltered_tick
+[01:02:31.037] controller_sheltered_tick
+[2026-12-15T01:02:31.437Z] Progress: 15940/24000 ticks (66%) | TOD: 16579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 796s
+[01:02:31.538] controller_sheltered_tick
+[01:02:32.038] controller_sheltered_tick
+[01:02:32.539] controller_sheltered_tick
+[01:02:33.040] controller_sheltered_tick
+[01:02:33.541] controller_sheltered_tick
+[01:02:33.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:02:34.042] controller_sheltered_tick
+[01:02:34.542] controller_sheltered_tick
+[01:02:35.043] controller_sheltered_tick
+[01:02:35.543] controller_sheltered_tick
+[01:02:36.043] controller_sheltered_tick
+[01:02:36.543] controller_sheltered_tick
+[01:02:37.044] controller_sheltered_tick
+[01:02:37.545] controller_sheltered_tick
+[01:02:38.045] controller_sheltered_tick
+[01:02:38.545] controller_sheltered_tick
+[01:02:39.045] controller_sheltered_tick
+[01:02:39.546] controller_sheltered_tick
+[01:02:40.047] controller_sheltered_tick
+[01:02:40.547] controller_sheltered_tick
+[01:02:41.048] controller_sheltered_tick
+[2026-12-15T01:02:41.448Z] Progress: 16140/24000 ticks (67%) | TOD: 16779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 806s
+[01:02:41.548] controller_sheltered_tick
+[01:02:42.048] controller_sheltered_tick
+[01:02:42.549] controller_sheltered_tick
+[01:02:43.050] controller_sheltered_tick
+[01:02:43.551] controller_sheltered_tick
+[01:02:43.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:02:44.052] controller_sheltered_tick
+[01:02:44.553] controller_sheltered_tick
+[01:02:45.054] controller_sheltered_tick
+[01:02:45.555] controller_sheltered_tick
+[01:02:46.056] controller_sheltered_tick
+[01:02:46.557] controller_sheltered_tick
+[01:02:47.058] controller_sheltered_tick
+[01:02:47.559] controller_sheltered_tick
+[01:02:48.059] controller_sheltered_tick
+[01:02:48.559] controller_sheltered_tick
+[01:02:49.060] controller_sheltered_tick
+[01:02:49.560] controller_sheltered_tick
+[01:02:50.061] controller_sheltered_tick
+[01:02:50.563] controller_sheltered_tick
+[01:02:51.063] controller_sheltered_tick
+[2026-12-15T01:02:51.465Z] Progress: 16340/24000 ticks (68%) | TOD: 16979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 816s
+[01:02:51.564] controller_sheltered_tick
+[01:02:52.064] controller_sheltered_tick
+[01:02:52.565] controller_sheltered_tick
+[01:02:53.066] controller_sheltered_tick
+[01:02:53.567] controller_sheltered_tick
+[01:02:53.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:02:54.068] controller_sheltered_tick
+[01:02:54.570] controller_sheltered_tick
+[01:02:55.070] controller_sheltered_tick
+[01:02:55.571] controller_sheltered_tick
+[01:02:56.072] controller_sheltered_tick
+[01:02:56.573] controller_sheltered_tick
+[01:02:57.073] controller_sheltered_tick
+[01:02:57.573] controller_sheltered_tick
+[01:02:58.074] controller_sheltered_tick
+[01:02:58.574] controller_sheltered_tick
+[01:02:59.075] controller_sheltered_tick
+[01:02:59.575] controller_sheltered_tick
+[01:03:00.076] controller_sheltered_tick
+[01:03:00.576] controller_sheltered_tick
+[01:03:01.077] controller_sheltered_tick
+[2026-12-15T01:03:01.480Z] Progress: 16540/24000 ticks (69%) | TOD: 17179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 826s
+[01:03:01.578] controller_sheltered_tick
+[01:03:02.079] controller_sheltered_tick
+[01:03:02.580] controller_sheltered_tick
+[01:03:03.081] controller_sheltered_tick
+[01:03:03.592] controller_sheltered_tick
+[01:03:03.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:03:04.093] controller_sheltered_tick
+[01:03:04.595] controller_sheltered_tick
+[01:03:05.095] controller_sheltered_tick
+[01:03:05.596] controller_sheltered_tick
+[01:03:06.097] controller_sheltered_tick
+[01:03:06.598] controller_sheltered_tick
+[01:03:07.099] controller_sheltered_tick
+[01:03:07.599] controller_sheltered_tick
+[01:03:08.100] controller_sheltered_tick
+[01:03:08.601] controller_sheltered_tick
+[01:03:09.101] controller_sheltered_tick
+[01:03:09.602] controller_sheltered_tick
+[01:03:10.102] controller_sheltered_tick
+[01:03:10.603] controller_sheltered_tick
+[01:03:11.104] controller_sheltered_tick
+[2026-12-15T01:03:11.498Z] Progress: 16740/24000 ticks (70%) | TOD: 17379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 836s
+[01:03:11.607] controller_sheltered_tick
+[01:03:12.107] controller_sheltered_tick
+[01:03:12.608] controller_sheltered_tick
+[01:03:13.109] controller_sheltered_tick
+[01:03:13.610] controller_sheltered_tick
+[01:03:13.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:03:14.109] controller_sheltered_tick
+[01:03:14.610] controller_sheltered_tick
+[01:03:15.111] controller_sheltered_tick
+[01:03:15.611] controller_sheltered_tick
+[01:03:16.111] controller_sheltered_tick
+[01:03:16.611] controller_sheltered_tick
+[01:03:17.112] controller_sheltered_tick
+[01:03:17.613] controller_sheltered_tick
+[01:03:18.114] controller_sheltered_tick
+[01:03:18.615] controller_sheltered_tick
+[01:03:19.115] controller_sheltered_tick
+[01:03:19.616] controller_sheltered_tick
+[01:03:20.117] controller_sheltered_tick
+[01:03:20.618] controller_sheltered_tick
+[01:03:21.120] controller_sheltered_tick
+[2026-12-15T01:03:21.522Z] Progress: 16940/24000 ticks (71%) | TOD: 17579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 846s
+[01:03:21.620] controller_sheltered_tick
+[01:03:22.121] controller_sheltered_tick
+[01:03:22.622] controller_sheltered_tick
+[01:03:23.123] controller_sheltered_tick
+[01:03:23.624] controller_sheltered_tick
+[01:03:23.625] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:03:24.125] controller_sheltered_tick
+[01:03:24.627] controller_sheltered_tick
+[01:03:25.127] controller_sheltered_tick
+[01:03:25.627] controller_sheltered_tick
+[01:03:26.128] controller_sheltered_tick
+[01:03:26.629] controller_sheltered_tick
+[01:03:27.130] controller_sheltered_tick
+[01:03:27.631] controller_sheltered_tick
+[01:03:28.132] controller_sheltered_tick
+[01:03:28.632] controller_sheltered_tick
+[01:03:29.133] controller_sheltered_tick
+[01:03:29.635] controller_sheltered_tick
+[01:03:30.135] controller_sheltered_tick
+[01:03:30.636] controller_sheltered_tick
+[01:03:31.137] controller_sheltered_tick
+[2026-12-15T01:03:31.538Z] Progress: 17140/24000 ticks (71%) | TOD: 17779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 856s
+[01:03:31.639] controller_sheltered_tick
+[01:03:32.139] controller_sheltered_tick
+[01:03:32.641] controller_sheltered_tick
+[01:03:33.144] controller_sheltered_tick
+[01:03:33.624] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:03:33.644] controller_sheltered_tick
+[01:03:34.145] controller_sheltered_tick
+[01:03:34.645] controller_sheltered_tick
+[01:03:35.146] controller_sheltered_tick
+[01:03:35.647] controller_sheltered_tick
+[01:03:36.148] controller_sheltered_tick
+[01:03:36.650] controller_sheltered_tick
+[01:03:37.151] controller_sheltered_tick
+[01:03:37.651] controller_sheltered_tick
+[01:03:38.152] controller_sheltered_tick
+[01:03:38.653] controller_sheltered_tick
+[01:03:39.154] controller_sheltered_tick
+[01:03:39.655] controller_sheltered_tick
+[01:03:40.155] controller_sheltered_tick
+[01:03:40.656] controller_sheltered_tick
+[01:03:41.157] controller_sheltered_tick
+[2026-12-15T01:03:41.561Z] Progress: 17340/24000 ticks (72%) | TOD: 17979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 866s
+[01:03:41.657] controller_sheltered_tick
+[01:03:42.157] controller_sheltered_tick
+[01:03:42.658] controller_sheltered_tick
+[01:03:43.158] controller_sheltered_tick
+[01:03:43.625] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:03:43.661] controller_sheltered_tick
+[01:03:44.162] controller_sheltered_tick
+[01:03:44.697] controller_sheltered_tick
+[01:03:45.199] controller_sheltered_tick
+[01:03:45.699] controller_sheltered_tick
+[01:03:46.200] controller_sheltered_tick
+[01:03:46.701] controller_sheltered_tick
+[01:03:47.202] controller_sheltered_tick
+[01:03:47.702] controller_sheltered_tick
+[01:03:48.203] controller_sheltered_tick
+[01:03:48.704] controller_sheltered_tick
+[01:03:49.205] controller_sheltered_tick
+[01:03:49.707] controller_sheltered_tick
+[01:03:50.207] controller_sheltered_tick
+[01:03:50.708] controller_sheltered_tick
+[01:03:51.209] controller_sheltered_tick
+[2026-12-15T01:03:51.601Z] Progress: 17540/24000 ticks (73%) | TOD: 18179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 876s
+[01:03:51.710] controller_sheltered_tick
+[01:03:52.211] controller_sheltered_tick
+[01:03:52.713] controller_sheltered_tick
+[01:03:53.213] controller_sheltered_tick
+[01:03:53.626] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:03:53.713] controller_sheltered_tick
+[01:03:54.213] controller_sheltered_tick
+[01:03:54.714] controller_sheltered_tick
+[01:03:55.215] controller_sheltered_tick
+[01:03:55.721] controller_sheltered_tick
+[01:03:56.221] controller_sheltered_tick
+[01:03:56.722] controller_sheltered_tick
+[01:03:57.222] controller_sheltered_tick
+[01:03:57.723] controller_sheltered_tick
+[01:03:58.224] controller_sheltered_tick
+[01:03:58.725] controller_sheltered_tick
+[01:03:59.226] controller_sheltered_tick
+[01:03:59.726] controller_sheltered_tick
+[01:04:00.227] controller_sheltered_tick
+[01:04:00.728] controller_sheltered_tick
+[01:04:01.228] controller_sheltered_tick
+[2026-12-15T01:04:01.615Z] Progress: 17740/24000 ticks (74%) | TOD: 18379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 886s
+[01:04:01.729] controller_sheltered_tick
+[01:04:02.230] controller_sheltered_tick
+[01:04:02.732] controller_sheltered_tick
+[01:04:03.232] controller_sheltered_tick
+[01:04:03.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:04:03.734] controller_sheltered_tick
+[01:04:04.234] controller_sheltered_tick
+[01:04:04.736] controller_sheltered_tick
+[01:04:05.236] controller_sheltered_tick
+[01:04:05.737] controller_sheltered_tick
+[01:04:06.238] controller_sheltered_tick
+[01:04:06.738] controller_sheltered_tick
+[01:04:07.238] controller_sheltered_tick
+[01:04:07.739] controller_sheltered_tick
+[01:04:08.239] controller_sheltered_tick
+[01:04:08.740] controller_sheltered_tick
+[01:04:09.241] controller_sheltered_tick
+[01:04:09.742] controller_sheltered_tick
+[01:04:10.243] controller_sheltered_tick
+[01:04:10.744] controller_sheltered_tick
+[01:04:11.245] controller_sheltered_tick
+[2026-12-15T01:04:11.624Z] Progress: 17940/24000 ticks (75%) | TOD: 18579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 896s
+[01:04:11.746] controller_sheltered_tick
+[01:04:12.247] controller_sheltered_tick
+[01:04:12.748] controller_sheltered_tick
+[01:04:13.248] controller_sheltered_tick
+[01:04:13.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:04:13.748] controller_sheltered_tick
+[01:04:14.249] controller_sheltered_tick
+[01:04:14.750] controller_sheltered_tick
+[01:04:15.251] controller_sheltered_tick
+[01:04:15.752] controller_sheltered_tick
+[01:04:16.253] controller_sheltered_tick
+[01:04:16.754] controller_sheltered_tick
+[01:04:17.255] controller_sheltered_tick
+[01:04:17.755] controller_sheltered_tick
+[01:04:18.256] controller_sheltered_tick
+[01:04:18.756] controller_sheltered_tick
+[01:04:19.257] controller_sheltered_tick
+[01:04:19.759] controller_sheltered_tick
+[01:04:20.260] controller_sheltered_tick
+[01:04:20.761] controller_sheltered_tick
+[01:04:21.262] controller_sheltered_tick
+[2026-12-15T01:04:21.639Z] Progress: 18140/24000 ticks (76%) | TOD: 18779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 906s
+[01:04:21.763] controller_sheltered_tick
+[01:04:22.263] controller_sheltered_tick
+[01:04:22.764] controller_sheltered_tick
+[01:04:23.264] controller_sheltered_tick
+[01:04:23.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:04:23.764] controller_sheltered_tick
+[01:04:24.264] controller_sheltered_tick
+[01:04:24.765] controller_sheltered_tick
+[01:04:25.266] controller_sheltered_tick
+[01:04:25.767] controller_sheltered_tick
+[01:04:26.268] controller_sheltered_tick
+[01:04:26.769] controller_sheltered_tick
+[01:04:27.270] controller_sheltered_tick
+[01:04:27.770] controller_sheltered_tick
+[01:04:28.271] controller_sheltered_tick
+[01:04:28.772] controller_sheltered_tick
+[01:04:29.273] controller_sheltered_tick
+[01:04:29.775] controller_sheltered_tick
+[01:04:30.275] controller_sheltered_tick
+[01:04:30.775] controller_sheltered_tick
+[01:04:31.275] controller_sheltered_tick
+[2026-12-15T01:04:31.653Z] Progress: 18340/24000 ticks (76%) | TOD: 18979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 916s
+[01:04:31.776] controller_sheltered_tick
+[01:04:32.277] controller_sheltered_tick
+[01:04:32.778] controller_sheltered_tick
+[01:04:33.278] controller_sheltered_tick
+[01:04:33.626] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:04:33.779] controller_sheltered_tick
+[01:04:34.279] controller_sheltered_tick
+[01:04:34.779] controller_sheltered_tick
+[01:04:35.280] controller_sheltered_tick
+[01:04:35.781] controller_sheltered_tick
+[01:04:36.281] controller_sheltered_tick
+[01:04:36.782] controller_sheltered_tick
+[01:04:37.283] controller_sheltered_tick
+[01:04:37.784] controller_sheltered_tick
+[01:04:38.284] controller_sheltered_tick
+[01:04:38.785] controller_sheltered_tick
+[01:04:39.285] controller_sheltered_tick
+[01:04:39.786] controller_sheltered_tick
+[01:04:40.287] controller_sheltered_tick
+[01:04:40.787] controller_sheltered_tick
+[01:04:41.288] controller_sheltered_tick
+[2026-12-15T01:04:41.665Z] Progress: 18540/24000 ticks (77%) | TOD: 19179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 926s
+[01:04:41.788] controller_sheltered_tick
+[01:04:42.289] controller_sheltered_tick
+[01:04:42.789] controller_sheltered_tick
+[01:04:43.290] controller_sheltered_tick
+[01:04:43.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:04:43.790] controller_sheltered_tick
+[01:04:44.292] controller_sheltered_tick
+[01:04:44.793] controller_sheltered_tick
+[01:04:45.293] controller_sheltered_tick
+[01:04:45.794] controller_sheltered_tick
+[01:04:46.295] controller_sheltered_tick
+[01:04:46.796] controller_sheltered_tick
+[01:04:47.296] controller_sheltered_tick
+[01:04:47.797] controller_sheltered_tick
+[01:04:48.297] controller_sheltered_tick
+[01:04:48.797] controller_sheltered_tick
+[01:04:49.298] controller_sheltered_tick
+[01:04:49.800] controller_sheltered_tick
+[01:04:50.299] controller_sheltered_tick
+[01:04:50.800] controller_sheltered_tick
+[01:04:51.301] controller_sheltered_tick
+[2026-12-15T01:04:51.681Z] Progress: 18740/24000 ticks (78%) | TOD: 19379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 936s
+[01:04:51.801] controller_sheltered_tick
+[01:04:52.302] controller_sheltered_tick
+[01:04:52.803] controller_sheltered_tick
+[01:04:53.304] controller_sheltered_tick
+[01:04:53.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:04:53.804] controller_sheltered_tick
+[01:04:54.305] controller_sheltered_tick
+[01:04:54.807] controller_sheltered_tick
+[01:04:55.307] controller_sheltered_tick
+[01:04:55.808] controller_sheltered_tick
+[01:04:56.309] controller_sheltered_tick
+[01:04:56.810] controller_sheltered_tick
+[01:04:57.309] controller_sheltered_tick
+[01:04:57.810] controller_sheltered_tick
+[01:04:58.311] controller_sheltered_tick
+[01:04:58.811] controller_sheltered_tick
+[01:04:59.312] controller_sheltered_tick
+[01:04:59.813] controller_sheltered_tick
+[01:05:00.313] controller_sheltered_tick
+[01:05:00.813] controller_sheltered_tick
+[01:05:01.313] controller_sheltered_tick
+[2026-12-15T01:05:01.697Z] Progress: 18940/24000 ticks (79%) | TOD: 19579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 946s
+[01:05:01.813] controller_sheltered_tick
+[01:05:02.313] controller_sheltered_tick
+[01:05:02.815] controller_sheltered_tick
+[01:05:03.315] controller_sheltered_tick
+[01:05:03.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:05:03.816] controller_sheltered_tick
+[01:05:04.317] controller_sheltered_tick
+[01:05:04.819] controller_sheltered_tick
+[01:05:05.319] controller_sheltered_tick
+[01:05:05.819] controller_sheltered_tick
+[01:05:06.320] controller_sheltered_tick
+[01:05:06.821] controller_sheltered_tick
+[01:05:07.322] controller_sheltered_tick
+[01:05:07.822] controller_sheltered_tick
+[01:05:08.323] controller_sheltered_tick
+[01:05:08.823] controller_sheltered_tick
+[01:05:09.324] controller_sheltered_tick
+[01:05:09.826] controller_sheltered_tick
+[01:05:10.326] controller_sheltered_tick
+[01:05:10.826] controller_sheltered_tick
+[01:05:11.326] controller_sheltered_tick
+[2026-12-15T01:05:11.709Z] Progress: 19140/24000 ticks (80%) | TOD: 19779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 956s
+[01:05:11.827] controller_sheltered_tick
+[01:05:12.328] controller_sheltered_tick
+[01:05:12.829] controller_sheltered_tick
+[01:05:13.330] controller_sheltered_tick
+[01:05:13.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:05:13.831] controller_sheltered_tick
+[01:05:14.332] controller_sheltered_tick
+[01:05:14.833] controller_sheltered_tick
+[01:05:15.334] controller_sheltered_tick
+[01:05:15.834] controller_sheltered_tick
+[01:05:16.335] controller_sheltered_tick
+[01:05:16.836] controller_sheltered_tick
+[01:05:17.337] controller_sheltered_tick
+[01:05:17.837] controller_sheltered_tick
+[01:05:18.338] controller_sheltered_tick
+[01:05:18.839] controller_sheltered_tick
+[01:05:19.339] controller_sheltered_tick
+[01:05:19.841] controller_sheltered_tick
+[01:05:20.342] controller_sheltered_tick
+[01:05:20.842] controller_sheltered_tick
+[01:05:21.343] controller_sheltered_tick
+[2026-12-15T01:05:21.718Z] Progress: 19340/24000 ticks (81%) | TOD: 19979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 966s
+[01:05:21.843] controller_sheltered_tick
+[01:05:22.343] controller_sheltered_tick
+[01:05:22.844] controller_sheltered_tick
+[01:05:23.345] controller_sheltered_tick
+[01:05:23.627] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:05:23.845] controller_sheltered_tick
+[01:05:24.346] controller_sheltered_tick
+[01:05:24.847] controller_sheltered_tick
+[01:05:25.348] controller_sheltered_tick
+[01:05:25.849] controller_sheltered_tick
+[01:05:26.350] controller_sheltered_tick
+[01:05:26.850] controller_sheltered_tick
+[01:05:27.351] controller_sheltered_tick
+[01:05:27.852] controller_sheltered_tick
+[01:05:28.353] controller_sheltered_tick
+[01:05:28.853] controller_sheltered_tick
+[01:05:29.354] controller_sheltered_tick
+[01:05:29.854] controller_sheltered_tick
+[01:05:30.353] controller_sheltered_tick
+[01:05:30.854] controller_sheltered_tick
+[01:05:31.354] controller_sheltered_tick
+[2026-12-15T01:05:31.733Z] Progress: 19540/24000 ticks (81%) | TOD: 20179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 976s
+[01:05:31.855] controller_sheltered_tick
+[01:05:32.354] controller_sheltered_tick
+[01:05:32.855] controller_sheltered_tick
+[01:05:33.355] controller_sheltered_tick
+[01:05:33.628] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:05:33.856] controller_sheltered_tick
+[01:05:34.357] controller_sheltered_tick
+[01:05:34.858] controller_sheltered_tick
+[01:05:35.359] controller_sheltered_tick
+[01:05:35.860] controller_sheltered_tick
+[01:05:36.361] controller_sheltered_tick
+[01:05:36.861] controller_sheltered_tick
+[01:05:37.362] controller_sheltered_tick
+[01:05:37.862] controller_sheltered_tick
+[01:05:38.362] controller_sheltered_tick
+[01:05:38.863] controller_sheltered_tick
+[01:05:39.365] controller_sheltered_tick
+[01:05:39.865] controller_sheltered_tick
+[01:05:40.366] controller_sheltered_tick
+[01:05:40.866] controller_sheltered_tick
+[01:05:41.365] controller_sheltered_tick
+[2026-12-15T01:05:41.751Z] Progress: 19740/24000 ticks (82%) | TOD: 20379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 986s
+[01:05:41.866] controller_sheltered_tick
+[01:05:42.366] controller_sheltered_tick
+[01:05:42.867] controller_sheltered_tick
+[01:05:43.367] controller_sheltered_tick
+[01:05:43.629] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:05:43.867] controller_sheltered_tick
+[01:05:44.367] controller_sheltered_tick
+[01:05:44.868] controller_sheltered_tick
+[01:05:45.368] controller_sheltered_tick
+[01:05:45.869] controller_sheltered_tick
+[01:05:46.369] controller_sheltered_tick
+[01:05:46.870] controller_sheltered_tick
+[01:05:47.371] controller_sheltered_tick
+[01:05:47.872] controller_sheltered_tick
+[01:05:48.373] controller_sheltered_tick
+[01:05:48.874] controller_sheltered_tick
+[01:05:49.376] controller_sheltered_tick
+[01:05:49.876] controller_sheltered_tick
+[01:05:50.377] controller_sheltered_tick
+[01:05:50.878] controller_sheltered_tick
+[01:05:51.378] controller_sheltered_tick
+[2026-12-15T01:05:51.766Z] Progress: 19940/24000 ticks (83%) | TOD: 20579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 996s
+[01:05:51.879] controller_sheltered_tick
+[01:05:52.380] controller_sheltered_tick
+[01:05:52.881] controller_sheltered_tick
+[01:05:53.381] controller_sheltered_tick
+[01:05:53.629] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:05:53.881] controller_sheltered_tick
+[01:05:54.382] controller_sheltered_tick
+[01:05:54.882] controller_sheltered_tick
+[01:05:55.383] controller_sheltered_tick
+[01:05:55.884] controller_sheltered_tick
+[01:05:56.384] controller_sheltered_tick
+[01:05:56.885] controller_sheltered_tick
+[01:05:57.386] controller_sheltered_tick
+[01:05:57.886] controller_sheltered_tick
+[01:05:58.386] controller_sheltered_tick
+[01:05:58.886] controller_sheltered_tick
+[01:05:59.387] controller_sheltered_tick
+[01:05:59.888] controller_sheltered_tick
+[01:06:00.388] controller_sheltered_tick
+[01:06:00.889] controller_sheltered_tick
+[01:06:01.390] controller_sheltered_tick
+[2026-12-15T01:06:01.779Z] Progress: 20140/24000 ticks (84%) | TOD: 20779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1006s
+[01:06:01.891] controller_sheltered_tick
+[01:06:02.391] controller_sheltered_tick
+[01:06:02.890] controller_sheltered_tick
+[01:06:03.391] controller_sheltered_tick
+[01:06:03.630] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:06:03.892] controller_sheltered_tick
+[01:06:04.393] controller_sheltered_tick
+[01:06:04.895] controller_sheltered_tick
+[01:06:05.394] controller_sheltered_tick
+[01:06:05.895] controller_sheltered_tick
+[01:06:06.394] controller_sheltered_tick
+[01:06:06.895] controller_sheltered_tick
+[01:06:07.396] controller_sheltered_tick
+[01:06:07.897] controller_sheltered_tick
+[01:06:08.398] controller_sheltered_tick
+[01:06:08.900] controller_sheltered_tick
+[01:06:09.400] controller_sheltered_tick
+[01:06:09.900] controller_sheltered_tick
+[01:06:10.401] controller_sheltered_tick
+[01:06:10.903] controller_sheltered_tick
+[01:06:11.403] controller_sheltered_tick
+[2026-12-15T01:06:11.794Z] Progress: 20340/24000 ticks (85%) | TOD: 20979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1016s
+[01:06:11.903] controller_sheltered_tick
+[01:06:12.404] controller_sheltered_tick
+[01:06:12.905] controller_sheltered_tick
+[01:06:13.406] controller_sheltered_tick
+[01:06:13.631] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:06:13.906] controller_sheltered_tick
+[01:06:14.407] controller_sheltered_tick
+[01:06:14.909] controller_sheltered_tick
+[01:06:15.409] controller_sheltered_tick
+[01:06:15.910] controller_sheltered_tick
+[01:06:16.411] controller_sheltered_tick
+[01:06:16.912] controller_sheltered_tick
+[01:06:17.412] controller_sheltered_tick
+[01:06:17.912] controller_sheltered_tick
+[01:06:18.413] controller_sheltered_tick
+[01:06:18.914] controller_sheltered_tick
+[01:06:19.415] controller_sheltered_tick
+[01:06:19.916] controller_sheltered_tick
+[01:06:20.425] controller_sheltered_tick
+[01:06:20.925] controller_sheltered_tick
+[01:06:21.425] controller_sheltered_tick
+[2026-12-15T01:06:21.806Z] Progress: 20540/24000 ticks (86%) | TOD: 21179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1026s
+[01:06:21.926] controller_sheltered_tick
+[01:06:22.426] controller_sheltered_tick
+[01:06:22.926] controller_sheltered_tick
+[01:06:23.426] controller_sheltered_tick
+[01:06:23.631] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:06:23.927] controller_sheltered_tick
+[01:06:24.428] controller_sheltered_tick
+[01:06:24.929] controller_sheltered_tick
+[01:06:25.430] controller_sheltered_tick
+[01:06:25.931] controller_sheltered_tick
+[01:06:26.431] controller_sheltered_tick
+[01:06:26.932] controller_sheltered_tick
+[01:06:27.433] controller_sheltered_tick
+[01:06:27.934] controller_sheltered_tick
+[01:06:28.435] controller_sheltered_tick
+[01:06:28.936] controller_sheltered_tick
+[01:06:29.438] controller_sheltered_tick
+[01:06:29.938] controller_sheltered_tick
+[01:06:30.439] controller_sheltered_tick
+[01:06:30.939] controller_sheltered_tick
+[01:06:31.440] controller_sheltered_tick
+[2026-12-15T01:06:31.831Z] Progress: 20740/24000 ticks (86%) | TOD: 21379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1036s
+[01:06:31.941] controller_sheltered_tick
+[01:06:32.441] controller_sheltered_tick
+[01:06:32.942] controller_sheltered_tick
+[01:06:33.443] controller_sheltered_tick
+[01:06:33.631] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:06:33.943] controller_sheltered_tick
+[01:06:34.444] controller_sheltered_tick
+[01:06:34.946] controller_sheltered_tick
+[01:06:35.446] controller_sheltered_tick
+[01:06:35.947] controller_sheltered_tick
+[01:06:36.447] controller_sheltered_tick
+[01:06:36.947] controller_sheltered_tick
+[01:06:37.447] controller_sheltered_tick
+[01:06:37.948] controller_sheltered_tick
+[01:06:38.448] controller_sheltered_tick
+[01:06:38.948] controller_sheltered_tick
+[01:06:39.449] controller_sheltered_tick
+[01:06:39.950] controller_sheltered_tick
+[01:06:40.451] controller_sheltered_tick
+[01:06:40.952] controller_sheltered_tick
+[01:06:41.453] controller_sheltered_tick
+[2026-12-15T01:06:41.842Z] Progress: 20940/24000 ticks (87%) | TOD: 21579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1047s
+[01:06:41.952] controller_sheltered_tick
+[01:06:42.453] controller_sheltered_tick
+[01:06:42.954] controller_sheltered_tick
+[01:06:43.455] controller_sheltered_tick
+[01:06:43.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:06:43.955] controller_sheltered_tick
+[01:06:44.456] controller_sheltered_tick
+[01:06:44.958] controller_sheltered_tick
+[01:06:45.458] controller_sheltered_tick
+[01:06:45.959] controller_sheltered_tick
+[01:06:46.459] controller_sheltered_tick
+[01:06:46.959] controller_sheltered_tick
+[01:06:47.460] controller_sheltered_tick
+[01:06:47.961] controller_sheltered_tick
+[01:06:48.461] controller_sheltered_tick
+[01:06:48.962] controller_sheltered_tick
+[01:06:49.462] controller_sheltered_tick
+[01:06:49.963] controller_sheltered_tick
+[01:06:50.464] controller_sheltered_tick
+[01:06:50.964] controller_sheltered_tick
+[01:06:51.464] controller_sheltered_tick
+[2026-12-15T01:06:51.856Z] Progress: 21140/24000 ticks (88%) | TOD: 21779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1057s
+[01:06:51.964] controller_sheltered_tick
+[01:06:52.464] controller_sheltered_tick
+[01:06:52.965] controller_sheltered_tick
+[01:06:53.466] controller_sheltered_tick
+[01:06:53.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:06:53.966] controller_sheltered_tick
+[01:06:54.466] controller_sheltered_tick
+[01:06:54.967] controller_sheltered_tick
+[01:06:55.468] controller_sheltered_tick
+[01:06:55.968] controller_sheltered_tick
+[01:06:56.468] controller_sheltered_tick
+[01:06:56.968] controller_sheltered_tick
+[01:06:57.469] controller_sheltered_tick
+[01:06:57.970] controller_sheltered_tick
+[01:06:58.471] controller_sheltered_tick
+[01:06:58.971] controller_sheltered_tick
+[01:06:59.472] controller_sheltered_tick
+[01:06:59.974] controller_sheltered_tick
+[01:07:00.474] controller_sheltered_tick
+[01:07:00.974] controller_sheltered_tick
+[01:07:01.474] controller_sheltered_tick
+[2026-12-15T01:07:01.870Z] Progress: 21340/24000 ticks (89%) | TOD: 21979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1067s
+[01:07:01.975] controller_sheltered_tick
+[01:07:02.476] controller_sheltered_tick
+[01:07:02.976] controller_sheltered_tick
+[01:07:03.477] controller_sheltered_tick
+[01:07:03.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:07:03.979] controller_sheltered_tick
+[01:07:04.479] controller_sheltered_tick
+[01:07:04.980] controller_sheltered_tick
+[01:07:05.481] controller_sheltered_tick
+[01:07:05.982] controller_sheltered_tick
+[01:07:06.483] controller_sheltered_tick
+[01:07:06.984] controller_sheltered_tick
+[01:07:07.485] controller_sheltered_tick
+[01:07:07.986] controller_sheltered_tick
+[01:07:08.487] controller_sheltered_tick
+[01:07:08.987] controller_sheltered_tick
+[01:07:09.488] controller_sheltered_tick
+[01:07:09.989] controller_sheltered_tick
+[01:07:10.490] controller_sheltered_tick
+[01:07:10.991] controller_sheltered_tick
+[01:07:11.492] controller_sheltered_tick
+[2026-12-15T01:07:11.886Z] Progress: 21540/24000 ticks (90%) | TOD: 22179 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1077s
+[01:07:11.993] controller_sheltered_tick
+[01:07:12.494] controller_sheltered_tick
+[01:07:12.994] controller_sheltered_tick
+[01:07:13.495] controller_sheltered_tick
+[01:07:13.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:07:13.996] controller_sheltered_tick
+[01:07:14.497] controller_sheltered_tick
+[01:07:14.998] controller_sheltered_tick
+[01:07:15.498] controller_sheltered_tick
+[01:07:15.999] controller_sheltered_tick
+[01:07:16.499] controller_sheltered_tick
+[01:07:17.000] controller_sheltered_tick
+[01:07:17.501] controller_sheltered_tick
+[01:07:18.002] controller_sheltered_tick
+[01:07:18.503] controller_sheltered_tick
+[01:07:19.003] controller_sheltered_tick
+[01:07:19.502] controller_sheltered_tick
+[01:07:20.004] controller_sheltered_tick
+[01:07:20.504] controller_sheltered_tick
+[01:07:21.004] controller_sheltered_tick
+[01:07:21.504] controller_sheltered_tick
+[2026-12-15T01:07:21.900Z] Progress: 21740/24000 ticks (91%) | TOD: 22379 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1087s
+[01:07:22.005] controller_sheltered_tick
+[01:07:22.505] controller_sheltered_tick
+[01:07:23.005] controller_sheltered_tick
+[01:07:23.512] controller_sheltered_tick
+[01:07:23.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:07:24.013] controller_sheltered_tick
+[01:07:24.514] controller_sheltered_tick
+[01:07:25.015] controller_sheltered_tick
+[01:07:25.515] controller_sheltered_tick
+[01:07:26.015] controller_sheltered_tick
+[01:07:26.514] controller_sheltered_tick
+[01:07:27.015] controller_sheltered_tick
+[01:07:27.515] controller_sheltered_tick
+[01:07:28.014] controller_sheltered_tick
+[01:07:28.515] controller_sheltered_tick
+[01:07:29.016] controller_sheltered_tick
+[01:07:29.517] controller_sheltered_tick
+[01:07:30.017] controller_sheltered_tick
+[01:07:30.518] controller_sheltered_tick
+[01:07:31.018] controller_sheltered_tick
+[01:07:31.519] controller_sheltered_tick
+[2026-12-15T01:07:31.913Z] Progress: 21940/24000 ticks (91%) | TOD: 22579 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1097s
+[01:07:32.020] controller_sheltered_tick
+[01:07:32.521] controller_sheltered_tick
+[01:07:33.022] controller_sheltered_tick
+[01:07:33.523] controller_sheltered_tick
+[01:07:33.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:07:34.023] controller_sheltered_tick
+[01:07:34.524] controller_sheltered_tick
+[01:07:35.026] controller_sheltered_tick
+[01:07:35.526] controller_sheltered_tick
+[01:07:36.026] controller_sheltered_tick
+[01:07:36.526] controller_sheltered_tick
+[01:07:37.027] controller_sheltered_tick
+[01:07:37.528] controller_sheltered_tick
+[01:07:38.029] controller_sheltered_tick
+[01:07:38.532] controller_sheltered_tick
+[01:07:39.032] controller_sheltered_tick
+[01:07:39.533] controller_sheltered_tick
+[01:07:40.034] controller_sheltered_tick
+[01:07:40.534] controller_sheltered_tick
+[01:07:41.034] controller_sheltered_tick
+[01:07:41.535] controller_sheltered_tick
+[2026-12-15T01:07:41.924Z] Progress: 22140/24000 ticks (92%) | TOD: 22779 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1107s
+[01:07:42.036] controller_sheltered_tick
+[01:07:42.537] controller_sheltered_tick
+[01:07:43.038] controller_sheltered_tick
+[01:07:43.538] controller_sheltered_tick
+[01:07:43.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:07:44.039] controller_sheltered_tick
+[01:07:44.540] controller_sheltered_tick
+[01:07:45.041] controller_sheltered_tick
+[01:07:45.542] controller_sheltered_tick
+[01:07:46.042] controller_sheltered_tick
+[01:07:46.543] controller_sheltered_tick
+[01:07:47.044] controller_sheltered_tick
+[01:07:47.545] controller_sheltered_tick
+[01:07:48.045] controller_sheltered_tick
+[01:07:48.545] controller_sheltered_tick
+[01:07:49.045] controller_sheltered_tick
+[01:07:49.546] controller_sheltered_tick
+[01:07:50.047] controller_sheltered_tick
+[01:07:50.547] controller_sheltered_tick
+[01:07:51.048] controller_sheltered_tick
+[01:07:51.549] controller_sheltered_tick
+[2026-12-15T01:07:51.940Z] Progress: 22340/24000 ticks (93%) | TOD: 22979 | HP: 20 | Food: 20 | Goal: wait_out_night | WallTime: 1117s
+[01:07:52.050] controller_sheltered_tick
+[01:07:52.550] controller_sheltered_tick
+[01:07:53.051] controller_sheltered_tick
+[01:07:53.575] milestone_achieved
+[2026-12-15T01:07:53.577Z] 🎯 MILESTONE: [night_survived] worldAge=23019, TOD=23019, delta=22380, drift=0, Goal=wait_out_night, StackDepth=1
+[01:07:53.614] controller_state_transition
+[01:07:53.628] controller_intent  [controller-run-1] step=1 action=gather reason=clear_upper_exit_doorway args=[{"x":19,"y":80,"z":14,"layer":1,"expectedMaterial":"dirt"},{"timeoutMs":15000,"collectionOptional":true}]
+[01:07:53.629] action_start  [action-72] action=gather block=dirt pos=(19, 80, 14) expected=[dirt] timeout=15s
+[01:07:53.632] snapshot  hp=20 food=20 pos=(19.3, 79, 13.5)
+[01:07:54.973] action_end  [action-72] action=gather outcome=success reason=gathered_item duration=1344ms matched=[dirt:+1] finalBlock=air finalPos=(19.3, 79, 13.5)
+[01:07:55.065] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:8, stone_pickaxe:1, spruce_planks:3]
+[01:07:55.074] controller_intent  [controller-run-1] step=1 action=gather reason=clear_lower_exit_doorway args=[{"x":19,"y":79,"z":14,"layer":0,"expectedMaterial":"dirt"},{"timeoutMs":15000,"collectionOptional":true}]
+[01:07:55.074] action_start  [action-73] action=gather block=dirt pos=(19, 79, 14) expected=[dirt] timeout=15s
+[01:07:56.431] action_end  [action-73] action=gather outcome=success reason=gathered_item duration=1357ms matched=[dirt:+1] finalBlock=air finalPos=(19.5, 79, 14.3)
+[01:07:56.515] inventory_change  trigger=player_collect items=[wooden_pickaxe:1, spruce_log:1, dirt:9, stone_pickaxe:1, spruce_planks:3]
+[01:07:56.532] controller_intent  [controller-run-1] step=1 action=navigate reason=step_outside_shelter args=[19.5,79,15.5,0.4]
+[01:07:56.533] action_start  [action-74] action=navigate target=(19.5, 79, 15.5) requestedRange=0.4 arrivalTolerance=0.5 timeout=20s
+[01:07:56.838] action_end  [action-74] action=navigate outcome=success reason=reached_destination duration=305ms finalPos=(19.5, 79, 15.4) dist=0.1 (requestedRange=0.4 tol=0.5 max=0.9)
+[01:07:56.963] milestone_achieved
+[2026-12-15T01:07:56.964Z] 🎯 MILESTONE: [dawn_exit_completed] worldAge=23079, TOD=23079, delta=22440, drift=0, Goal=leave_shelter, StackDepth=1
+[01:07:56.984] controller_goal_resumed  [controller-run-1] GOAL RESUMED goal=stone_pickaxe predicate={"type":"daylight"}
+[2026-12-15T01:07:56.984Z] Progression causally resumed post-shelter: goal=stone_pickaxe
+[01:07:56.985] controller_goal_completed  [controller-run-1] GOAL COMPLETED goal=stone_pickaxe actions=74
+[01:07:56.985] controller_post_completion_watch
+[01:07:57.985] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:07:58.986] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:07:59.988] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:00.988] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:01.988] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:08:01.990Z] Progress: 22540/24000 ticks (94%) | TOD: 23179 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1127s
+[01:08:02.988] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:03.632] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:08:03.989] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:04.990] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:05.990] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:06.991] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:07.991] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:08.991] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:09.992] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:10.992] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:11.993] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:08:12.001Z] Progress: 22740/24000 ticks (95%) | TOD: 23379 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1137s
+[01:08:12.993] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:13.632] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:08:13.993] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:14.994] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:15.995] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:16.996] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:17.997] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:18.997] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:19.999] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:20.999] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:22.000] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:08:22.006Z] Progress: 22940/24000 ticks (96%) | TOD: 23579 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1147s
+[01:08:23.001] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:23.633] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:08:24.001] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:25.003] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:26.002] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:27.003] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:28.004] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:29.005] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:30.012] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:31.012] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:32.013] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:08:32.015Z] Progress: 23140/24000 ticks (96%) | TOD: 23779 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1157s
+[01:08:33.015] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:33.633] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:08:34.016] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:35.017] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:36.017] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:37.017] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:38.018] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:39.018] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:40.019] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:41.020] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:42.020] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:08:42.023Z] Progress: 23340/24000 ticks (97%) | TOD: 23979 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1167s
+[01:08:43.020] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:43.634] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:08:44.317] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:45.374] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:46.460] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:47.475] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:48.484] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:49.493] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:50.501] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:51.509] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:52.518] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:08:52.519Z] Progress: 23560/24000 ticks (98%) | TOD: 199 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1177s
+[01:08:53.526] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:53.633] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:08:54.534] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:55.542] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:56.550] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:57.558] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:58.566] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:08:59.574] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:00.583] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:01.590] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:02.598] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:09:02.600Z] Progress: 23760/24000 ticks (99%) | TOD: 399 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1187s
+[01:09:03.607] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:03.634] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:09:04.614] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:05.622] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:06.634] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:07.643] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:08.651] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:09.658] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:10.667] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:11.675] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:12.683] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:09:12.685Z] Progress: 23960/24000 ticks (100%) | TOD: 599 | HP: 20 | Food: 20 | Goal: observe_daylight | WallTime: 1197s
+[01:09:13.634] snapshot  hp=20 food=20 pos=(19.5, 79, 15.4)
+[01:09:13.690] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[01:09:14.698] controller_intent  [controller-run-1] status=waiting reason=awaiting_dusk_shelter_prep Progression and reserves complete; observing daylight until dusk shelter preparation.
+[2026-12-15T01:09:14.700Z] Full 24,000 continuous ticks and all lifecycle stages completed!
+
+========================================================================
+📋 STAGE 4 VERIFICATION RESULTS
+========================================================================
+
+✅ [PASS] Zero Production Slash Commands: Issued 0 production slash commands (must be 0)
+✅ [PASS] Zero Post-Boundary Harness Injections: Harness issued 0 commands after natural_run_started boundary (must be 0)
+✅ [PASS] Zero Player Deaths: Player survived with 20/20 HP
+✅ [PASS] Minimum Health Safety Margin: Minimum health was 20.00/20 (threshold >= 8)
+✅ [PASS] Final Health Safety Margin: Final health was 20.00/20 (threshold >= 12)
+✅ [PASS] Continuous Game Tick Advancement: 24000 continuous natural advancing ticks (>= 24000) without skips
+✅ [PASS] Natural Tool Progression: Wooden pickaxe crafted before stone pickaxe via causal crafting sequence
+✅ [PASS] Natural Resource Acquisition: Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally
+✅ [PASS] 30-Block Building Reserve: Building reserve achieved at worldAge=3159, TOD=3159 (< 12000)
+✅ [PASS] Complete Shelter Before Dusk (timeOfDay < 12000): Shelter enclosed at worldAge=10339, TOD=10339 (< 12000)
+✅ [PASS] Night Enclosure Integrity Maintained: Intact through night; 1266 audits passed, zero breaches detected
+✅ [PASS] Critical Starvation Avoidance: Lowest hunger was 20/20 (maintained above critical threshold 6)
+✅ [PASS] Safe Dawn Exit: Dawn exit executed at worldAge=23079, TOD=23079
+✅ [PASS] Progression Resumption: Daytime progression goal causally resumed and action dispatched post-exit
+✅ [PASS] Clean Execution Lifecycle & Safety: No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach
+[2026-12-15T01:09:14.763Z] Integrity check passed: result.json sha256 matches manifest.
+[2026-12-15T01:09:14.763Z] Immutable evidence written to: /home/hatch/workspace/minecraft-survival-agent/repo/artifacts/stage4-runs/stage4-1797295724619
+[2026-12-15T01:09:14.763Z] Updated root results: /home/hatch/workspace/minecraft-survival-agent/repo/stage4_live_results.json
+
+========================================================================
+🏁 VERDICT: STAGE_4_ACCEPTED (15/15 Gates Passed)
+========================================================================
+
