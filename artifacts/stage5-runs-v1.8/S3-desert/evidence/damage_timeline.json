@@ -1,0 +1,77 @@
+[
+  {
+    "timestamp": "2026-12-15T08:50:11.117Z",
+    "timeOfDay": 23839,
+    "worldAge": 23839,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2.33,
+    "previousHealth": 20,
+    "currentHealth": 17.67,
+    "position": {
+      "x": -278.75,
+      "y": 66,
+      "z": -156.5
+    },
+    "attacker": {
+      "id": 2717,
+      "name": "zombie",
+      "position": {
+        "x": -279.92,
+        "y": 66,
+        "z": -157.49
+      },
+      "distance": 1.53
+    },
+    "nearbyThreats": [
+      {
+        "id": 2717,
+        "name": "zombie",
+        "distance": 1.53
+      },
+      {
+        "id": 2722,
+        "name": "skeleton",
+        "distance": 17.07
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-15T08:50:12.032Z",
+    "timeOfDay": 23859,
+    "worldAge": 23859,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 2.67,
+    "previousHealth": 17.67,
+    "currentHealth": 15,
+    "position": {
+      "x": -281.56,
+      "y": 64.54,
+      "z": -156.5
+    },
+    "attacker": {
+      "id": 2717,
+      "name": "zombie",
+      "position": {
+        "x": -279.43,
+        "y": 66,
+        "z": -156.86
+      },
+      "distance": 2.61
+    },
+    "nearbyThreats": [
+      {
+        "id": 2717,
+        "name": "zombie",
+        "distance": 2.61
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]

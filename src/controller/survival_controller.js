@@ -99,7 +99,7 @@ function isExitCoordinate(pos, bp) {
  * @param {number} [maxFleeDist=18]
  * @returns {import('vec3').Vec3 | null}
  */
-function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 18, blacklist = null) {
+function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 18, blacklist = null, opts = {}) {
   if (!bot.entity?.position) return null;
   const botPos = bot.entity.position;
 
@@ -145,7 +145,12 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
   // while the bot drowned (S2 v1.6 deep-water flee found no dry
   // destination). A bank 2-3 blocks above swim level is a real
   // escape; pathfinder swims/climbs to it.
-  const verticalOffsets = [0, 1, -1, 2, -2, 3, -3];
+  // Stage 5 v1.8 — opts.verticalOffsets lets callers search a wider
+  // column: dry-land recovery from deep water needs bank tops up to
+  // +5 above swim level, and unstick relocation must be able to
+  // DESCEND from a treetop (H4 v1.7 stranded at y=74 over ground at
+  // y=69) or climb out of a pit (H2 v1.7 at y=62, targets at y=64).
+  const verticalOffsets = opts.verticalOffsets || [0, 1, -1, 2, -2, 3, -3];
 
   // Stage 5 v1.5 — minimum flee distance is a floor, not a suggestion.
   // S4 v1.4 ping-ponged between four spots ~4 blocks apart for 1,197
@@ -159,14 +164,22 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
   // (environmental hazard) the shortest is 8 m. If terrain offers
   // nothing that far, return null and let the controller stand ground /
   // defend instead of hopping in a pen.
-  const distanceTiers = validThreats.length > 0
+  // Stage 5 v1.8 — opts.distanceTiers: the v1.5 minimum-distance
+  // floor is about clearing a threat's trigger radius; it must not
+  // apply to environmental escape. S3 v1.7 treaded water through 61
+  // drowning escapes because the no-threat tiers [8,10,12] with
+  // dy<=+3 found no validated shore from swim level, the flee
+  // exhausted its attempts, resumed observe_daylight still in the
+  // lake, and looped until death. Dry-land/unstick searches pass
+  // their own tiers (closer AND farther); threat flee is unchanged.
+  const distanceTiers = opts.distanceTiers || (validThreats.length > 0
     ? [
         [minFleeDist, 14, (minFleeDist + maxFleeDist) / 2, 16, maxFleeDist],
         [10],
       ]
     : [
         [8, 10, 12],
-      ];
+      ]);
 
   for (const distances of distanceTiers) {
     for (const dist of distances) {
@@ -186,6 +199,10 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
 
           if (!floorBlock || floorBlock.boundingBox !== 'block') continue;
           if (['water', 'flowing_water', 'lava', 'flowing_lava'].includes(floorBlock.name)) continue;
+          // Stage 5 v1.8 — unstick destinations must not be canopy:
+          // landing on leaves is the stranded state being escaped
+          // (H4 v1.7 on an acacia at y=74), not dry ground.
+          if (opts.rejectLeaves && floorBlock.name.endsWith('_leaves')) continue;
           if (bodyBlock && ['water', 'flowing_water', 'lava', 'flowing_lava'].includes(bodyBlock.name)) continue;
           if (headBlock && ['water', 'flowing_water', 'lava', 'flowing_lava'].includes(headBlock.name)) continue;
           if (bodyBlock && bodyBlock.boundingBox === 'block') continue;
@@ -230,6 +247,72 @@ function findSafeFleeDestination(bot, threats, minFleeDist = 12, maxFleeDist = 1
   }
 
   // If no validated candidate found, return null to avoid moving into unvalidated hazards
+  return null;
+}
+
+/**
+ * Stage 5 v1.8 — dry-land recovery destination: validated dry
+ * footing at any range a swim can plausibly reach, bank tops well
+ * above swim level included. Used when the bot is in deep water
+ * with no threat (S3 v1.7 lake loop). General mechanism: escape
+ * the water first, whatever the biome or goal.
+ */
+function findDryLandDestination(bot, blacklist = null) {
+  return findSafeFleeDestination(bot, [], 4, 24, blacklist, {
+    distanceTiers: [[4, 6, 8, 10, 12, 16, 20, 24]],
+    verticalOffsets: [0, 1, 2, 3, 4, 5, -1, -2],
+    rejectLeaves: true,
+  });
+}
+
+/**
+ * Stage 5 v1.8 — unstick destination: validated dry ground the bot
+ * can descend to from a treetop or climb to from a pit. H4 v1.7
+ * stranded on an acacia canopy (y=74, every ground gather
+ * could_not_reach_block); H2 v1.7 stranded in a pit at y=62 with
+ * every target unreachable. Moving somewhere standable is the
+ * recovery; the goal that was failing resumes afterwards.
+ */
+function findUnstickDestination(bot, blacklist = null) {
+  return findSafeFleeDestination(bot, [], 6, 20, blacklist, {
+    distanceTiers: [[6, 8, 10, 12, 16, 20]],
+    verticalOffsets: [0, 1, -1, 2, -2, 3, -3, -4, -5, -6, -8, 4],
+    rejectLeaves: true,
+  });
+}
+
+/**
+ * Stage 5 v1.8 — heading toward the nearest validated dry footing,
+ * for swimming when no destination validates for pathfinding.
+ * S3 v1.7 swam forward blind (drifting -185 -> -189, away from any
+ * shore it might have reached) because forward was held with no
+ * heading. Scan rings for solid floor with clear body/head space
+ * and return the angle of the nearest; null if none in range.
+ */
+function findShoreDirection(bot) {
+  const pos = bot?.entity?.position;
+  if (!pos || typeof bot.blockAt !== 'function') return null;
+  for (const dist of [6, 10, 14, 18, 24, 32]) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (i / 16) * Math.PI * 2;
+      const tx = Math.floor(pos.x + Math.cos(angle) * dist);
+      const tz = Math.floor(pos.z + Math.sin(angle) * dist);
+      for (let dy = 5; dy >= -2; dy--) {
+        const floorY = Math.floor(pos.y) + dy;
+        const floor = bot.blockAt(new Vec3(tx, floorY, tz));
+        if (!floor || floor.boundingBox !== 'block') continue;
+        if (['water', 'flowing_water', 'lava', 'flowing_lava'].includes(floor.name)) continue;
+        if (floor.name.endsWith('_leaves')) continue;
+        const body = bot.blockAt(new Vec3(tx, floorY + 1, tz));
+        const head = bot.blockAt(new Vec3(tx, floorY + 2, tz));
+        const wet = (b) => b && ['water', 'flowing_water', 'lava', 'flowing_lava'].includes(b.name);
+        if (wet(body) || wet(head)) continue;
+        if (body && body.boundingBox === 'block') continue;
+        if (head && head.boundingBox === 'block') continue;
+        return angle;
+      }
+    }
+  }
   return null;
 }
 
@@ -377,6 +460,11 @@ class SurvivalController {
     /** Stage 5 v1.7 — last dispatched plan, so a drowning escape can
      * cool down the exact gather site that put the bot in the water. */
     this._lastDispatchedPlan = null;
+    /** Stage 5 v1.8 — unstick relocation state: goal to resume after
+     * moving to standable ground, per-run count and failed spots. */
+    this._unstickResumeGoal = null;
+    this._unstickCount = 0;
+    this._failedUnstickTargets = new Map();
 
     /** Death-recovery state (Stage 5 v1.1): set on death, consumed on respawn. */
     this._diedAt = null;
@@ -692,6 +780,22 @@ class SurvivalController {
     if (typeof oxygen === 'number' && oxygen < 20) return true;
     const recentDamage = this._lastDamageTime && (Date.now() - this._lastDamageTime < 2500);
     return Boolean(recentDamage);
+  }
+
+  /**
+   * Stage 5 v1.8 — standing/swimming in a real body of water (feet
+   * and below-feet both water), as opposed to a one-block stream.
+   * Passive goals must not idle here: S3 v1.7 observe_daylight
+   * treaded a desert lake all afternoon. A shallow stream at a
+   * shelter door is not this.
+   */
+  _inDeepWater() {
+    const pos = this.bot?.entity?.position;
+    if (!pos || typeof this.bot.blockAt !== 'function') return false;
+    const wet = (b) => Boolean(b && (b.name === 'water' || b.name === 'flowing_water'));
+    const feet = this.bot.blockAt(new Vec3(Math.floor(pos.x), Math.floor(pos.y), Math.floor(pos.z)));
+    const below = this.bot.blockAt(new Vec3(Math.floor(pos.x), Math.floor(pos.y) - 1, Math.floor(pos.z)));
+    return wet(feet) && wet(below);
   }
 
   /** Stage 5 v1.6 — hold/release swim-up (jump) control. */
@@ -1300,6 +1404,37 @@ class SurvivalController {
       }
     }
 
+    // Stage 5 v1.8 — dry-land recovery: a passive goal must not
+    // idle in deep water. S3 v1.7: relocation legs ended swimming,
+    // stone search found nothing, goal switched to observe_daylight,
+    // and the bot treaded the lake through 61 drowning escapes
+    // (each flee exhausted its attempts and resumed observing still
+    // in the water) until it died unsheltered. Drowning escape only
+    // fires once air drains; treading at the surface refills air, so
+    // the loop never broke. If a passive goal finds itself in deep
+    // water, escape to dry land first, then resume.
+    if (!this.actionManager?.isBusy &&
+        (this.currentGoal === 'observe_daylight' || this.currentGoal === 'failed_unsafe') &&
+        this._inDeepWater()) {
+      this.goalStack.push({
+        goal: this.currentGoal,
+        args: [],
+        trigger: 'dry_land_recovery',
+        completionPredicate: { type: 'damage_cleared' },
+        controllerRunId: runId,
+      });
+      this.telemetry?.emit({
+        event: 'controller_dry_land_recovery',
+        controllerRunId: runId,
+        generation: this.generation,
+        from: this.currentGoal,
+      });
+      this.currentGoal = 'flee_threat';
+      this._fleeAttemptCount = 0;
+      this._scheduleTick(0, runId);
+      return;
+    }
+
     // 1. Single-Flight Concurrency Guarantee: Yield if action is in progress, but preempt on urgent danger
     if (this.actionManager && this.actionManager.isBusy) {
       const isShelterGoal = this.currentGoal === 'build_shelter' ||
@@ -1460,7 +1595,15 @@ class SurvivalController {
         !this._isHeadInWater() &&
         !threats.some(t => (t.name || t.type) === 'creeper');
       if (persistenceExit) { this._noteFleeEpisode(); this._standGroundUntil = Date.now() + 60000; }
-      if (isCleared || fleeAttempts >= 10 || persistenceExit) {
+      // Stage 5 v1.8 — attempt exhaustion must not resume a passive
+      // goal while the head is still underwater (S3 v1.7: 10 flee
+      // attempts with no validated shore, resume observe_daylight in
+      // the lake, drowning escape re-fires, 61 cycles, death).
+      // Underwater, the escape continues until the head is clear;
+      // the attempt counter resets so shore search keeps running.
+      const exhaustedUnderwater = fleeAttempts >= 10 && this._isHeadInWater();
+      if (exhaustedUnderwater) this._fleeAttemptCount = 0;
+      if (isCleared || (fleeAttempts >= 10 && !this._isHeadInWater()) || persistenceExit) {
         // Stage 5 v1.4 — only clear the failed-destination blacklist when
         // the threat genuinely cleared. On exhaustion the destinations
         // FAILED (unreachable); clearing here re-proposed the same ones
@@ -1508,8 +1651,14 @@ class SurvivalController {
       // escape (9 s), and sprint is held during the navigate. Other
       // threats keep 12-18 m / 6 s.
       const creeperThreat = threats.some(t => (t.name || t.type) === 'creeper');
-      const safeTarget = findSafeFleeDestination(this.bot, threats,
-        creeperThreat ? 12 : 12, creeperThreat ? 16 : 18, this._pruneFleeBlacklist());
+      // Stage 5 v1.8 — in deep water with no threat, this flee IS
+      // the dry-land recovery: use the wide shore search (closer and
+      // farther tiers, bank tops to +5) instead of the threat-flee
+      // tiers that found nothing from swim level in S3 v1.7.
+      const safeTarget = (threats.length === 0 && (this._isHeadInWater() || this._inDeepWater()))
+        ? findDryLandDestination(this.bot, this._pruneFleeBlacklist())
+        : findSafeFleeDestination(this.bot, threats,
+            creeperThreat ? 12 : 12, creeperThreat ? 16 : 18, this._pruneFleeBlacklist());
 
       if (safeTarget && this.primitives?.navigator) {
         this.telemetry?.emit({
@@ -1596,6 +1745,18 @@ class SurvivalController {
         // head is clear.
         if (this._isHeadInWater()) {
           this._setSwimUp(true);
+          // Stage 5 v1.8 — swim TOWARD shore, not blind forward
+          // (S3 v1.7 drifted away from land holding forward with no
+          // heading). If a dry footing validates anywhere in scan
+          // range, face it; forward is released once the head clears.
+          const shoreAngle = findShoreDirection(this.bot);
+          if (shoreAngle !== null && typeof this.bot.look === 'function') {
+            const pos = this.bot.entity.position;
+            try {
+              await this.bot.lookAt(new Vec3(
+                pos.x + Math.cos(shoreAngle) * 8, pos.y + 1, pos.z + Math.sin(shoreAngle) * 8));
+            } catch {}
+          }
           try { this.bot?.setControlState?.('forward', true); } catch {}
           this._swimForwardHeld = true;
         }
@@ -1611,6 +1772,71 @@ class SurvivalController {
         this._scheduleTick(500, runId);
         return;
       }
+    }
+
+    // Stage 5 v1.8 — unstick relocation. The instant-fail tripwire
+    // (v1.7) stopped intent-burning, but its breakout could strand
+    // the bot: H4 held-out savanna collapsed 15/15 -> 6/15 stranded
+    // on an acacia canopy at y=74 (every ground gather
+    // could_not_reach_block), tripwire fired 5x, final breakout from
+    // maintain_building_reserve went to observe_daylight with no
+    // reserve, dusk build failed, failed_unsafe, died. H2 held-out
+    // forest: same shape from a pit at y=62. Breaking out to passive
+    // observing with nothing is not survival — the bot is not stuck
+    // on a goal, it is stuck in a PLACE. Move to validated standable
+    // ground (descend from canopy, climb from pit), then resume the
+    // productive goal. Bounded per run; failed spots blacklisted.
+    if (this.currentGoal === 'unstick_relocate') {
+      const resumeGoal = this._unstickResumeGoal || this.primaryGoal || 'stone_pickaxe';
+      const now = Date.now();
+      for (const [k, t] of this._failedUnstickTargets) {
+        if (now - t > 120000) this._failedUnstickTargets.delete(k);
+      }
+      const target = findUnstickDestination(this.bot, this._failedUnstickTargets);
+      this._unstickCount = (this._unstickCount || 0) + 1;
+      if (target && this.primitives?.navigator && this._unstickCount <= 8) {
+        this.telemetry?.emit({
+          event: 'controller_unstick_relocate',
+          controllerRunId: runId,
+          generation: this.generation,
+          attempt: this._unstickCount,
+          target,
+          resumeGoal,
+        });
+        let navResult = null;
+        try {
+          if (this.primitives.navigator.goto) {
+            navResult = await this.primitives.navigator.goto(
+              { x: target.x, y: target.y, z: target.z, range: 2 }, 20000);
+          } else if (this.primitives.navigator.navigate) {
+            navResult = await this.primitives.navigator.navigate(target.x, target.y, target.z, 2, 20000);
+          }
+        } catch (err) {
+          this.telemetry?.emit({
+            event: 'controller_warning',
+            controllerRunId: runId,
+            warning: 'unstick_navigation_failed',
+            error: err.message,
+          });
+        }
+        if (!navResult || navResult.outcome !== 'success') {
+          const candKey = `${Math.floor(target.x)},${Math.floor(target.y)},${Math.floor(target.z)}`;
+          this._failedUnstickTargets.set(candKey, Date.now());
+        }
+      } else {
+        this.telemetry?.emit({
+          event: 'controller_unstick_no_destination',
+          controllerRunId: runId,
+          generation: this.generation,
+          attempt: this._unstickCount,
+          resumeGoal,
+        });
+      }
+      if (!this.active || this.currentRunId !== runId) return;
+      this._unstickResumeGoal = null;
+      this.currentGoal = resumeGoal;
+      this._scheduleTick(0, runId);
+      return;
     }
 
     // 0AA. Terminal Critical Health Check: Bounded transition to critical_health_no_recovery if unrecoverable
@@ -2557,11 +2783,8 @@ class SurvivalController {
           case 'gather':
             result = await this.primitives.gatherer.gather(...plan.args);
             break;
-          case 'dig_staircase':
-            // Stage 5 v1.5 — desert stone: staircase dig to buried stone
-            // when no exposed stone exists (see gather.js).
-            result = await this.primitives.gatherer.digStaircaseForStone(...plan.args);
-            break;
+          // Stage 5 v1.8 — dig_staircase dispatch removed with the
+          // dig fallback (never succeeded live; see planner).
           case 'craft':
             result = await this.primitives.crafter.craft(...plan.args);
             break;
@@ -2693,20 +2916,35 @@ class SurvivalController {
           const todNow = this.bot?.time?.timeOfDay ?? null;
           const fromGoal = this.currentGoal;
           let toGoal;
-          if (fromGoal !== 'maintain_building_reserve' && expendableNow < (this.options.targetReserve || 30)) {
-            this.goalStack.push({
-              goal: fromGoal,
-              args: [],
-              trigger: 'instant_gather_tripwire',
-              completionPredicate: { type: 'has_expendable_blocks', count: this.options.targetReserve || 30 },
-              controllerRunId: runId,
-            });
-            toGoal = 'maintain_building_reserve';
-          } else if (todNow !== null && todNow >= SHELTER_PREP_TIME && todNow < DAWN_TIME) {
+          // Stage 5 v1.8 — breakout must not strand the bot. v1.7
+          // breakout from maintain_building_reserve (or with reserve
+          // met) went to observe_daylight: H4 savanna stranded on a
+          // canopy observed with no reserve until dusk build failed
+          // and it died (15/15 -> 6/15); H2 forest same shape from a
+          // pit. Instant-fail gathers across targets mean the PLACE
+          // is wrong, not the goal — relocate to standable ground
+          // first (unstick_relocate), then resume productive work.
+          // Observing is only for a bot that genuinely has reserve
+          // and shelter timing in hand.
+          if (todNow !== null && todNow >= SHELTER_PREP_TIME && todNow < DAWN_TIME &&
+              expendableNow >= 25) {
             toGoal = 'build_shelter';
+          } else if (expendableNow < (this.options.targetReserve || 30)) {
+            if (fromGoal !== 'maintain_building_reserve') {
+              this.goalStack.push({
+                goal: fromGoal,
+                args: [],
+                trigger: 'instant_gather_tripwire',
+                completionPredicate: { type: 'has_expendable_blocks', count: this.options.targetReserve || 30 },
+                controllerRunId: runId,
+              });
+            }
+            this._unstickResumeGoal = 'maintain_building_reserve';
+            toGoal = 'unstick_relocate';
+          } else if (fromGoal === 'stone_pickaxe' || fromGoal === 'wooden_pickaxe') {
+            this._unstickResumeGoal = fromGoal;
+            toGoal = 'unstick_relocate';
           } else {
-            // Reserve met (or reserve itself is tripping): observe
-            // until dusk preemption / yield window expiry retries.
             if (fromGoal === 'maintain_building_reserve') {
               this._reserveYieldUntil = Date.now() + 60000;
             }
@@ -2782,4 +3020,4 @@ class SurvivalController {
   }
 }
 
-module.exports = { SurvivalController, findSafeFleeDestination, HEALTH_THRESHOLDS };
+module.exports = { SurvivalController, findSafeFleeDestination, findDryLandDestination, findUnstickDestination, findShoreDirection, HEALTH_THRESHOLDS };

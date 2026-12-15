@@ -1,0 +1,44 @@
+[
+  {
+    "milestone": "wooden_pickaxe",
+    "timestamp": "2026-12-15T11:14:21.809Z",
+    "worldAge": 4019,
+    "timeOfDay": 4019,
+    "worldAgeDelta": 3380,
+    "expectedModularTimeOfDay": 4019,
+    "drift": 0,
+    "position": {
+      "x": -86.5,
+      "y": 69,
+      "z": -10.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "stone_pickaxe",
+    "goalStackDepth": 0
+  },
+  {
+    "milestone": "building_reserve_acquired",
+    "timestamp": "2026-12-15T11:16:06.160Z",
+    "worldAge": 6119,
+    "timeOfDay": 6119,
+    "worldAgeDelta": 5480,
+    "expectedModularTimeOfDay": 6119,
+    "drift": 0,
+    "position": {
+      "x": -95.5,
+      "y": 70,
+      "z": -1.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "maintain_building_reserve",
+    "goalStackDepth": 1
+  }
+]

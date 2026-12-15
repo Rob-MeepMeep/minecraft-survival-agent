@@ -1,0 +1,119 @@
+{
+  "runId": "stage4-1797331790176",
+  "sourceCommit": "b9c9410926f5193596624c1ca144d077ad0f88a8",
+  "worldIdentity": "overworld",
+  "seed": null,
+  "minecraftVersion": "1.21.11",
+  "mineflayerVersion": "4.39.0",
+  "nodeVersion": "v24.22.1",
+  "server": "localhost:25565",
+  "worldAge": 639,
+  "timeOfDay": 639,
+  "biome": "plains",
+  "weather": "clear",
+  "difficulty": "normal",
+  "position": {
+    "x": -2.5,
+    "y": 69,
+    "z": 9.5
+  },
+  "health": 20,
+  "food": 20,
+  "saturation": 5,
+  "inventorySnapshot": [],
+  "nearbyEntities": [
+    {
+      "name": "chicken",
+      "distance": 21.3
+    },
+    {
+      "name": "chicken",
+      "distance": 18.5
+    },
+    {
+      "name": "chicken",
+      "distance": 23.1
+    },
+    {
+      "name": "bat",
+      "distance": 31.4
+    },
+    {
+      "name": "zombie",
+      "distance": 32
+    }
+  ],
+  "nearbyResources": [
+    "dirt",
+    "grass_block",
+    "short_grass",
+    "acacia_leaves",
+    "acacia_log"
+  ],
+  "preflightResults": {
+    "command_attempted": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "timestamp": "2026-12-15T10:50:19.624Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "timestamp": "2026-12-15T10:50:19.701Z"
+      },
+      {
+        "command": "/weather clear",
+        "timestamp": "2026-12-15T10:50:19.704Z"
+      },
+      {
+        "command": "/clear @s",
+        "timestamp": "2026-12-15T10:50:19.736Z"
+      }
+    ],
+    "command_accepted": [
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "gamerule doDaylightCycle true<--[HERE]",
+        "timestamp": "2026-12-15T10:50:19.701Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-15T10:50:19.736Z"
+      }
+    ],
+    "command_rejected": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:50:19.624Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:50:19.704Z"
+      }
+    ],
+    "server_response": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:50:19.624Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "gamerule doDaylightCycle true<--[HERE]",
+        "timestamp": "2026-12-15T10:50:19.701Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:50:19.704Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-15T10:50:19.736Z"
+      }
+    ]
+  }
+}

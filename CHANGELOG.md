@@ -3,6 +3,59 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v1.8 — 15 Dec 2026
+
+- Scope approved by Rob 15 Dec ~07:42 GMT: the four v1.8 proposals.
+  General mechanisms only, no seed-tailoring or overengineering;
+  held-out seeds frozen, measurement only. Same five matrix seeds,
+  same 15 gates, same >=4/5 bar. Action cap NOT raised.
+- Bot fixes, all with WHY comments citing run evidence:
+  1. Water-safe relocation/explore destinations: a heading whose
+     destination column is positively water is skipped for the next
+     heading (S3 v1.7 both relocation legs ended swimming; 61
+     drowning escapes, died unsheltered, 7/15). Dry-land recovery:
+     passive goals (observe_daylight/failed_unsafe) in deep water
+     escape to validated shore first; flee attempt exhaustion no
+     longer resumes observing while head underwater; shore search
+     widened (4-24 m tiers, bank tops to +5) and swim heading aims
+     at nearest dry footing instead of blind forward.
+  2. Tripwire breakout must not strand the bot: breakout relocates
+     to validated standable ground (unstick_relocate — descend from
+     canopy, climb from pit, never leaves) then resumes reserve/
+     progression sequencing (H4 v1.7 stranded on acacia at y=74,
+     breakout to observe_daylight with no reserve, died, 15/15 ->
+     6/15).
+  3. Forest sequencing: H2 v1.7 evidence showed the same stranded-
+     place mechanism (pit at y=62, table navigate no-path, instant-
+     fail gathers, tripwire to observe) — addressed by the same
+     unstick mechanism, not a forest-specific change.
+  4. Dig fallback REMOVED: never succeeded live in three versions
+     (S1 v1.6 depth 18 gained 0; H3 v1.7 preempted gained 0) while
+     relocation demonstrably works. Planner branch, controller
+     dispatch and gather primitive all deleted; relocation
+     exhausted now returns blocked.
+- Tests 332/332 (9 new in test/v1_8_fixes.test.js, dig test
+  removed with the dig), check clean.
+- Result: matrix **5/5 passed, 75/75 gates** — first clean sweep
+  (plains/forest/desert/savanna/mountainous all 15/15; desert first
+  pass ever, was 7/15 in v1.7; zero drowning escapes in S3, stone
+  pickaxe TOD 9079). Both stress tests **passed** (death: respawned
+  62.9 s, 47 actions after; disconnect: reconnected 202.1 s, 2
+  actions after; first attempt killed by a VM restart, re-run clean
+  on the same commit). Held-out **2/5 passed, 64/75 gates** (up
+  from 58/75): plains 15/15, forest 15/15 (was 8/15), desert 14/15
+  (Tool Progression only), savanna 11/15 (was 6/15; shelter intact
+  all night, dawn-exit unsafe recovery -> failed_unsafe),
+  mountainous 9/15 (was 15/15; unstick fired once, shelter build
+  unsafe recovery at dusk -> failed_unsafe, survived outdoors).
+  No deaths in any of the ten runs. Honest judgement: matrix
+  solved this round and held-out gate total improved, but held-out
+  still 2/5 — remaining failure mode is failed_unsafe terminal at
+  shelter build / dawn exit, not survival. Not yet general
+  reliability; LLM layer not authorised.
+- Pushed to main as [to be added] (text files only; `.gz` telemetry
+  stays local).
+
 ## Stage 5 v1.7 — 14-15 Dec 2026
 
 - Scope approved by Rob 14 Dec ~20:42 GMT: the six tool-progression
@@ -47,7 +100,19 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   general reliability not yet established. Dig fallback fired
   once live (H3), damage-preempted, still never succeeded live.
   Two VM restarts killed S3/H2 mid-flight; re-run same commit.
-- Pushed to main as [to be added]
+- Pushed to main as `3f8068dbb05eec265f9a2a8d72a371239986aa40`
+  (2026-12-15 ~07:40 UTC, 569 text files; telemetry/transcript
+  `.gz` stay local — connector takes UTF-8 only). The pushed
+  snapshot's own copy of this file says "to be added" for the SHA
+  line, filled in locally afterwards, as before. Verified by
+  reading back: list_commits shows the new head and
+  STAGE_5_REPORT.md at that head contains the v1.7 appendix
+  (blob SHA matches local). Pre-push head verified as 73bf3ccd
+  (v1.6); sync-base spot checks passed (remote CHANGELOG blob
+  matched the v1.6 pushed version; a new held-out evidence path
+  confirmed absent remotely). Push was staged overnight and held
+  past the 00:30 GMT cutoff, then landed once Rob confirmed he
+  was present on the morning of 15 Dec.
 
 ## Stage 5 v1.6 — 14 Dec 2026
 

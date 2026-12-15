@@ -678,3 +678,114 @@ destinations and dry-land recovery from observe_daylight; tripwire
 breakout must not strand the bot observing with no reserve;
 forest reserve/shelter sequencing after wooden pickaxe; decide
 whether the dig fallback earns its keep.
+
+---
+
+## Appendix: Stage 5 v1.8 (15 Dec 2026)
+
+Scope approved by Rob 15 Dec ~07:42 GMT: the four v1.8 proposals.
+General mechanisms only; held-out seeds frozen, measurement only;
+same five matrix seeds, same 15 gates, same >=4/5 bar; action cap
+NOT raised. Local fix commit `b9c9410`; tests 332/332 (9 new in
+test/v1_8_fixes.test.js), `npm run check` clean.
+
+### Fixes
+
+1. **Water-safe relocation/explore destinations + dry-land
+   recovery.** v1.7 S3: both stone-relocation legs ended swimming,
+   61 drowning escapes, observe_daylight loop in a lake,
+   failed_unsafe, died unsheltered (7/15). Now a relocation/explore
+   heading whose destination column is positively water is skipped
+   for the next heading without spending a leg (unloaded/unknown
+   columns still allowed; recovery is the backstop). Passive goals
+   (observe_daylight/failed_unsafe) in deep water escape to
+   validated shore first; flee attempt exhaustion no longer resumes
+   observing while the head is underwater; dry-land search widened
+   (4-24 m tiers, bank tops to +5, leaves rejected) and the
+   no-destination swim aims at the nearest dry footing instead of
+   blind forward. Live: S3 zero drowning escapes, stone pickaxe
+   TOD 9079, 15/15. Dry-land recovery itself did not need to fire
+   in any of the ten runs — unit-test proven, stated plainly.
+2. **Tripwire breakout must not strand the bot.** v1.7 H4: stranded
+   on acacia canopy at y=74, dirt targets 5 below instant-failing,
+   tripwire broke out to observe_daylight with no reserve, died
+   (15/15 -> 6/15). Breakout now relocates to validated standable
+   ground (`unstick_relocate`: descend from canopy, climb from
+   pit, never leaves; bounded 8/run, failed spots blacklisted)
+   then resumes reserve/progression sequencing; observe only when
+   genuinely waiting with reserve/shelter timing in hand. Live:
+   H4 improved 6 -> 11/15 (shelter enclosed TOD 10359, intact all
+   night); H5 unstick fired once (navigate instant-failed
+   destination_distance_exceeded) — see held-out notes.
+3. **Forest reserve/shelter sequencing.** H2 v1.7 evidence showed
+   the same stranded-place mechanism, not a forest-specific
+   sequencing bug: bot in a pit at y=62 holding 4 cobblestone,
+   crafting-table navigate no-path x3, bare-log and dirt gathers
+   instant-failing, tripwire to observe, failed_unsafe, 8/15.
+   Addressed by the same unstick mechanism; no forest-specific
+   change. Live: H2 15/15, stone pickaxe TOD 1939.
+4. **Dig fallback REMOVED (decision from evidence).** The staircase
+   dig never succeeded live in three versions: S1 v1.6 dug to
+   depth 18 and gained 0 cobblestone; H3 v1.7 fired once,
+   damage-preempted after 28 s, gained 0. Unit-test success only,
+   while stone relocation demonstrably works live. Planner branch,
+   controller dispatch and the ~224-line gather primitive deleted;
+   relocation exhausted now returns blocked. Dead code not kept
+   by default.
+
+### Matrix: 5/5, 75/75 gates (v1.7: 4/5, 67/75) — first clean sweep
+
+| Seed | Biome | Gates | Stone pickaxe TOD | Final HP/food |
+|---|---|---:|---:|---|
+| S1 | plains | 15/15 PASS | 2259 | 20/20 |
+| S2 | forest | 15/15 PASS | 8599 | 20/20 |
+| S3 | desert | 15/15 PASS | 9079 | 17.7/17 |
+| S4 | savanna | 15/15 PASS | 2679 | 20/20 |
+| S5 | mountainous | 15/15 PASS | 2599 | 20/20 |
+
+Desert passed for the first time in eight rounds. No deaths, no
+drowning escapes except one in S2 (escaped, passed). All runs
+24,000 ticks on commit b9c9410, no re-runs needed.
+
+### Stress tests: both passed
+
+Death recovery: died 62.8 s, respawned 62.9 s, 47 actions after,
+controller running (runId stress-death-1797327393620). Connection
+failure: disconnected 139.5 s, reconnected 202.1 s, 2 actions
+after, controller running (runId stress-disconnect-1797327670612).
+First stress attempt was killed by a VM restart ~09:35 UTC after
+the death trigger; both tests re-run cleanly on the same commit,
+partial attempt not counted.
+
+### Held-out: 2/5, 64/75 gates (v1.7: 2/5, 58/75; v1.6: 2/5, 62/75)
+
+| Seed | Biome | Gates | Notes |
+|---|---|---:|---|
+| H1 | plains | 15/15 PASS | held |
+| H2 | forest | 15/15 PASS | was 8/15; stone pickaxe TOD 1939, final HP 19.2 |
+| H3 | desert | 14/15 FAIL | only Tool Progression; sheltered TOD 10339, dawn exit clean, HP 20/20 (held) |
+| H4 | savanna | 11/15 FAIL | was 6/15; stone pickaxe TOD 2299, shelter enclosed TOD 10359, 1,232 enclosure audits zero breaches, but dawn-exit unsafe recovery -> failed_unsafe; survived HP 20/20 |
+| H5 | mountainous | 9/15 FAIL | was 15/15; wooden pickaxe TOD 4019, reserve TOD 6119, held 3 cobblestone, unstick fired once, shelter build unsafe recovery at dusk -> failed_unsafe; survived outdoors HP 20/20 |
+
+Honest reading: the matrix is solved this round (5/5, 75/75, up
+from 67/75) and the held-out gate total improved 58 -> 64 with
+forest fixed on both sets and no deaths in any of the ten runs.
+But held-out passes are still 2/5, and H5 regressed 15 -> 9, so
+general reliability is NOT yet established. The remaining failure
+mode has moved: it is no longer survival or tool progression, it
+is the failed_unsafe terminal firing at shelter build (H5) and
+dawn exit (H4) on runs where the bot was healthy and, in H4,
+sheltered intact all night. Variance warning stands: single runs
+per seed, mob spawns differ round to round.
+
+Environment: one VM restart killed the first stress attempt
+(above); matrix and held-out ran clean. Telemetry/transcript .gz
+evidence stays local (connector is text-only); text evidence in
+artifacts/stage5-runs-v1.8/ and artifacts/stage5-heldout-v1.8/.
+
+v1.9 proposals (NOT agreed): failed_unsafe recovery at shelter
+build / dawn exit (bounded re-plan exists; why it still terminals
+on healthy sheltered runs needs diagnosis first); H3-class desert
+tool progression (no stone found, relocation exhausted); repeat
+matrix + held-out to measure variance before judging the
+deterministic layer done. LLM planner layer still not authorised.

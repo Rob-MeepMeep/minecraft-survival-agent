@@ -1,0 +1,347 @@
+{
+  "runId": "stage4-1797325969935",
+  "sourceCommit": "b9c9410926f5193596624c1ca144d077ad0f88a8",
+  "verdict": "STAGE_4_ACCEPTED",
+  "passedGates": 15,
+  "totalGates": 15,
+  "totalAdvancingTicks": 24000,
+  "durationSeconds": 1199,
+  "finalVitals": {
+    "health": 20,
+    "food": 20,
+    "saturation": 5
+  },
+  "finalInventory": [
+    {
+      "name": "wooden_pickaxe",
+      "count": 1
+    },
+    {
+      "name": "stone_pickaxe",
+      "count": 1
+    },
+    {
+      "name": "dirt",
+      "count": 11
+    },
+    {
+      "name": "oak_planks",
+      "count": 3
+    },
+    {
+      "name": "cornflower",
+      "count": 1
+    }
+  ],
+  "milestones": [
+    {
+      "milestone": "wooden_pickaxe",
+      "timestamp": "2026-12-15T09:14:09.591Z",
+      "worldAge": 1639,
+      "timeOfDay": 1639,
+      "worldAgeDelta": 980,
+      "expectedModularTimeOfDay": 1639,
+      "drift": 0,
+      "position": {
+        "x": -28.5,
+        "y": 98,
+        "z": 56.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5
+      },
+      "currentGoal": "stone_pickaxe",
+      "goalStackDepth": 0
+    },
+    {
+      "milestone": "stone_pickaxe",
+      "timestamp": "2026-12-15T09:14:57.643Z",
+      "worldAge": 2599,
+      "timeOfDay": 2599,
+      "worldAgeDelta": 1940,
+      "expectedModularTimeOfDay": 2599,
+      "drift": 0,
+      "position": {
+        "x": -27.3,
+        "y": 98,
+        "z": 55.3
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5
+      },
+      "currentGoal": "stone_pickaxe",
+      "goalStackDepth": 0
+    },
+    {
+      "milestone": "building_reserve_acquired",
+      "timestamp": "2026-12-15T09:15:59.323Z",
+      "worldAge": 3839,
+      "timeOfDay": 3839,
+      "worldAgeDelta": 3180,
+      "expectedModularTimeOfDay": 3839,
+      "drift": 0,
+      "position": {
+        "x": -30.5,
+        "y": 100,
+        "z": 48.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5
+      },
+      "currentGoal": "maintain_building_reserve",
+      "goalStackDepth": 0
+    },
+    {
+      "milestone": "shelter_enclosed",
+      "timestamp": "2026-12-15T09:21:26.138Z",
+      "worldAge": 10359,
+      "timeOfDay": 10359,
+      "worldAgeDelta": 9700,
+      "expectedModularTimeOfDay": 10359,
+      "drift": 0,
+      "position": {
+        "x": -27.3,
+        "y": 98,
+        "z": 49.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5
+      },
+      "currentGoal": "build_shelter",
+      "goalStackDepth": 1
+    },
+    {
+      "milestone": "night_survived",
+      "timestamp": "2026-12-15T09:31:58.555Z",
+      "worldAge": 23019,
+      "timeOfDay": 23019,
+      "worldAgeDelta": 22360,
+      "expectedModularTimeOfDay": 23019,
+      "drift": 0,
+      "position": {
+        "x": -27.3,
+        "y": 98,
+        "z": 49.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5
+      },
+      "currentGoal": "wait_out_night",
+      "goalStackDepth": 1
+    },
+    {
+      "milestone": "dawn_exit_completed",
+      "timestamp": "2026-12-15T09:32:01.889Z",
+      "worldAge": 23079,
+      "timeOfDay": 23079,
+      "worldAgeDelta": 22420,
+      "expectedModularTimeOfDay": 23079,
+      "drift": 0,
+      "position": {
+        "x": -25.7,
+        "y": 98,
+        "z": 49.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 5
+      },
+      "currentGoal": "leave_shelter",
+      "goalStackDepth": 1
+    }
+  ],
+  "controllerMilestones": {
+    "woodenPickaxeAchieved": true,
+    "stonePickaxeAchieved": true,
+    "foodReserveAcquired": false,
+    "buildingReserveAcquired": true,
+    "shelterEnclosed": true,
+    "nightSurvived": true,
+    "dawnExitCompleted": true
+  },
+  "gates": [
+    {
+      "gate": "Zero Production Slash Commands",
+      "passed": true,
+      "detail": "Issued 0 production slash commands (must be 0)"
+    },
+    {
+      "gate": "Zero Post-Boundary Harness Injections",
+      "passed": true,
+      "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+    },
+    {
+      "gate": "Zero Player Deaths",
+      "passed": true,
+      "detail": "Player survived with 20/20 HP"
+    },
+    {
+      "gate": "Minimum Health Safety Margin",
+      "passed": true,
+      "detail": "Minimum health was 20.00/20 (threshold >= 8)"
+    },
+    {
+      "gate": "Final Health Safety Margin",
+      "passed": true,
+      "detail": "Final health was 20.00/20 (threshold >= 12)"
+    },
+    {
+      "gate": "Continuous Game Tick Advancement",
+      "passed": true,
+      "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+    },
+    {
+      "gate": "Natural Tool Progression",
+      "passed": true,
+      "detail": "Wooden pickaxe crafted before stone pickaxe via causal crafting sequence"
+    },
+    {
+      "gate": "Natural Resource Acquisition",
+      "passed": true,
+      "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+    },
+    {
+      "gate": "30-Block Building Reserve",
+      "passed": true,
+      "detail": "Building reserve achieved at worldAge=3839, TOD=3839 (< 12000)"
+    },
+    {
+      "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+      "passed": true,
+      "detail": "Shelter enclosed at worldAge=10359, TOD=10359 (< 12000)"
+    },
+    {
+      "gate": "Night Enclosure Integrity Maintained",
+      "passed": true,
+      "detail": "Intact through night; 1263 audits passed, zero breaches detected"
+    },
+    {
+      "gate": "Critical Starvation Avoidance",
+      "passed": true,
+      "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+    },
+    {
+      "gate": "Safe Dawn Exit",
+      "passed": true,
+      "detail": "Dawn exit executed at worldAge=23079, TOD=23079"
+    },
+    {
+      "gate": "Progression Resumption",
+      "passed": true,
+      "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+    },
+    {
+      "gate": "Clean Execution Lifecycle & Safety",
+      "passed": true,
+      "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+    }
+  ],
+  "metadata": {
+    "runId": "stage4-1797325969935",
+    "sourceCommit": "b9c9410926f5193596624c1ca144d077ad0f88a8",
+    "worldIdentity": "overworld",
+    "seed": null,
+    "minecraftVersion": "1.21.11",
+    "mineflayerVersion": "4.39.0",
+    "nodeVersion": "v24.22.1",
+    "server": "localhost:25565",
+    "worldAge": 659,
+    "timeOfDay": 659,
+    "biome": "plains",
+    "weather": "clear",
+    "difficulty": "normal",
+    "position": {
+      "x": 7.5,
+      "y": 95,
+      "z": 10.5
+    },
+    "health": 20,
+    "food": 20,
+    "saturation": 5,
+    "inventorySnapshot": [],
+    "nearbyEntities": [],
+    "nearbyResources": [
+      "grass_block",
+      "dirt",
+      "stone",
+      "coal_ore"
+    ],
+    "preflightResults": {
+      "command_attempted": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "timestamp": "2026-12-15T09:13:20.252Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "timestamp": "2026-12-15T09:13:20.368Z"
+        },
+        {
+          "command": "/weather clear",
+          "timestamp": "2026-12-15T09:13:20.456Z"
+        },
+        {
+          "command": "/clear @s",
+          "timestamp": "2026-12-15T09:13:20.579Z"
+        }
+      ],
+      "command_accepted": [
+        {
+          "command": "/weather clear",
+          "response": "Set the weather to clear",
+          "timestamp": "2026-12-15T09:13:20.456Z"
+        },
+        {
+          "command": "/clear @s",
+          "response": "No items were found on player SurvivalAgent",
+          "timestamp": "2026-12-15T09:13:20.579Z"
+        }
+      ],
+      "command_rejected": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T09:13:20.252Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T09:13:20.368Z"
+        }
+      ],
+      "server_response": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T09:13:20.252Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T09:13:20.368Z"
+        },
+        {
+          "command": "/weather clear",
+          "response": "Set the weather to clear",
+          "timestamp": "2026-12-15T09:13:20.456Z"
+        },
+        {
+          "command": "/clear @s",
+          "response": "No items were found on player SurvivalAgent",
+          "timestamp": "2026-12-15T09:13:20.579Z"
+        }
+      ]
+    }
+  }
+}

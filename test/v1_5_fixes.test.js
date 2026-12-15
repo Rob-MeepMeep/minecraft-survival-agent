@@ -202,7 +202,7 @@ test('v1.5 — blacklisted shelter-centre navigate re-sites near the bot (S5 v1.
 
 // --- Fix 5: desert stone ------------------------------------------------------
 
-test('v1.5 — no exposed stone + reserve met + morning digs a staircase (S3 desert capped at 14/15)', () => {
+test('v1.5 — no exposed stone + reserve met + morning: relocation first, then blocked (dig removed in v1.8)', () => {
   const bot = createMockBot({
     items: [
       { name: 'wooden_pickaxe', count: 1 },
@@ -212,14 +212,15 @@ test('v1.5 — no exposed stone + reserve met + morning digs a staircase (S3 des
     findBlock: () => null,
     time: { timeOfDay: 2000, age: 2000 },
   });
-  // Stage 5 v1.7 — relocation/re-search now comes first (S1 v1.6:
-  // blocked stone observed until dusk; the dig has never been
-  // observed succeeding live). The dig is still reached the same
-  // morning once the 3 relocation legs are spent.
+  // Stage 5 v1.7 — relocation/re-search comes first (S1 v1.6:
+  // blocked stone observed until dusk).
+  // Stage 5 v1.8 — the staircase dig that used to follow was
+  // removed: it never succeeded live in three versions, so once
+  // the 3 relocation legs are spent the honest answer is blocked.
   bot._stoneRelocateAttempts = 3;
   const plan = GoalPlanner.planNextAction({ bot, goal: 'stone_pickaxe', failureTracker: new FailureTracker() });
-  assert.equal(plan.action, 'dig_staircase');
-  assert.equal(plan.reason, 'dig_staircase_for_stone');
+  assert.equal(plan.status, 'blocked');
+  assert.equal(plan.reason, 'no_exposed_stone_found');
 });
 
 test('v1.5 — no staircase dig near dusk (must climb back and shelter before night)', () => {

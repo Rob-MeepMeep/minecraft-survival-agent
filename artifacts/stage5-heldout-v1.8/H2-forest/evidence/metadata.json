@@ -1,0 +1,128 @@
+{
+  "runId": "stage4-1797329236113",
+  "sourceCommit": "b9c9410926f5193596624c1ca144d077ad0f88a8",
+  "worldIdentity": "overworld",
+  "seed": null,
+  "minecraftVersion": "1.21.11",
+  "mineflayerVersion": "4.39.0",
+  "nodeVersion": "v24.22.1",
+  "server": "localhost:25565",
+  "worldAge": 659,
+  "timeOfDay": 659,
+  "biome": "plains",
+  "weather": "clear",
+  "difficulty": "normal",
+  "position": {
+    "x": -6.5,
+    "y": 65,
+    "z": 7.5
+  },
+  "health": 20,
+  "food": 20,
+  "saturation": 5,
+  "inventorySnapshot": [],
+  "nearbyEntities": [
+    {
+      "name": "squid",
+      "distance": 29.3
+    },
+    {
+      "name": "squid",
+      "distance": 23.7
+    },
+    {
+      "name": "squid",
+      "distance": 26.3
+    },
+    {
+      "name": "squid",
+      "distance": 28.3
+    },
+    {
+      "name": "salmon",
+      "distance": 26.8
+    },
+    {
+      "name": "squid",
+      "distance": 24
+    },
+    {
+      "name": "squid",
+      "distance": 27.4
+    }
+  ],
+  "nearbyResources": [
+    "dirt",
+    "grass_block",
+    "leaf_litter",
+    "oak_leaves",
+    "short_grass",
+    "birch_leaves"
+  ],
+  "preflightResults": {
+    "command_attempted": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "timestamp": "2026-12-15T10:07:45.899Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "timestamp": "2026-12-15T10:07:45.926Z"
+      },
+      {
+        "command": "/weather clear",
+        "timestamp": "2026-12-15T10:07:45.932Z"
+      },
+      {
+        "command": "/clear @s",
+        "timestamp": "2026-12-15T10:07:46.012Z"
+      }
+    ],
+    "command_accepted": [
+      {
+        "command": "/weather clear",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-15T10:07:45.932Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "No items were found on player SurvivalAgent",
+        "timestamp": "2026-12-15T10:07:46.012Z"
+      }
+    ],
+    "command_rejected": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:07:45.899Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:07:45.926Z"
+      }
+    ],
+    "server_response": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:07:45.899Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-15T10:07:45.926Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-15T10:07:45.932Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "No items were found on player SurvivalAgent",
+        "timestamp": "2026-12-15T10:07:46.012Z"
+      }
+    ]
+  }
+}

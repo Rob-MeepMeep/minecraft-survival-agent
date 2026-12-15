@@ -1,0 +1,299 @@
+{
+  "runId": "stage4-1797330509652",
+  "sourceCommit": "b9c9410926f5193596624c1ca144d077ad0f88a8",
+  "verdict": "STAGE_4_FAILED",
+  "passedGates": 14,
+  "totalGates": 15,
+  "totalAdvancingTicks": 24000,
+  "durationSeconds": 1199,
+  "finalVitals": {
+    "health": 20,
+    "food": 20,
+    "saturation": 4
+  },
+  "finalInventory": [
+    {
+      "name": "dirt",
+      "count": 30
+    }
+  ],
+  "milestones": [
+    {
+      "milestone": "building_reserve_acquired",
+      "timestamp": "2026-12-15T10:34:17.875Z",
+      "worldAge": 6999,
+      "timeOfDay": 6999,
+      "worldAgeDelta": 6360,
+      "expectedModularTimeOfDay": 6999,
+      "drift": 0,
+      "position": {
+        "x": -242.5,
+        "y": 63,
+        "z": -136.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 4
+      },
+      "currentGoal": "maintain_building_reserve",
+      "goalStackDepth": 1
+    },
+    {
+      "milestone": "shelter_enclosed",
+      "timestamp": "2026-12-15T10:37:04.480Z",
+      "worldAge": 10339,
+      "timeOfDay": 10339,
+      "worldAgeDelta": 9700,
+      "expectedModularTimeOfDay": 10339,
+      "drift": 0,
+      "position": {
+        "x": -242.5,
+        "y": 63,
+        "z": -136.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 4
+      },
+      "currentGoal": "build_shelter",
+      "goalStackDepth": 1
+    },
+    {
+      "milestone": "night_survived",
+      "timestamp": "2026-12-15T10:47:38.435Z",
+      "worldAge": 23019,
+      "timeOfDay": 23019,
+      "worldAgeDelta": 22380,
+      "expectedModularTimeOfDay": 23019,
+      "drift": 0,
+      "position": {
+        "x": -242.5,
+        "y": 63,
+        "z": -136.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 4
+      },
+      "currentGoal": "wait_out_night",
+      "goalStackDepth": 1
+    },
+    {
+      "milestone": "dawn_exit_completed",
+      "timestamp": "2026-12-15T10:47:44.603Z",
+      "worldAge": 23139,
+      "timeOfDay": 23139,
+      "worldAgeDelta": 22500,
+      "expectedModularTimeOfDay": 23139,
+      "drift": 0,
+      "position": {
+        "x": -242.5,
+        "y": 63,
+        "z": -138.3
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 4
+      },
+      "currentGoal": "leave_shelter",
+      "goalStackDepth": 1
+    }
+  ],
+  "controllerMilestones": {
+    "woodenPickaxeAchieved": false,
+    "stonePickaxeAchieved": false,
+    "foodReserveAcquired": false,
+    "buildingReserveAcquired": true,
+    "shelterEnclosed": true,
+    "nightSurvived": true,
+    "dawnExitCompleted": true
+  },
+  "gates": [
+    {
+      "gate": "Zero Production Slash Commands",
+      "passed": true,
+      "detail": "Issued 0 production slash commands (must be 0)"
+    },
+    {
+      "gate": "Zero Post-Boundary Harness Injections",
+      "passed": true,
+      "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+    },
+    {
+      "gate": "Zero Player Deaths",
+      "passed": true,
+      "detail": "Player survived with 20/20 HP"
+    },
+    {
+      "gate": "Minimum Health Safety Margin",
+      "passed": true,
+      "detail": "Minimum health was 19.00/20 (threshold >= 8)"
+    },
+    {
+      "gate": "Final Health Safety Margin",
+      "passed": true,
+      "detail": "Final health was 20.00/20 (threshold >= 12)"
+    },
+    {
+      "gate": "Continuous Game Tick Advancement",
+      "passed": true,
+      "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+    },
+    {
+      "gate": "Natural Tool Progression",
+      "passed": false,
+      "detail": "Tool progression sequence was not verified causally"
+    },
+    {
+      "gate": "Natural Resource Acquisition",
+      "passed": true,
+      "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+    },
+    {
+      "gate": "30-Block Building Reserve",
+      "passed": true,
+      "detail": "Building reserve achieved at worldAge=6999, TOD=6999 (< 12000)"
+    },
+    {
+      "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+      "passed": true,
+      "detail": "Shelter enclosed at worldAge=10339, TOD=10339 (< 12000)"
+    },
+    {
+      "gate": "Night Enclosure Integrity Maintained",
+      "passed": true,
+      "detail": "Intact through night; 1266 audits passed, zero breaches detected"
+    },
+    {
+      "gate": "Critical Starvation Avoidance",
+      "passed": true,
+      "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+    },
+    {
+      "gate": "Safe Dawn Exit",
+      "passed": true,
+      "detail": "Dawn exit executed at worldAge=23139, TOD=23139"
+    },
+    {
+      "gate": "Progression Resumption",
+      "passed": true,
+      "detail": "Daytime progression goal causally resumed and action dispatched post-exit"
+    },
+    {
+      "gate": "Clean Execution Lifecycle & Safety",
+      "passed": true,
+      "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach"
+    }
+  ],
+  "metadata": {
+    "runId": "stage4-1797330509652",
+    "sourceCommit": "b9c9410926f5193596624c1ca144d077ad0f88a8",
+    "worldIdentity": "overworld",
+    "seed": null,
+    "minecraftVersion": "1.21.11",
+    "mineflayerVersion": "4.39.0",
+    "nodeVersion": "v24.22.1",
+    "server": "localhost:25565",
+    "worldAge": 639,
+    "timeOfDay": 639,
+    "biome": "plains",
+    "weather": "clear",
+    "difficulty": "normal",
+    "position": {
+      "x": 3.5,
+      "y": 66,
+      "z": -3.5
+    },
+    "health": 20,
+    "food": 20,
+    "saturation": 5,
+    "inventorySnapshot": [],
+    "nearbyEntities": [
+      {
+        "name": "rabbit",
+        "distance": 16
+      },
+      {
+        "name": "rabbit",
+        "distance": 16.1
+      }
+    ],
+    "nearbyResources": [
+      "sand",
+      "tall_dry_grass",
+      "short_dry_grass",
+      "dead_bush",
+      "cactus"
+    ],
+    "preflightResults": {
+      "command_attempted": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "timestamp": "2026-12-15T10:28:59.307Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "timestamp": "2026-12-15T10:28:59.314Z"
+        },
+        {
+          "command": "/weather clear",
+          "timestamp": "2026-12-15T10:28:59.316Z"
+        },
+        {
+          "command": "/clear @s",
+          "timestamp": "2026-12-15T10:28:59.317Z"
+        }
+      ],
+      "command_accepted": [
+        {
+          "command": "/gamerule doMobSpawning true",
+          "response": "gamerule doDaylightCycle true<--[HERE]",
+          "timestamp": "2026-12-15T10:28:59.314Z"
+        },
+        {
+          "command": "/clear @s",
+          "response": "Set the weather to clear",
+          "timestamp": "2026-12-15T10:28:59.317Z"
+        }
+      ],
+      "command_rejected": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T10:28:59.307Z"
+        },
+        {
+          "command": "/weather clear",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T10:28:59.316Z"
+        }
+      ],
+      "server_response": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T10:28:59.307Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "response": "gamerule doDaylightCycle true<--[HERE]",
+          "timestamp": "2026-12-15T10:28:59.314Z"
+        },
+        {
+          "command": "/weather clear",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-15T10:28:59.316Z"
+        },
+        {
+          "command": "/clear @s",
+          "response": "Set the weather to clear",
+          "timestamp": "2026-12-15T10:28:59.317Z"
+        }
+      ]
+    }
+  }
+}

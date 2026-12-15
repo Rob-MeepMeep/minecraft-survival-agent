@@ -1,0 +1,17 @@
+{
+  "totalAttempted": 76,
+  "succeeded": 70,
+  "failed": 6,
+  "actions": {
+    "navigate": 3,
+    "gather": 43,
+    "craft": 7,
+    "place": 22,
+    "equip": 1
+  },
+  "failures": {
+    "gather:unsafe_pit_hazard": 1,
+    "gather:drop_not_collected": 4,
+    "navigate:destination_distance_exceeded": 1
+  }
+}
