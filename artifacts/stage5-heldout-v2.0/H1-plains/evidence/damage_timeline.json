@@ -1,0 +1,112 @@
+[
+  {
+    "timestamp": "2026-12-16T13:28:06.682Z",
+    "timeOfDay": 23919,
+    "worldAge": 23919,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "observe_daylight",
+    "damageAmount": 1.5,
+    "previousHealth": 20,
+    "currentHealth": 18.5,
+    "position": {
+      "x": 5.5,
+      "y": 71,
+      "z": 16.5
+    },
+    "attacker": {
+      "id": 1785,
+      "name": "zombie",
+      "position": {
+        "x": 5.41,
+        "y": 71,
+        "z": 16
+      },
+      "distance": 0.5
+    },
+    "nearbyThreats": [
+      {
+        "id": 1785,
+        "name": "zombie",
+        "distance": 0.5
+      }
+    ],
+    "reason": "entity_hurt_event",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-16T13:28:06.976Z",
+    "timeOfDay": 23919,
+    "worldAge": 23919,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "observe_daylight",
+    "damageAmount": 3,
+    "previousHealth": 18.5,
+    "currentHealth": 15.5,
+    "position": {
+      "x": 5.5,
+      "y": 71,
+      "z": 16.5
+    },
+    "attacker": {
+      "id": 1785,
+      "name": "zombie",
+      "position": {
+        "x": 5.42,
+        "y": 71,
+        "z": 16.06
+      },
+      "distance": 0.45
+    },
+    "nearbyThreats": [
+      {
+        "id": 1785,
+        "name": "zombie",
+        "distance": 0.45
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-16T13:28:08.031Z",
+    "timeOfDay": 23939,
+    "worldAge": 23939,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "observe_daylight",
+    "damageAmount": 1,
+    "previousHealth": 16.33,
+    "currentHealth": 15.33,
+    "position": {
+      "x": 5.5,
+      "y": 71,
+      "z": 16.5
+    },
+    "attacker": {
+      "id": 1785,
+      "name": "zombie",
+      "position": {
+        "x": 5.38,
+        "y": 71,
+        "z": 15.76
+      },
+      "distance": 0.75
+    },
+    "nearbyThreats": [
+      {
+        "id": 1785,
+        "name": "zombie",
+        "distance": 0.75
+      },
+      {
+        "id": 1760,
+        "name": "zombie",
+        "distance": 8.58
+      }
+    ],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]

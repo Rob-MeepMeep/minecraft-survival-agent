@@ -1,0 +1,23 @@
+[
+  {
+    "milestone": "night_survived",
+    "timestamp": "2026-12-16T14:31:02.902Z",
+    "worldAge": 23019,
+    "timeOfDay": 23019,
+    "worldAgeDelta": 22340,
+    "expectedModularTimeOfDay": 23019,
+    "drift": 0,
+    "position": {
+      "x": -5.5,
+      "y": 74,
+      "z": -3.5
+    },
+    "vitals": {
+      "health": 20,
+      "food": 20,
+      "saturation": 5
+    },
+    "currentGoal": "wait_for_dawn",
+    "goalStackDepth": 0
+  }
+]

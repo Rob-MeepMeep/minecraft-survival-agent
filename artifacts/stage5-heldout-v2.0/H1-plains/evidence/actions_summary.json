@@ -1,0 +1,17 @@
+{
+  "totalAttempted": 80,
+  "succeeded": 77,
+  "failed": 3,
+  "actions": {
+    "gather": 40,
+    "craft": 7,
+    "place": 25,
+    "equip": 1,
+    "navigate": 7
+  },
+  "failures": {
+    "gather:could_not_reach_block": 1,
+    "gather:drop_not_collected": 1,
+    "navigate:Exceeded timeout of 6000ms": 1
+  }
+}
