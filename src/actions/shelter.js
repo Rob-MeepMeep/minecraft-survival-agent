@@ -9,7 +9,27 @@ function getBlueprintFile() {
   return process.env.SHELTER_BLUEPRINT_PATH || path.join(process.cwd(), '.shelter_blueprint.json');
 }
 
-const BLUEPRINT_FILE = path.join(process.cwd(), '.shelter_blueprint.json');
+// Stage 5 v2.0 (review L3) — BLUEPRINT_FILE used to be a module-load
+// constant that ignored SHELTER_BLUEPRINT_PATH, so anything reading the
+// export saw a different file from the one load/save actually used.
+// It is now resolved dynamically via getBlueprintFile() (see the
+// getter on module.exports below); this constant is only the default.
+const DEFAULT_BLUEPRINT_FILE = path.join(process.cwd(), '.shelter_blueprint.json');
+
+// Stage 5 v2.0 (review L3) — in-memory blueprint cache. _onBlockUpdate
+// in the controller called loadBlueprint() for EVERY block update
+// while waiting out the night (existsSync + readFileSync + JSON.parse
+// on a hot event path; fluids/crops/leaves/mobs generate frequent
+// updates in loaded chunks). The cache is keyed by file path + mtime
+// + size: saveBlueprint/clearBlueprint update it write-through, and an
+// external write (tests, another tool) is picked up via the stat
+// check, so semantics are unchanged — only the repeated read+parse
+// is gone. Callers get a deep clone so mutating a loaded blueprint
+// before saving cannot silently mutate the cached copy.
+let _blueprintCache = { file: null, mtimeMs: null, size: null, value: null };
+function _cloneBlueprint(bp) {
+  return bp == null ? null : JSON.parse(JSON.stringify(bp));
+}
 
 /** Approved solid building materials for shelter construction. */
 // Stage 5 v1.2 — 'sand' is a LAST-RESORT material only (Rob's choice):
@@ -499,6 +519,12 @@ function saveBlueprint(blueprint) {
     fs.fsyncSync(fd);
     fs.closeSync(fd);
     fs.renameSync(tmp, file);
+    // Stage 5 v2.0 (L3) — write-through cache update (see cache note
+    // at DEFAULT_BLUEPRINT_FILE).
+    try {
+      const st = fs.statSync(file);
+      _blueprintCache = { file, mtimeMs: st.mtimeMs, size: st.size, value: _cloneBlueprint(blueprint) };
+    } catch { _blueprintCache = { file: null, mtimeMs: null, size: null, value: null }; }
     return { ok: true, file };
   } catch (err) {
     return { ok: false, error: err.message };
@@ -513,7 +539,22 @@ function saveBlueprint(blueprint) {
  */
 function loadBlueprint() {
   const file = getBlueprintFile();
-  if (!fs.existsSync(file)) return null;
+  // Stage 5 v2.0 (L3) — serve from cache when the file is unchanged
+  // (same path, mtime and size); stat is one syscall vs the previous
+  // exists+read+parse on every night-time block update.
+  let stat = null;
+  try { stat = fs.statSync(file); } catch { stat = null; }
+  if (!stat) {
+    if (_blueprintCache.file === file) {
+      _blueprintCache = { file: null, mtimeMs: null, size: null, value: null };
+    }
+    return null;
+  }
+  if (_blueprintCache.file === file &&
+      _blueprintCache.mtimeMs === stat.mtimeMs &&
+      _blueprintCache.size === stat.size) {
+    return _cloneBlueprint(_blueprintCache.value);
+  }
 
   let data;
   try {
@@ -528,6 +569,7 @@ function loadBlueprint() {
   } catch (err) {
     const corruptFile = `${file}.corrupt-${Date.now()}`;
     try { fs.renameSync(file, corruptFile); } catch {}
+    _blueprintCache = { file: null, mtimeMs: null, size: null, value: null };
     return null;
   }
 
@@ -537,9 +579,11 @@ function loadBlueprint() {
       !Array.isArray(parsed.requiredCoordinates) || !Array.isArray(parsed.verifiedCoordinates)) {
     const corruptFile = `${file}.corrupt-${Date.now()}`;
     try { fs.renameSync(file, corruptFile); } catch {}
+    _blueprintCache = { file: null, mtimeMs: null, size: null, value: null };
     return null;
   }
 
+  _blueprintCache = { file, mtimeMs: stat.mtimeMs, size: stat.size, value: _cloneBlueprint(parsed) };
   return parsed;
 }
 
@@ -555,6 +599,8 @@ function clearBlueprint() {
   } catch {
     // ignore
   }
+  // Stage 5 v2.0 (L3) — a cleared blueprint must not be served from cache.
+  _blueprintCache = { file: null, mtimeMs: null, size: null, value: null };
 }
 
 /**
@@ -915,6 +961,9 @@ module.exports = {
   RANGED_HOSTILES,
   MELEE_HOSTILES,
   ALL_HOSTILES,
-  BLUEPRINT_FILE,
+  getBlueprintFile,
+  // Stage 5 v2.0 (L3) — dynamic getter: the exported path must match
+  // the file load/save actually use (SHELTER_BLUEPRINT_PATH aware).
+  get BLUEPRINT_FILE() { return getBlueprintFile(); },
 };
 

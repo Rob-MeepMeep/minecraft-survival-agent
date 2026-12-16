@@ -10,11 +10,19 @@ class ActionManager {
    * @param {import('mineflayer').Bot} params.bot
    * @param {() => { active: boolean, ready: boolean, sessionId: number }} params.getState
    * @param {object} params.telemetry
+   * @param {number} [params.cleanupWaitMs=500] - Bounded wait for the
+   *   primitive to settle after timeout/abort before run() returns.
+   * @param {number} [params.stuckGraceMs=2000] - Stage 5 v2.0 (M2):
+   *   extra grace after that wait before an unsettled action is
+   *   force-cleared as stuck. Injectable so unit tests can use short
+   *   timeouts instead of waiting out the production grace.
    */
-  constructor({ bot, getState, telemetry }) {
+  constructor({ bot, getState, telemetry, cleanupWaitMs = 500, stuckGraceMs = 2000 }) {
     this.bot = bot;
     this.getState = getState;
     this.telemetry = telemetry;
+    this.cleanupWaitMs = cleanupWaitMs;
+    this.stuckGraceMs = stuckGraceMs;
     this.actionCounter = 0;
     this.currentAction = null;
   }
@@ -174,16 +182,63 @@ class ActionManager {
         const settlementPromise = actionRecord.executionPromise
           .catch(() => {})
           .finally(() => {
+            // Stage 5 v2.0 (M2): a late settlement disarms the stuck
+            // watchdog, and the identity check means a zombie primitive
+            // settling after a force-clear can never clear the NEXT
+            // action that took its place.
+            if (actionRecord.stuckWatchdogHandle) {
+              clearTimeout(actionRecord.stuckWatchdogHandle);
+              actionRecord.stuckWatchdogHandle = null;
+            }
             if (this.currentAction === actionRecord) {
               this.currentAction = null;
             }
           });
 
-        // Bounded cleanup wait (up to 500ms) before returning from run()
+        // Bounded cleanup wait (up to cleanupWaitMs, default 500ms)
+        // before returning from run()
         await Promise.race([
           settlementPromise,
-          new Promise(r => setTimeout(r, 500)),
+          new Promise(r => setTimeout(r, this.cleanupWaitMs)),
         ]);
+
+        // Stage 5 v2.0 (M2) WHY: currentAction used to clear ONLY when
+        // the primitive's promise settled. A primitive that ignores its
+        // abort signal and never settles therefore left isBusy true
+        // forever — run() returned timed_out/cancelled, but every later
+        // run() was rejected action_in_flight and the agent was wedged
+        // for the rest of the session. Fix: if the record is still
+        // current after the cleanup wait, arm a watchdog for one more
+        // grace period (stuckGraceMs, default ~2s after run() would
+        // return); if it still has not settled by then, force-clear it,
+        // stop bot movement, and emit 'stuck_action' as evidence.
+        // Trade-off: the zombie primitive may still be running against
+        // the bot when the next action starts — unavoidable once it has
+        // ignored abort, and strictly better than a permanently wedged
+        // manager; stopping movement limits the interference. The
+        // watchdog never emits action_end, so the exactly-one
+        // action_end guarantee (already honoured by run() itself) is
+        // preserved, and the normal settle path disarms it above.
+        if (this.currentAction === actionRecord) {
+          actionRecord.stuckWatchdogHandle = setTimeout(() => {
+            actionRecord.stuckWatchdogHandle = null;
+            if (this.currentAction !== actionRecord) return;
+            this.currentAction = null;
+            this._stopBotMovement();
+            this.telemetry.emit({
+              event: 'stuck_action',
+              actionId,
+              sessionId,
+              action: actionName,
+              elapsedMs: Date.now() - startedAt,
+              timeoutMs,
+              graceMs: this.stuckGraceMs,
+            });
+          }, this.stuckGraceMs);
+          if (actionRecord.stuckWatchdogHandle.unref) {
+            actionRecord.stuckWatchdogHandle.unref();
+          }
+        }
       } else {
         if (this.currentAction === actionRecord) {
           this.currentAction = null;

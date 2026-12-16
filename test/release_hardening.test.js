@@ -313,6 +313,11 @@ test('P1-4: ActionManager keeps single-flight lock until ignored-abort execution
 
 test('P1-5: Corrupt blueprint file on disk is quarantined to .corrupt-* and clean state returned', () => {
   const tmpBpFile = path.join(process.cwd(), `.test_bp_${Date.now()}.json`);
+  // Stage 5 v2.0 (M4): capture the setup-provided blueprint
+  // path (test/setup.js) so it can be restored below. Deleting
+  // the variable instead would send later tests in this file
+  // back to the real ./.shelter_blueprint.json.
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBpFile;
 
   try {
@@ -334,7 +339,9 @@ test('P1-5: Corrupt blueprint file on disk is quarantined to .corrupt-* and clea
       try { fs.unlinkSync(path.join(process.cwd(), q)); } catch {}
     }
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBpFile)) fs.unlinkSync(tmpBpFile); } catch {}
   }
 });
@@ -389,6 +396,7 @@ test('Regression: pre-existing grass_block at shelter coordinate does not trigge
   const firstCoord = bp.requiredCoordinates[0];
 
   const tmpBpFile = path.join(process.cwd(), `.test_bp_grass_${Date.now()}.json`);
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBpFile;
 
   try {
@@ -417,7 +425,9 @@ test('Regression: pre-existing grass_block at shelter coordinate does not trigge
     assert.notEqual(plan.status, 'failed');
     assert.notEqual(plan.reason, 'foreign_block_in_shelter_footprint');
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBpFile)) fs.unlinkSync(tmpBpFile); } catch {}
   }
 });

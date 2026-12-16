@@ -414,6 +414,40 @@ function findSafeBlock(bot, matcher, maxDistance = 16, failureTracker = null, op
       }
     }
 
+    // Stage 5 v2.0 — steep-terrain gathering: dirt/grass/sand/gravel
+    // targets need a standable adjacent cell, the same requirement
+    // logs already had. Evidence (S5 mountainous v1.9): 150
+    // gather_dirt_reserve intents, 141 unique targets, 74
+    // could_not_reach_block + 46 cannot_dig_block, bot stationary —
+    // findSafeBlock kept offering slope-face dirt with no cell the
+    // bot could stand in to dig it, each instant-failing and burning
+    // the per-goal budget until budget_exceeded. A target with no
+    // standable neighbour is not gatherable however close it is.
+    // Mock bots whose blockAt returns null everywhere are not
+    // rejected (no evidence either way); only a positively surveyed
+    // neighbourhood with no standable cell rejects.
+    if (['dirt', 'grass_block', 'sand', 'gravel'].includes(b.name) &&
+        typeof bot.blockAt === 'function' && (bot.registry || bot.version || bot.isRealWorld)) {
+      const offsets = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+      let hasStand = false;
+      let sawBlock = false;
+      for (const [ox, oz] of offsets) {
+        for (let floorY = b.position.y + 1; floorY >= b.position.y - 2; floorY--) {
+          const floor = bot.blockAt(new Vec3(b.position.x + ox, floorY, b.position.z + oz));
+          if (floor) sawBlock = true;
+          if (!floor || floor.boundingBox !== 'block') continue;
+          const feet = bot.blockAt(new Vec3(b.position.x + ox, floorY + 1, b.position.z + oz));
+          const head = bot.blockAt(new Vec3(b.position.x + ox, floorY + 2, b.position.z + oz));
+          if (feet && head && feet.boundingBox === 'empty' && head.boundingBox === 'empty') {
+            hasStand = true;
+            break;
+          }
+        }
+        if (hasStand) break;
+      }
+      if (sawBlock && !hasStand) return false;
+    }
+
     if (failureTracker) {
       const key = FailureTracker.makeKey('gather', b.position);
       if (failureTracker.isOnCooldown(key)) return false;
@@ -865,7 +899,9 @@ function createGatherer(bot, actionManager) {
           const dist = typeof entity.position.distanceTo === 'function'
             ? entity.position.distanceTo(blockCenter)
             : Math.hypot(entity.position.x - blockCenter.x, entity.position.y - blockCenter.y, entity.position.z - blockCenter.z);
-          if (dist <= 3.5) {
+          // Stage 5 v2.0 — 6 blocks, not 3.5: a drop off a slope/ravine
+          // wall falls before the spawn packet is processed (S3 v1.9).
+          if (dist <= 6) {
             spawnedItemEntities.push(entity);
           }
         }
@@ -934,13 +970,50 @@ function createGatherer(bot, actionManager) {
           reason: isSweetBerryBush ? 'activation_failed' : 'digging_interrupted',
           details: { error: err.message },
         };
-      } finally {
+      }
+
+      if (signal.aborted) {
         if (typeof bot.removeListener === 'function') {
           bot.removeListener('entitySpawn', onEntitySpawn);
         }
+        throw new Error('aborted');
       }
 
-      if (signal.aborted) throw new Error('aborted');
+      // Stage 5 v2.0 — wait for the drop entity to exist before
+      // ranking candidates. Evidence (S3 desert v1.9): 21 stone
+      // gathers, 15 drop_not_collected, dropCandidateCount 0 in
+      // every failure, bot never moved during collection, only 1
+      // cobblestone gained. bot.dig() resolves when the block
+      // breaks; the item-entity spawn packet can arrive after that,
+      // and the old code removed the spawn listener in a finally
+      // block and ranked candidates immediately — so a drop that
+      // fell away from the block (ravine wall, slope) was never
+      // seen, never chased, and collection navigated to the empty
+      // block centre instead. Poll briefly (max 1 s) for either the
+      // inventory gain (drop vacuumed at feet) or a new item entity
+      // near the block, keeping the spawn listener attached.
+      // Trade-off: up to 1 s added to gathers whose drop is lost
+      // entirely; successful at-feet pickups exit the poll at once.
+      if (!isSweetBerryBush && expectedDrops.length > 0) {
+        const dropWaitStart = Date.now();
+        while (Date.now() - dropWaitStart < 1000 && !signal.aborted) {
+          const invNow = getInventoryCounts(bot);
+          const { matchedAcquisitions } = computeAttribution(
+            computeInventoryDelta(invBeforeDig, invNow), expectedDrops);
+          if (matchedAcquisitions.length > 0) break;
+          if (spawnedItemEntities.length > 0) break;
+          const bc = new Vec3(blockPos.x + 0.5, blockPos.y + 0.5, blockPos.z + 0.5);
+          const nearbyNewItem = bot.entities && Object.values(bot.entities).some(ent =>
+            ent && ent.name === 'item' && ent.position &&
+            !preDigEntityIds.has(Number(ent.id)) &&
+            Math.hypot(ent.position.x - bc.x, ent.position.y - bc.y, ent.position.z - bc.z) <= 6);
+          if (nearbyNewItem) break;
+          await new Promise(r => setTimeout(r, 50));
+        }
+      }
+      if (typeof bot.removeListener === 'function') {
+        bot.removeListener('entitySpawn', onEntitySpawn);
+      }
 
       // Record mined column to prevent repeated mining in the same column (anti-trenching)
       if (!bot._minedColumns) bot._minedColumns = new Set();
@@ -970,7 +1043,7 @@ function createGatherer(bot, actionManager) {
         const dist = typeof ent.position.distanceTo === 'function'
           ? ent.position.distanceTo(blockCenter)
           : Math.hypot(ent.position.x - blockCenter.x, ent.position.y - blockCenter.y, ent.position.z - blockCenter.z);
-        if (dist > 3.5) continue;
+        if (dist > 6) continue; // Stage 5 v2.0 — falling drops, see spawn listener
 
         const typeName = getItemEntityTypeName(ent);
         // Check if item type matches an expected drop (if typeName is known)
@@ -1071,6 +1144,31 @@ function createGatherer(bot, actionManager) {
         const finalNow = bot.blockAt ? bot.blockAt(new Vec3(blockPos.x, blockPos.y, blockPos.z)) : null;
         if (matchedNow.length === 0 && expectedDrops.length > 0 &&
             (!finalNow || finalNow.name === 'air') && !signal.aborted) {
+          // Stage 5 v2.0 — chase the actual drop entity if it is
+          // visible now (it may have fallen downhill after ranking;
+          // S5 v1.9 slope gathers: 30 drop_not_collected). Only
+          // within a safe vertical delta — never jump down cliffs
+          // for a drop (same guard as the first pickup attempt).
+          const liveDrop = bot.entities && Object.values(bot.entities).find(ent => {
+            if (!ent || ent.name !== 'item' || !ent.position) return false;
+            if (preDigEntityIds.has(Number(ent.id))) return false;
+            const typeName = getItemEntityTypeName(ent);
+            if (typeName && !expectedDrops.includes(typeName)) return false;
+            return Math.hypot(ent.position.x - blockCenter.x,
+              ent.position.y - blockCenter.y,
+              ent.position.z - blockCenter.z) <= 8;
+          });
+          if (liveDrop && bot.entity?.position &&
+              liveDrop.position.y >= bot.entity.position.y - 2.0 &&
+              Math.abs(liveDrop.position.y - bot.entity.position.y) <= 3.0) {
+            try {
+              await Promise.race([
+                bot.pathfinder.goto(new goals.GoalNear(
+                  liveDrop.position.x, liveDrop.position.y, liveDrop.position.z, 0.5)),
+                new Promise(r => setTimeout(r, 4000)),
+              ]);
+            } catch { /* best-effort chase */ }
+          }
           const botPosNow = bot.entity?.position;
           const stepAside = botPosNow
             ? new Vec3(Math.floor(botPosNow.x) + 1.5, botPosNow.y, Math.floor(botPosNow.z) + 0.5)

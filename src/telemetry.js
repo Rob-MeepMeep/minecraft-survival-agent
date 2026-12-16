@@ -10,7 +10,8 @@ const SCHEMA_VERSION = 1;
  *
  * Events are written to `logs/<runId>.jsonl` and printed to stdout as
  * human-readable summaries. Repetitive errors with the same errorCode
- * are rate-limited to one log line per 5 seconds.
+ * are rate-limited to one CONSOLE line per 5 seconds; the JSONL record
+ * is always written (Stage 5 v2.0, L2 — see emit()).
  *
  * @param {string} runId  Unique identifier for this run.
  * @returns {{ emit(event: object): void, close(): void }}
@@ -38,20 +39,33 @@ function createTelemetry(runId) {
       ...event,
     };
 
-    // Rate-limit repetitive errors.
+    // Stage 5 v2.0 (L2) WHY: the error throttle used to return early
+    // BEFORE the JSONL write, so a repeated errorCode inside the 5s
+    // window deleted the evidence from the run log entirely — exactly
+    // the records needed to diagnose a repeating failure (count, timing,
+    // changing message) were the ones missing. The throttle now gates
+    // only the human-readable console summary; every event is written
+    // to JSONL. Trade-off: JSONL files grow faster during an error
+    // storm, which is the right side to err on for a diagnostic log.
+    let suppressConsole = false;
     if (record.errorCode) {
       const last = errorThrottle.get(record.errorCode) || 0;
       const now = Date.now();
-      if (now - last < THROTTLE_MS) return;
-      errorThrottle.set(record.errorCode, now);
+      if (now - last < THROTTLE_MS) {
+        suppressConsole = true;
+      } else {
+        errorThrottle.set(record.errorCode, now);
+      }
     }
 
-    // Write JSONL line.
+    // Write JSONL line — always, throttled or not.
     try {
       stream.write(JSON.stringify(record) + '\n');
     } catch {
       // Guard against stream errors during abrupt shutdown
     }
+
+    if (suppressConsole) return;
 
     // Human-readable console summary.
     const ts = record.timestamp.slice(11, 23); // HH:MM:SS.mmm
@@ -205,6 +219,9 @@ function formatDetail(record) {
         : 'dist=n/a';
       return `[${record.actionId}] action=${record.action} outcome=${record.outcome} reason=${record.reason} duration=${record.durationMs}ms finalPos=(${record.finalPos?.x}, ${record.finalPos?.y}, ${record.finalPos?.z}) ${distInfo}`;
     }
+    case 'stuck_action':
+      // Stage 5 v2.0 (M2): watchdog force-cleared a never-settling action.
+      return `[${record.actionId}] action=${record.action} elapsed=${record.elapsedMs}ms timeout=${record.timeoutMs}ms grace=${record.graceMs}ms (force-cleared)`;
     case 'controller_start':
       return `[${record.controllerRunId}] goal=${record.goal} dryRun=${record.dryRun} gen=${record.generation}`;
     case 'controller_intent': {

@@ -1,0 +1,43 @@
+===== STRESS death started 2026-12-16T14:54:35Z =====
+Server up for death
+Driver pid 11016, waiting 65 s before triggering death...
+Triggering death: kill SurvivalAgent
+===== STRESS death verdict =====
+{
+  "mode": "death",
+  "observeSeconds": 240,
+  "runId": "stress-death-1797432911326",
+  "logPath": "/home/hatch/workspace/minecraft-survival-agent/runs/v2.0/stress-death.jsonl",
+  "deathAtSeconds": 63.541,
+  "respawnAtSeconds": 63.694,
+  "actionsBeforeDeath": 16,
+  "actionsAfterDeath": 81,
+  "controllerActiveAtEnd": true,
+  "controllerStatusAtEnd": "running",
+  "passed": true,
+  "summary": "PASS: bot died, respawned, and the controller resumed dispatching actions."
+}
+recorded stress.death passed= true
+===== STRESS disconnect started 2026-12-16T14:59:11Z =====
+Server up for disconnect
+Driver pid 11484, waiting 65 s before triggering disconnect...
+Triggering disconnect: stop, then restart server
+Waiting for server process to exit (chunk save is slow on this box)...
+Server restart sent (fresh tmux session)
+===== STRESS disconnect verdict =====
+{
+  "mode": "disconnect",
+  "observeSeconds": 240,
+  "runId": "stress-disconnect-1797433192363",
+  "logPath": "/home/hatch/workspace/minecraft-survival-agent/runs/v2.0/stress-disconnect.jsonl",
+  "disconnectAtSeconds": 137.157,
+  "reconnectAtSeconds": 199.741,
+  "actionsBeforeDisconnect": 16,
+  "actionsAfterReconnect": 21,
+  "controllerActiveAtEnd": true,
+  "controllerStatusAtEnd": "running",
+  "passed": true,
+  "summary": "PASS: bot disconnected, reconnected, and the controller resumed dispatching actions."
+}
+recorded stress.disconnect passed= true
+===== BOTH STRESS TESTS DONE =====

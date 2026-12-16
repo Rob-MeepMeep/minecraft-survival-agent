@@ -1,0 +1,196 @@
+{
+  "runId": "stage4-1797421487019",
+  "sourceCommit": "cff1e8160c5260ebfcbe1e2a931dca08af803184",
+  "gitDescribe": "cff1e81-dirty",
+  "worldIdentity": "overworld",
+  "seed": null,
+  "minecraftVersion": "1.21.11",
+  "mineflayerVersion": "4.39.0",
+  "nodeVersion": "v24.22.1",
+  "server": "localhost:25565",
+  "worldAge": 679,
+  "timeOfDay": 679,
+  "biome": "plains",
+  "weather": "clear",
+  "difficulty": "normal",
+  "position": {
+    "x": 8.5,
+    "y": 65,
+    "z": 24.5
+  },
+  "health": 20,
+  "food": 20,
+  "saturation": 5,
+  "inventorySnapshot": [],
+  "nearbyEntities": [
+    {
+      "name": "sheep",
+      "distance": 9.7
+    },
+    {
+      "name": "rabbit",
+      "distance": 8.9
+    },
+    {
+      "name": "sheep",
+      "distance": 9.9
+    },
+    {
+      "name": "cat",
+      "distance": 15.4
+    },
+    {
+      "name": "villager",
+      "distance": 7.9
+    },
+    {
+      "name": "cat",
+      "distance": 23.2
+    },
+    {
+      "name": "villager",
+      "distance": 13
+    },
+    {
+      "name": "iron_golem",
+      "distance": 17
+    },
+    {
+      "name": "villager",
+      "distance": 23.7
+    },
+    {
+      "name": "villager",
+      "distance": 27.1
+    },
+    {
+      "name": "camel",
+      "distance": 26.5
+    },
+    {
+      "name": "cat",
+      "distance": 28.8
+    },
+    {
+      "name": "cat",
+      "distance": 22.7
+    },
+    {
+      "name": "villager",
+      "distance": 15.2
+    },
+    {
+      "name": "villager",
+      "distance": 16.9
+    },
+    {
+      "name": "cat",
+      "distance": 30.3
+    },
+    {
+      "name": "villager",
+      "distance": 27.5
+    },
+    {
+      "name": "skeleton",
+      "distance": 27.2
+    },
+    {
+      "name": "bat",
+      "distance": 27.7
+    },
+    {
+      "name": "bat",
+      "distance": 29
+    },
+    {
+      "name": "bat",
+      "distance": 28.7
+    },
+    {
+      "name": "bat",
+      "distance": 31
+    }
+  ],
+  "nearbyResources": [
+    "sand",
+    "cut_sandstone",
+    "terracotta",
+    "smooth_sandstone",
+    "wall_torch",
+    "short_dry_grass",
+    "dead_bush",
+    "tall_dry_grass",
+    "grass_block",
+    "smooth_stone_slab",
+    "short_grass",
+    "sandstone_wall",
+    "sandstone"
+  ],
+  "preflightResults": {
+    "command_attempted": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "timestamp": "2026-12-16T11:45:16.773Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "timestamp": "2026-12-16T11:45:16.870Z"
+      },
+      {
+        "command": "/weather clear",
+        "timestamp": "2026-12-16T11:45:16.880Z"
+      },
+      {
+        "command": "/clear @s",
+        "timestamp": "2026-12-16T11:45:16.989Z"
+      }
+    ],
+    "command_accepted": [
+      {
+        "command": "/weather clear",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-16T11:45:16.880Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "No items were found on player SurvivalAgent",
+        "timestamp": "2026-12-16T11:45:16.989Z"
+      }
+    ],
+    "command_rejected": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-16T11:45:16.773Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-16T11:45:16.870Z"
+      }
+    ],
+    "server_response": [
+      {
+        "command": "/gamerule doDaylightCycle true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-16T11:45:16.773Z"
+      },
+      {
+        "command": "/gamerule doMobSpawning true",
+        "response": "Incorrect argument for command",
+        "timestamp": "2026-12-16T11:45:16.870Z"
+      },
+      {
+        "command": "/weather clear",
+        "response": "Set the weather to clear",
+        "timestamp": "2026-12-16T11:45:16.880Z"
+      },
+      {
+        "command": "/clear @s",
+        "response": "No items were found on player SurvivalAgent",
+        "timestamp": "2026-12-16T11:45:16.989Z"
+      }
+    ]
+  }
+}

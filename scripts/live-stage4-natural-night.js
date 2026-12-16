@@ -35,14 +35,20 @@ const { Movements, goals } = require('mineflayer-pathfinder');
 const { loadConfig } = require('../src/config');
 const { createAgent } = require('../src/connection');
 const { createTelemetry } = require('../src/telemetry');
-const { ActionManager } = require('../src/actions/manager');
-const { createNavigator } = require('../src/actions/navigate');
-const { createGatherer } = require('../src/actions/gather');
-const { createCrafter } = require('../src/actions/craft');
-const { createEquipper } = require('../src/actions/equip');
-const { createEater } = require('../src/actions/eat');
-const { createPlacer } = require('../src/actions/place');
-const { createAttacker } = require('../src/actions/attack');
+// Stage 5 v2.0 (M5) — the harness used to hand-wire ActionManager + all
+// seven primitives + SurvivalController with hard-coded budget/option
+// literals, duplicating src/agent_stack.js and drifting from src/main.js
+// (which used FailureTracker defaults: 150/goal with no stone_pickaxe
+// allowance). It now builds via buildAgentStack with values sourced from
+// AGENT_CONFIG (src/agent_config.js, required lazily in
+// runStage4Verification so the pure gate functions below stay requireable
+// in unit tests without the config module or any harness side effects).
+// The wiring buildAgentStack performs is identical to the old manual
+// wiring (same bot, same ActionManager getState, same primitives), and
+// the harness-specific pieces (dawn sync probe, chat interceptor,
+// clearBlueprint) never depended on the manual wiring, so this does not
+// weaken any gate.
+const { buildAgentStack } = require('../src/agent_stack');
 const {
   loadBlueprint,
   auditEnclosure,
@@ -61,8 +67,7 @@ const {
   SHELTER_DEADLINE,
   DAWN_TIME,
 } = require('../src/controller/planner');
-const { SurvivalController, HEALTH_THRESHOLDS } = require('../src/controller/survival_controller');
-const { snapshot } = require('../src/observer');
+const { HEALTH_THRESHOLDS } = require('../src/controller/survival_controller');
 
 function log(msg) {
   console.log(`[${new Date().toISOString()}] ${msg}`);
@@ -70,6 +75,329 @@ function log(msg) {
 
 async function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// ---------------------------------------------------------------------------
+// Pure gate evaluation (Stage 5 v2.0: H1, L5, L6)
+//
+// WHY: these functions are pure and exported so test/v2_0_harness.test.js
+// can regression-test gate logic without a live server. Previously the
+// logic was inline in runStage4Verification and untestable, which is how
+// H1 survived: the lifecycle check matched an event the controller never
+// emits, so a budget-exhausted run could still pass Clean Execution
+// Lifecycle. Trade-off: buildGates takes a plain facts object the harness
+// must populate faithfully; in exchange every gate's pass condition and
+// detail string live in one auditable place.
+// ---------------------------------------------------------------------------
+
+// Stage 5 v2.0 (H1) — terminal controller states that must fail Clean
+// Execution Lifecycle (README gate 14). The controller reaches these via
+// stop(reason) (status := reason, controller_stop emitted) or by setting
+// status directly (failed_unsafe observation state).
+const TERMINAL_LIFECYCLE_STATUSES = Object.freeze([
+  'failed_unsafe',
+  'critical_health_no_recovery',
+  'budget_exceeded',
+]);
+
+/**
+ * Returns the lifecycle failure name for one telemetry event, or null.
+ *
+ * Stage 5 v2.0 (H1) — what broke: the old check was
+ *   evt.event === 'controller_preemption' && evt.reason === 'budget_exceeded'
+ * but the controller never emits that combination. On budget exhaustion
+ * it emits controller_stop {reason:'budget_exceeded'} and then stop()
+ * emits controller_stop {reason:'budget_exceeded', status:'budget_exceeded'}
+ * (v1.9 S5 evidence shows both), so the gate never fired on budget. This
+ * matcher keys off what the controller actually emits: controller_stop
+ * reason/status in the terminal set, the dedicated critical-health event,
+ * and any event carrying status 'failed_unsafe' (controller_failure,
+ * controller_observation_tick).
+ *
+ * It also implements the README's "unhandled errors" clause, which had no
+ * check at all: event 'error' (connection.js bot 'error' handler,
+ * errorCode CONNECTION_ERROR, or any future controller_error) fails the
+ * lifecycle. Deliberately NOT failures: routine handled action failures
+ * (action_end outcome 'failed' — the controller is expected to recover
+ * from those) and SNAPSHOT_FAILED, which connection.js already catches
+ * and logs; failing a clean run because a periodic observer snapshot
+ * threw would punish handled errors, not unhandled ones.
+ */
+function lifecycleFailureForEvent(evt) {
+  if (!evt || typeof evt !== 'object') return null;
+  if (evt.event === 'controller_critical_health_no_recovery') {
+    return 'critical_health_no_recovery';
+  }
+  if (evt.event === 'controller_stop' &&
+      (TERMINAL_LIFECYCLE_STATUSES.includes(evt.reason) ||
+       TERMINAL_LIFECYCLE_STATUSES.includes(evt.status))) {
+    return TERMINAL_LIFECYCLE_STATUSES.includes(evt.reason) ? evt.reason : evt.status;
+  }
+  // Kept for back-compatibility: harmless if a future controller ever
+  // does preempt on budget, but no longer the only budget check.
+  if (evt.event === 'controller_preemption' && evt.reason === 'budget_exceeded') {
+    return 'budget_exceeded';
+  }
+  if (evt.status === 'failed_unsafe') {
+    return 'failed_unsafe';
+  }
+  if (evt.event === 'controller_error') {
+    return `unhandled_error:${evt.errorCode || evt.message || 'controller_error'}`;
+  }
+  if (evt.event === 'error' && evt.errorCode !== 'SNAPSHOT_FAILED') {
+    return `unhandled_error:${evt.errorCode || evt.message || 'error'}`;
+  }
+  return null;
+}
+
+/**
+ * Evaluates Clean Execution Lifecycle from the post-boundary telemetry
+ * events plus the controller's final status.
+ *
+ * Stage 5 v2.0 (H1) — two layers, because each alone has a hole: events
+ * catch a terminal state the controller later left (e.g. budget stop
+ * followed by a death-respawn restart overwriting status), while the
+ * final-status check catches a terminal state entered without a matching
+ * event (status assigned directly). enclosureBreached folds in the
+ * harness's breach observations, as the old inline gate did.
+ * Returns { passed, failure, failures } where failure is the first
+ * (root-cause) failure and failures lists every distinct failure seen.
+ */
+function evaluateLifecycle(events, finalStatus, options = {}) {
+  const failures = [];
+  for (const evt of events || []) {
+    const failure = lifecycleFailureForEvent(evt);
+    if (failure && !failures.includes(failure)) failures.push(failure);
+  }
+  if (TERMINAL_LIFECYCLE_STATUSES.includes(finalStatus) && !failures.includes(finalStatus)) {
+    failures.push(finalStatus);
+  }
+  if (options.enclosureBreached && !failures.includes('enclosure_breached')) {
+    failures.push('enclosure_breached');
+  }
+  return { passed: failures.length === 0, failure: failures[0] || null, failures };
+}
+
+/**
+ * World age at which timeOfDay first reaches the dusk deadline after the
+ * run start.
+ *
+ * Stage 5 v2.0 (L5) — what broke: reserve/shelter gates only checked
+ * milestone.timeOfDay < 12000 && milestone.worldAge >= startAge, so a
+ * milestone achieved the NEXT morning (after surviving unsheltered, or
+ * after a death/respawn) also satisfied them. Pinning to the first dusk
+ * boundary derived from (startAge, startTod) makes a next-morning
+ * milestone fail. The harness starts in the morning window (TOD
+ * 500..2000), but the derivation is general: it returns the first
+ * deadline crossing strictly after the start, whenever that is.
+ */
+function firstDuskBoundaryAge(startAge, startTimeOfDay, deadline = SHELTER_DEADLINE) {
+  const ticksUntilDusk = startTimeOfDay < deadline
+    ? deadline - startTimeOfDay
+    : 24000 - startTimeOfDay + deadline;
+  return startAge + ticksUntilDusk;
+}
+
+/**
+ * True only if the milestone occurred at/after the run start and strictly
+ * before the run's first dusk. Both the worldAge bound and the timeOfDay
+ * bound are checked: worldAge pins the day, timeOfDay guards against a
+ * milestone record whose clock fields disagree with its age.
+ * Stage 5 v2.0 (L5): see firstDuskBoundaryAge.
+ */
+function milestoneBeforeFirstDusk(milestone, startAge, startTimeOfDay, deadline = SHELTER_DEADLINE) {
+  if (!milestone) return false;
+  return milestone.worldAge >= startAge &&
+    milestone.worldAge < firstDuskBoundaryAge(startAge, startTimeOfDay, deadline) &&
+    milestone.timeOfDay < deadline;
+}
+
+/**
+ * Builds the 15 acceptance gates from plain run facts.
+ *
+ * Stage 5 v2.0 (L6) — what broke: several detail strings were
+ * unconditional success claims, so a FAILED gate could read e.g. "Player
+ * survived with 0/20 HP" or "Intact through night; ... zero breaches
+ * detected" next to its own failure, corrupting the evidence record
+ * (matrix tooling and humans read these strings). Every detail below is
+ * now chosen by the actual outcome and names the actual failing
+ * condition(s) with the measured values. Pass conditions are unchanged
+ * from the previous inline derivation except where H1/L5 deliberately
+ * make them correct/stricter.
+ */
+function buildGates(facts) {
+  const deadline = facts.shelterDeadline ?? SHELTER_DEADLINE;
+  const firstDuskAge = firstDuskBoundaryAge(facts.startAge, facts.startTimeOfDay, deadline);
+
+  const zeroProductionSlashCommands = facts.productionSlashCommands === 0;
+  const zeroHarnessIntervention = facts.harnessSlashCommandsPostBoundary === 0;
+  const naturalAcquisitionPassed =
+    zeroHarnessIntervention && zeroProductionSlashCommands && facts.preflightClean;
+  const reserveAcquiredPassed = milestoneBeforeFirstDusk(
+    facts.buildingReserveMilestone, facts.startAge, facts.startTimeOfDay, deadline);
+  const shelterEnclosedPassed = Boolean(
+    milestoneBeforeFirstDusk(
+      facts.shelterEnclosedMilestone, facts.startAge, facts.startTimeOfDay, deadline) &&
+    (facts.shelterEnclosedBeforeDusk || facts.controllerShelterEnclosed)
+  );
+  const nightEnclosurePassed = Boolean(
+    shelterEnclosedPassed &&
+    !facts.enclosureBreached &&
+    !facts.controllerBreachDetected &&
+    facts.nightEnclosureAuditsPassed >= 50 &&
+    facts.nightSurvivedMilestone
+  );
+  const dawnExitPassed = Boolean(
+    nightEnclosurePassed &&
+    facts.dawnExitMilestone &&
+    facts.dawnExitVerified
+  );
+  const progressionResumedPassed = Boolean(dawnExitPassed && facts.progressionResumedVerified);
+  const lifecycle = evaluateLifecycle(facts.lifecycleEvents, facts.finalControllerStatus, {
+    enclosureBreached: Boolean(facts.enclosureBreached || facts.controllerBreachDetected),
+  });
+  const deathsPassed = !facts.playerDiedDuringRun && facts.finalHealth > 0 && !facts.botDead;
+  const ticksPassed = facts.totalAdvancingTicks >= facts.targetTicks && !facts.timeInconsistency;
+
+  // Detail helpers: a milestone that exists but missed first dusk must
+  // say so, not claim "(< 12000)" next to a failing gate (L5/L6).
+  function milestoneDetail(milestone, label) {
+    if (!milestone) return `${label} milestone not verified before first dusk`;
+    const base = `${label} at worldAge=${milestone.worldAge}, TOD=${milestone.timeOfDay}`;
+    if (milestoneBeforeFirstDusk(milestone, facts.startAge, facts.startTimeOfDay, deadline)) {
+      return `${base} (before first dusk at worldAge=${firstDuskAge}, TOD < ${deadline})`;
+    }
+    return `${base} — NOT before first dusk (first dusk at worldAge=${firstDuskAge}, TOD deadline ${deadline})`;
+  }
+
+  const nightEnclosureFailures = [];
+  if (!shelterEnclosedPassed) nightEnclosureFailures.push('shelter was not enclosed before first dusk');
+  if (facts.enclosureBreached) nightEnclosureFailures.push('enclosure breach detected by harness');
+  if (facts.controllerBreachDetected) nightEnclosureFailures.push('enclosure breach detected by controller');
+  if (facts.nightEnclosureAuditsPassed < 50) {
+    nightEnclosureFailures.push(`only ${facts.nightEnclosureAuditsPassed} enclosure audits passed (need >= 50)`);
+  }
+  if (!facts.nightSurvivedMilestone) nightEnclosureFailures.push('night_survived milestone not recorded');
+
+  const naturalAcquisitionFailures = [];
+  if (!zeroProductionSlashCommands) {
+    naturalAcquisitionFailures.push(`${facts.productionSlashCommands} production slash command(s) issued`);
+  }
+  if (!zeroHarnessIntervention) {
+    naturalAcquisitionFailures.push(`${facts.harnessSlashCommandsPostBoundary} harness command(s) after natural_run_started`);
+  }
+  if (!facts.preflightClean) naturalAcquisitionFailures.push('preflight attempted a forbidden /summon, /give or /tp');
+
+  return [
+    {
+      gate: 'Zero Production Slash Commands',
+      passed: zeroProductionSlashCommands,
+      detail: zeroProductionSlashCommands
+        ? 'Issued 0 production slash commands (must be 0)'
+        : `Issued ${facts.productionSlashCommands} production slash command(s) (must be 0)`,
+    },
+    {
+      gate: 'Zero Post-Boundary Harness Injections',
+      passed: zeroHarnessIntervention,
+      detail: zeroHarnessIntervention
+        ? 'Harness issued 0 commands after natural_run_started boundary (must be 0)'
+        : `Harness issued ${facts.harnessSlashCommandsPostBoundary} command(s) after natural_run_started boundary (must be 0)`,
+    },
+    {
+      gate: 'Zero Player Deaths',
+      passed: deathsPassed,
+      detail: deathsPassed
+        ? `Player survived with ${facts.finalHealth}/20 HP`
+        : `Player died during run (diedDuringRun=${Boolean(facts.playerDiedDuringRun)}, final HP ${facts.finalHealth}/20, deadAtEnd=${Boolean(facts.botDead)})`,
+    },
+    {
+      gate: 'Minimum Health Safety Margin',
+      passed: facts.minHealth >= facts.minAcceptanceHealth,
+      detail: `Minimum health was ${facts.minHealth.toFixed(2)}/20 (threshold >= ${facts.minAcceptanceHealth}; ${facts.minHealth >= facts.minAcceptanceHealth ? 'met' : 'NOT met'})`,
+    },
+    {
+      gate: 'Final Health Safety Margin',
+      passed: facts.finalHealth >= facts.minFinalHealth,
+      detail: `Final health was ${facts.finalHealth.toFixed(2)}/20 (threshold >= ${facts.minFinalHealth}; ${facts.finalHealth >= facts.minFinalHealth ? 'met' : 'NOT met'})`,
+    },
+    {
+      gate: 'Continuous Game Tick Advancement',
+      passed: ticksPassed,
+      detail: ticksPassed
+        ? `${facts.totalAdvancingTicks} continuous natural advancing ticks (>= ${facts.targetTicks}) without skips`
+        : `${facts.totalAdvancingTicks} advancing ticks (need >= ${facts.targetTicks})` +
+          (facts.timeInconsistency ? `; time inconsistency: ${facts.timeInconsistency}` : ''),
+    },
+    {
+      gate: 'Natural Tool Progression',
+      passed: Boolean(facts.toolProgressionPassed),
+      detail: facts.toolProgressionPassed
+        ? 'Wooden pickaxe crafted before stone pickaxe via causal crafting sequence'
+        : 'Tool progression sequence was not verified causally',
+    },
+    {
+      gate: 'Natural Resource Acquisition',
+      passed: naturalAcquisitionPassed,
+      detail: naturalAcquisitionPassed
+        ? 'Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally'
+        : `Natural acquisition violated: ${naturalAcquisitionFailures.join('; ')}`,
+    },
+    {
+      gate: '30-Block Building Reserve',
+      passed: reserveAcquiredPassed,
+      detail: milestoneDetail(facts.buildingReserveMilestone, 'Building reserve achieved'),
+    },
+    {
+      gate: 'Complete Shelter Before Dusk (timeOfDay < 12000)',
+      passed: shelterEnclosedPassed,
+      detail: shelterEnclosedPassed
+        ? milestoneDetail(facts.shelterEnclosedMilestone, 'Shelter enclosed')
+        : milestoneDetail(facts.shelterEnclosedMilestone, 'Shelter enclosed') +
+          ((facts.shelterEnclosedBeforeDusk || facts.controllerShelterEnclosed)
+            ? ''
+            : '; no shelter safety claim was observed before dusk'),
+    },
+    {
+      gate: 'Night Enclosure Integrity Maintained',
+      passed: nightEnclosurePassed,
+      detail: nightEnclosurePassed
+        ? `Intact through night; ${facts.nightEnclosureAuditsPassed} audits passed, zero breaches detected`
+        : `Night enclosure NOT maintained: ${nightEnclosureFailures.join('; ')} (${facts.nightEnclosureAuditsPassed} audits passed)`,
+    },
+    {
+      gate: 'Critical Starvation Avoidance',
+      passed: facts.lowestHunger > 6,
+      detail: facts.lowestHunger > 6
+        ? `Lowest hunger was ${facts.lowestHunger}/20 (maintained above critical threshold 6)`
+        : `Lowest hunger was ${facts.lowestHunger}/20 (fell to/below critical threshold 6)`,
+    },
+    {
+      gate: 'Safe Dawn Exit',
+      passed: dawnExitPassed,
+      detail: dawnExitPassed
+        ? `Dawn exit executed at worldAge=${facts.dawnExitMilestone.worldAge}, TOD=${facts.dawnExitMilestone.timeOfDay}`
+        : !facts.dawnExitMilestone
+          ? 'Dawn exit milestone not verified post-night'
+          : `Dawn exit milestone recorded at worldAge=${facts.dawnExitMilestone.worldAge}, TOD=${facts.dawnExitMilestone.timeOfDay}, but ` +
+            (!nightEnclosurePassed ? 'night enclosure gate failed' : 'dawn exit was not verified by controller state'),
+    },
+    {
+      gate: 'Progression Resumption',
+      passed: progressionResumedPassed,
+      detail: progressionResumedPassed
+        ? 'Daytime progression goal causally resumed and action dispatched post-exit'
+        : dawnExitPassed
+          ? 'Progression resumption not verified following dawn exit'
+          : 'Progression resumption not verified (dawn exit gate failed first)',
+    },
+    {
+      gate: 'Clean Execution Lifecycle & Safety',
+      passed: lifecycle.passed,
+      detail: lifecycle.passed
+        ? 'No budget_exceeded, failed_unsafe, critical_health_no_recovery, unhandled error, or unresolved breach'
+        : `Lifecycle failure detected: ${lifecycle.failures.join(', ')}`,
+    },
+  ];
 }
 
 // ---------------------------------------------------------------------------
@@ -162,6 +490,25 @@ async function runStage4Verification() {
   } catch {
     gitCommit = 'git-unavailable';
   }
+  // Stage 5 v2.0 (M3) — sourceCommit alone cannot distinguish a clean
+  // tree at HEAD from a run executed with uncommitted edits, which is
+  // exactly how evidence gets misattributed to the wrong code.
+  // `git describe --dirty --always` records the dirty state alongside the
+  // commit (existing sourceCommit field kept unchanged for consumers).
+  let gitDescribe = 'unknown';
+  try {
+    gitDescribe = execSync('git describe --dirty --always', { encoding: 'utf8' }).trim();
+  } catch {
+    gitDescribe = 'git-unavailable';
+  }
+
+  // Stage 5 v2.0 (M5) — single source of truth for budget/options/goal,
+  // shared with src/main.js via src/agent_config.js. Required lazily here
+  // (not at module top) so requiring this file for the pure gate
+  // functions in unit tests has no config dependency; a missing/broken
+  // agent_config still fails the harness immediately at startup, before
+  // any server interaction.
+  const { AGENT_CONFIG } = require('../src/agent_config');
 
   const runId = `stage4-${Date.now()}`;
   const runArtifactsDir = path.join(process.cwd(), 'artifacts', 'stage4-runs', runId);
@@ -183,6 +530,7 @@ async function runStage4Verification() {
 
   log(`Run ID: ${runId}`);
   log(`Source Commit: ${gitCommit}`);
+  log(`Git Describe: ${gitDescribe}`);
   log(`Evidence Directory: ${runArtifactsDir}`);
 
   const config = loadConfig();
@@ -191,8 +539,25 @@ async function runStage4Verification() {
   await syncWithNaturalDawn(config);
 
   const telemetry = createTelemetry(runId);
-  const agent = createAgent(config, telemetry);
-  const { bot } = agent;
+  // Stage 5 v2.0 (M5) — build the whole stack via buildAgentStack with
+  // budget/options sourced from AGENT_CONFIG instead of literals copied
+  // here. Values are passed explicitly (copied out of the frozen config)
+  // rather than relying on buildAgentStack defaults, so the harness runs
+  // exactly the shared config even if a default ever changes. The
+  // stone_pickaxe 300-action allowance rationale (Stage 5 v1.1: the goal
+  // covers the whole early game; S2 legitimately needed >150 in forest)
+  // now lives with the value in src/agent_config.js.
+  const failureTracker = new FailureTracker({
+    ...AGENT_CONFIG.failureTracker,
+    maxDispatchedPerGoalByGoal: { ...AGENT_CONFIG.failureTracker.maxDispatchedPerGoalByGoal },
+  });
+  const stack = buildAgentStack({
+    config,
+    telemetry,
+    failureTracker,
+    controllerOptions: { ...AGENT_CONFIG.controllerOptions },
+  });
+  const { agent, bot, controller: survivalController } = stack;
 
   let productionSlashCommands = 0;
   let harnessSlashCommands = 0;
@@ -222,50 +587,6 @@ async function runStage4Verification() {
       };
     }
   }
-
-  const actionManager = new ActionManager({
-    bot,
-    getState: () => ({
-      active: agent.active,
-      ready: agent.ready,
-      sessionId: agent.sessionId,
-    }),
-    telemetry,
-  });
-
-  const navigator = createNavigator(bot, actionManager);
-  const gatherer = createGatherer(bot, actionManager);
-  const crafter = createCrafter(bot, actionManager);
-  const equipper = createEquipper(bot, actionManager);
-  const eater = createEater(bot, actionManager);
-  const placer = createPlacer(bot, actionManager);
-  const attacker = createAttacker(bot, actionManager);
-  const failureTracker = new FailureTracker({
-    maxDispatchedActions: 500,
-    maxDispatchedPerGoal: 150,
-    // Stage 5 v1.1 — the stone_pickaxe goal covers the whole early game
-    // (wood -> wooden pickaxe -> stone -> stone pickaxe plus reserve
-    // gathering); S2 legitimately needed more than 150 started actions
-    // in forest. The no-progress detector is now the loop protection.
-    maxDispatchedPerGoalByGoal: { stone_pickaxe: 300 },
-  });
-
-  const survivalController = new SurvivalController({
-    bot,
-    actionManager,
-    primitives: { navigator, gatherer, crafter, equipper, eater, placer, attacker },
-    telemetry,
-    failureTracker,
-    options: {
-      criticalFood: 6,
-      eatThreshold: 14,
-      targetReserve: 30,
-      foodReserveNutrition: 10,
-      dawnWaitTimeoutMs: 10000,
-      exitTimeoutMs: 60000,
-      tickIntervalMs: 100,
-    },
-  });
 
   log('Waiting for agent to spawn and load chunks...');
   await new Promise((resolve) => {
@@ -460,6 +781,8 @@ async function runStage4Verification() {
   const metadata = {
     runId,
     sourceCommit: gitCommit,
+    // Stage 5 v2.0 (M3): dirty-tree state alongside the commit, see above.
+    gitDescribe,
     worldIdentity: bot.game?.dimension || 'overworld',
     seed: null,
     minecraftVersion: bot.version || '26.1',
@@ -497,6 +820,7 @@ async function runStage4Verification() {
     startTimeOfDay: startTod,
     runId,
     sourceCommit: gitCommit,
+    gitDescribe,
     metadata,
   });
 
@@ -516,13 +840,22 @@ async function runStage4Verification() {
   let nightEatingVerified = false;
   let dawnExitVerified = false;
   let progressionResumedVerified = false;
-  let maxHungerDrop = bot.food ?? 20;
+  // Stage 5 v2.0 (L6) — this was `maxHungerDrop`, initialised once and
+  // never updated, so Critical Starvation Avoidance always passed and
+  // its detail always claimed "Lowest hunger was 20/20" regardless of
+  // the run. It is now the true minimum, sampled in the main loop and
+  // from telemetry food fields (gate becomes correct/stricter, not
+  // looser). Renamed to say what it holds.
+  let lowestHunger = bot.food ?? 20;
   let minHealthDrop = bot.health ?? 20;
   let playerDiedDuringRun = false;
   let woodenPickaxeCrafted = false;
   let stonePickaxeCrafted = false;
   let woodenPickaxeBeforeStone = false;
-  let lifecycleFailure = null;
+  // Stage 5 v2.0 (H1): post-boundary events that lifecycleFailureForEvent
+  // flags, fed to evaluateLifecycle at gate time (plus final status).
+  // Only flagged events are retained; routine telemetry is not buffered.
+  const lifecycleEvents = [];
   const actionsSummary = { totalAttempted: 0, succeeded: 0, failed: 0, actions: {}, failures: {} };
   const milestonesRecorded = [];
 
@@ -592,14 +925,16 @@ async function runStage4Verification() {
     if (evt.health !== undefined && evt.health < minHealthDrop) {
       minHealthDrop = evt.health;
     }
-    if (evt.event === 'controller_critical_health_no_recovery') {
-      lifecycleFailure = 'critical_health_no_recovery';
+    // Stage 5 v2.0 (L6): track the true hunger minimum (see lowestHunger).
+    if (typeof evt.food === 'number' && evt.food < lowestHunger) {
+      lowestHunger = evt.food;
     }
-    if (evt.event === 'controller_preemption' && evt.reason === 'budget_exceeded') {
-      lifecycleFailure = 'budget_exceeded';
-    }
-    if (evt.status === 'failed_unsafe') {
-      lifecycleFailure = 'failed_unsafe';
+    // Stage 5 v2.0 (H1): collect lifecycle-failing events via the shared
+    // matcher. The old inline checks matched controller_preemption +
+    // budget_exceeded, which the controller never emits (it emits
+    // controller_stop), and never checked error events at all.
+    if (lifecycleFailureForEvent(evt)) {
+      lifecycleEvents.push(evt);
     }
 
     if (evt.event === 'action_start') {
@@ -667,7 +1002,7 @@ async function runStage4Verification() {
     }
 
     // Progression resumption must occur after dawn exit
-    if (evt.event === 'controller_goal_resumed' && (evt.goal === 'stone_pickaxe' || evt.goal === 'wooden_pickaxe')) {
+    if (evt.event === 'controller_goal_resumed' && (evt.goal === AGENT_CONFIG.primaryGoal || evt.goal === 'wooden_pickaxe')) {
       if (dawnExitVerified || survivalController.milestones.dawnExitCompleted) {
         progressionResumedVerified = true;
         log(`Progression causally resumed post-shelter: goal=${evt.goal}`);
@@ -675,7 +1010,7 @@ async function runStage4Verification() {
     }
 
     if (evt.event === 'controller_intent' && (evt.action === 'gather' || evt.action === 'navigate' || evt.action === 'craft') &&
-        (survivalController.currentGoal === 'stone_pickaxe' || survivalController.currentGoal === 'wooden_pickaxe')) {
+        (survivalController.currentGoal === AGENT_CONFIG.primaryGoal || survivalController.currentGoal === 'wooden_pickaxe')) {
       if (dawnExitVerified || survivalController.milestones.dawnExitCompleted) {
         progressionResumedVerified = true;
         log(`Progression action dispatched post-shelter: action=${evt.action}, goal=${survivalController.currentGoal}`);
@@ -683,9 +1018,9 @@ async function runStage4Verification() {
     }
   };
 
-  // Launch SurvivalController
-  log('Launching SurvivalController with primary goal: "stone_pickaxe"...');
-  await survivalController.start('stone_pickaxe');
+  // Launch SurvivalController (Stage 5 v2.0 M5: goal from AGENT_CONFIG)
+  log(`Launching SurvivalController with primary goal: "${AGENT_CONFIG.primaryGoal}"...`);
+  await survivalController.start(AGENT_CONFIG.primaryGoal);
 
   const TARGET_TICKS = 24000;
   const loopStartTime = Date.now();
@@ -702,6 +1037,8 @@ async function runStage4Verification() {
     const hp = bot.health ?? 20;
 
     if (hp < minHealthDrop) minHealthDrop = hp;
+    // Stage 5 v2.0 (L6): sample the true hunger minimum (see lowestHunger).
+    if (food < lowestHunger) lowestHunger = food;
     if (survivalController.milestones.woodenPickaxeAchieved && survivalController.milestones.stonePickaxeAchieved) {
       woodenPickaxeBeforeStone = true;
     }
@@ -738,9 +1075,15 @@ async function runStage4Verification() {
       break;
     }
 
-    if (!shelterEnclosedBeforeDusk && survivalController.shelterSafetyClaim && tod < SHELTER_DEADLINE) {
+    // Stage 5 v2.0 (L5): pin the safety-claim observation to before the
+    // FIRST dusk, not merely tod < deadline — next morning's tod is also
+    // < 12000, so the old check could credit a shelter first sealed (or
+    // re-sealed after a death) on day two.
+    if (!shelterEnclosedBeforeDusk && survivalController.shelterSafetyClaim &&
+        tod < SHELTER_DEADLINE &&
+        bot.time.age < firstDuskBoundaryAge(startAge, startTod)) {
       shelterEnclosedBeforeDusk = true;
-      log(`✅ Shelter sealed at timeOfDay ${tod} (< ${SHELTER_DEADLINE})`);
+      log(`✅ Shelter sealed at timeOfDay ${tod} (< ${SHELTER_DEADLINE}, before first dusk)`);
     }
 
     if (!bot.isDead && (survivalController.currentGoal === 'wait_out_night' || survivalController.shelterSafetyClaim)) {
@@ -785,152 +1128,47 @@ async function runStage4Verification() {
   const nightSurvivedMilestone = milestonesRecorded.find(m => m.milestone === 'night_survived');
   const dawnExitMilestone = milestonesRecorded.find(m => m.milestone === 'dawn_exit_completed');
 
-  // Gate 5: Natural Resource Acquisition
-  const zeroHarnessIntervention = harnessSlashCommandsPostBoundary === 0;
-  const zeroProductionSlashCommands = productionSlashCommands === 0;
+  // Stage 5 v2.0 (H1/L5/L6): gate pass conditions and detail strings
+  // are derived by the pure, unit-tested buildGates() above. The harness
+  // only supplies measured facts; it no longer hand-rolls conditions
+  // (which missed budget_exceeded, allowed next-morning milestones, and
+  // printed success-claim details on failed gates).
   const preflightClean = preflightResults.command_attempted.every(
     c => !c.command.includes('/summon') && !c.command.includes('/give') && !c.command.includes('/tp')
   );
-  const naturalAcquisitionPassed = zeroHarnessIntervention && zeroProductionSlashCommands && preflightClean;
-
-  // Gate 6: 30-Block Building Reserve (causally before dusk)
-  const reserveAcquiredPassed = Boolean(
-    buildingReserveMilestone &&
-    buildingReserveMilestone.worldAge >= startAge &&
-    buildingReserveMilestone.timeOfDay < SHELTER_DEADLINE
-  );
-
-  // Gate 7: Complete Shelter Before Dusk (causally after reserve and before 12000)
-  const shelterEnclosedPassed = Boolean(
-    shelterEnclosedMilestone &&
-    shelterEnclosedMilestone.worldAge >= startAge &&
-    shelterEnclosedMilestone.timeOfDay < SHELTER_DEADLINE &&
-    (shelterEnclosedBeforeDusk || survivalController.milestones.shelterEnclosed)
-  );
-
-  // Gate 8: Night Enclosure Integrity Maintained (causally after enclosed and survived night)
-  const nightEnclosurePassed = Boolean(
-    shelterEnclosedPassed &&
-    !enclosureBreached &&
-    !survivalController.breachDetected &&
-    nightEnclosureAuditsPassed >= 50 &&
-    nightSurvivedMilestone !== undefined
-  );
-
-  // Gate 10: Safe Dawn Exit (causally after night survived)
-  const dawnExitPassed = Boolean(
-    nightEnclosurePassed &&
-    dawnExitMilestone &&
-    (dawnExitVerified || survivalController.milestones.dawnExitCompleted)
-  );
-
-  // Gate 11: Progression Resumption (causally after dawn exit)
-  const progressionResumedPassed = Boolean(
-    dawnExitPassed &&
-    progressionResumedVerified
-  );
-
   const finalHealth = bot.health ?? 20;
-  const minHealthPassed = minHealthDrop >= HEALTH_THRESHOLDS.MIN_ACCEPTANCE_HEALTH;
-  const finalHealthPassed = finalHealth >= HEALTH_THRESHOLDS.MIN_FINAL_HEALTH;
-  const toolProgressionPassed = Boolean(woodenPickaxeBeforeStone);
-  const cleanLifecyclePassed = Boolean(
-    !lifecycleFailure &&
-    !enclosureBreached &&
-    !survivalController.breachDetected &&
-    survivalController.status !== 'failed_unsafe' &&
-    survivalController.status !== 'critical_health_no_recovery'
-  );
-
-  const gates = [
-    {
-      gate: 'Zero Production Slash Commands',
-      passed: zeroProductionSlashCommands,
-      detail: `Issued ${productionSlashCommands} production slash commands (must be 0)`,
-    },
-    {
-      gate: 'Zero Post-Boundary Harness Injections',
-      passed: zeroHarnessIntervention,
-      detail: `Harness issued ${harnessSlashCommandsPostBoundary} commands after natural_run_started boundary (must be 0)`,
-    },
-    {
-      gate: 'Zero Player Deaths',
-      passed: !playerDiedDuringRun && bot.health > 0 && !bot.isDead,
-      detail: `Player survived with ${finalHealth}/20 HP`,
-    },
-    {
-      gate: 'Minimum Health Safety Margin',
-      passed: minHealthPassed,
-      detail: `Minimum health was ${minHealthDrop.toFixed(2)}/20 (threshold >= ${HEALTH_THRESHOLDS.MIN_ACCEPTANCE_HEALTH})`,
-    },
-    {
-      gate: 'Final Health Safety Margin',
-      passed: finalHealthPassed,
-      detail: `Final health was ${finalHealth.toFixed(2)}/20 (threshold >= ${HEALTH_THRESHOLDS.MIN_FINAL_HEALTH})`,
-    },
-    {
-      gate: 'Continuous Game Tick Advancement',
-      passed: totalAdvancingTicks >= TARGET_TICKS && !timeInconsistency,
-      detail: `${totalAdvancingTicks} continuous natural advancing ticks (>= ${TARGET_TICKS}) without skips`,
-    },
-    {
-      gate: 'Natural Tool Progression',
-      passed: toolProgressionPassed,
-      detail: toolProgressionPassed
-        ? 'Wooden pickaxe crafted before stone pickaxe via causal crafting sequence'
-        : 'Tool progression sequence was not verified causally',
-    },
-    {
-      gate: 'Natural Resource Acquisition',
-      passed: naturalAcquisitionPassed,
-      detail: 'Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally',
-    },
-    {
-      gate: '30-Block Building Reserve',
-      passed: reserveAcquiredPassed,
-      detail: buildingReserveMilestone
-        ? `Building reserve achieved at worldAge=${buildingReserveMilestone.worldAge}, TOD=${buildingReserveMilestone.timeOfDay} (< ${SHELTER_DEADLINE})`
-        : 'Building reserve milestone not verified before dusk',
-    },
-    {
-      gate: 'Complete Shelter Before Dusk (timeOfDay < 12000)',
-      passed: shelterEnclosedPassed,
-      detail: shelterEnclosedMilestone
-        ? `Shelter enclosed at worldAge=${shelterEnclosedMilestone.worldAge}, TOD=${shelterEnclosedMilestone.timeOfDay} (< ${SHELTER_DEADLINE})`
-        : 'Shelter enclosed milestone not verified before dusk',
-    },
-    {
-      gate: 'Night Enclosure Integrity Maintained',
-      passed: nightEnclosurePassed,
-      detail: `Intact through night; ${nightEnclosureAuditsPassed} audits passed, zero breaches detected`,
-    },
-    {
-      gate: 'Critical Starvation Avoidance',
-      passed: maxHungerDrop > 6,
-      detail: `Lowest hunger was ${maxHungerDrop}/20 (maintained above critical threshold 6)`,
-    },
-    {
-      gate: 'Safe Dawn Exit',
-      passed: dawnExitPassed,
-      detail: dawnExitMilestone
-        ? `Dawn exit executed at worldAge=${dawnExitMilestone.worldAge}, TOD=${dawnExitMilestone.timeOfDay}`
-        : 'Dawn exit milestone not verified post-night',
-    },
-    {
-      gate: 'Progression Resumption',
-      passed: progressionResumedPassed,
-      detail: progressionResumedPassed
-        ? 'Daytime progression goal causally resumed and action dispatched post-exit'
-        : 'Progression resumption not verified following dawn exit',
-    },
-    {
-      gate: 'Clean Execution Lifecycle & Safety',
-      passed: cleanLifecyclePassed,
-      detail: cleanLifecyclePassed
-        ? 'No budget_exceeded, failed_unsafe, critical_health_no_recovery, or unresolved breach'
-        : `Lifecycle failure detected: ${lifecycleFailure || 'enclosure_breached'}`,
-    },
-  ];
+  const gates = buildGates({
+    startAge,
+    startTimeOfDay: startTod,
+    shelterDeadline: SHELTER_DEADLINE,
+    productionSlashCommands,
+    harnessSlashCommandsPostBoundary,
+    preflightClean,
+    playerDiedDuringRun,
+    botDead: Boolean(bot.isDead),
+    finalHealth,
+    minHealth: minHealthDrop,
+    minAcceptanceHealth: HEALTH_THRESHOLDS.MIN_ACCEPTANCE_HEALTH,
+    minFinalHealth: HEALTH_THRESHOLDS.MIN_FINAL_HEALTH,
+    totalAdvancingTicks,
+    targetTicks: TARGET_TICKS,
+    timeInconsistency,
+    toolProgressionPassed: Boolean(woodenPickaxeBeforeStone),
+    buildingReserveMilestone,
+    shelterEnclosedMilestone,
+    shelterEnclosedBeforeDusk,
+    controllerShelterEnclosed: Boolean(survivalController.milestones.shelterEnclosed),
+    enclosureBreached,
+    controllerBreachDetected: Boolean(survivalController.breachDetected),
+    nightEnclosureAuditsPassed,
+    nightSurvivedMilestone,
+    lowestHunger,
+    dawnExitMilestone,
+    dawnExitVerified: Boolean(dawnExitVerified || survivalController.milestones.dawnExitCompleted),
+    progressionResumedVerified,
+    lifecycleEvents,
+    finalControllerStatus: survivalController.status,
+  });
 
   let passedGates = 0;
   for (const g of gates) {
@@ -946,6 +1184,9 @@ async function runStage4Verification() {
   const finalSummary = {
     runId,
     sourceCommit: gitCommit,
+    // Stage 5 v2.0 (M3): `git describe --dirty --always` at run start,
+    // so a dirty-tree run cannot masquerade as clean HEAD evidence.
+    gitDescribe,
     verdict: allPassed ? 'STAGE_4_ACCEPTED' : 'STAGE_4_FAILED',
     passedGates,
     totalGates: gates.length,
@@ -1020,6 +1261,7 @@ async function runStage4Verification() {
     schemaVersion: 1,
     runId,
     sourceCommit: gitCommit,
+    gitDescribe,
     timestamp: new Date().toISOString(),
     verdict: finalSummary.verdict,
     passedGates,
@@ -1067,7 +1309,21 @@ async function runStage4Verification() {
   process.exit(allPassed ? 0 : 1);
 }
 
-runStage4Verification().catch((err) => {
-  console.error('Fatal error in Stage 4 test runner:', err);
-  process.exit(1);
-});
+// Stage 5 v2.0 — guard the entry point so requiring this file in unit
+// tests (test/v2_0_harness.test.js) only loads the pure gate functions
+// and never launches the harness against a server.
+if (require.main === module) {
+  runStage4Verification().catch((err) => {
+    console.error('Fatal error in Stage 4 test runner:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  TERMINAL_LIFECYCLE_STATUSES,
+  lifecycleFailureForEvent,
+  evaluateLifecycle,
+  firstDuskBoundaryAge,
+  milestoneBeforeFirstDusk,
+  buildGates,
+};

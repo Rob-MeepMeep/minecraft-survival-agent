@@ -171,6 +171,11 @@ test('v1.2 — checkExitSafety ignores dropped item entities at the exit', () =>
 
 test('v1.2 — _dawnWaitStartTime resets on wait_out_night → leave_shelter', async () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_v12_a_${Date.now()}.json`);
+  // Stage 5 v2.0 (M4): capture the setup-provided blueprint
+  // path (test/setup.js) so it can be restored below. Deleting
+  // the variable instead would send later tests in this file
+  // back to the real ./.shelter_blueprint.json.
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
   try {
     const events = [];
@@ -207,13 +212,16 @@ test('v1.2 — _dawnWaitStartTime resets on wait_out_night → leave_shelter', a
     assert.strictEqual(controller._dawnWaitStartTime, null);
     controller.active = false;
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });
 
 test('v1.2 — _dawnWaitStartTime resets on successful leave_shelter', async () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_v12_b_${Date.now()}.json`);
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
   try {
     const events = [];
@@ -247,13 +255,16 @@ test('v1.2 — _dawnWaitStartTime resets on successful leave_shelter', async () 
     assert.equal(controller.currentGoal, 'stone_pickaxe');
     controller.active = false;
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });
 
 test('v1.2 — exit_blocked controller_stop logs the safety reason', async () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_v12_c_${Date.now()}.json`);
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
   try {
     const events = [];
@@ -296,7 +307,9 @@ test('v1.2 — exit_blocked controller_stop logs the safety reason', async () =>
     assert.ok(stopEvent, 'Expected exit_blocked controller_stop event');
     assert.strictEqual(stopEvent.safetyReason, 'hostile_threat_creeper_at_exit');
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });
@@ -370,6 +383,7 @@ test('v1.2 — stone_pickaxe still uses the 32-block search when stone is near',
 
 test('v1.2 — stone blocked in daytime with reserve met waits for dusk instead of building a shelter', async () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_v12_d_${Date.now()}.json`);
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
   try {
     const events = [];
@@ -426,7 +440,9 @@ test('v1.2 — stone blocked in daytime with reserve met waits for dusk instead 
     assert.ok(!events.some((e) => e.event === 'controller_goal_switched' && e.to === 'build_shelter'),
       'Must not switch to build_shelter in the morning');
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });

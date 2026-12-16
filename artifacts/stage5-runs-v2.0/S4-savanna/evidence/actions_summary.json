@@ -1,0 +1,16 @@
+{
+  "totalAttempted": 87,
+  "succeeded": 84,
+  "failed": 2,
+  "actions": {
+    "gather": 39,
+    "craft": 7,
+    "place": 26,
+    "equip": 1,
+    "navigate": 14
+  },
+  "failures": {
+    "gather:hostile_threat_nearby": 1,
+    "navigate:Path was stopped before it could be completed! Thus, the desired goal was not reached.": 1
+  }
+}

@@ -7,6 +7,8 @@ const { buildAgentStack } = require('./agent_stack');
 const { parseNavigationArgs } = require('./actions/navigate');
 const { FailureTracker } = require('./controller/failure_tracker');
 const { snapshot } = require('./observer');
+// Stage 5 v2.0 (M5): shared production/harness defaults (see agent_config.js).
+const { AGENT_CONFIG } = require('./agent_config');
 
 // ---------------------------------------------------------------------------
 // 1. Configuration
@@ -47,7 +49,12 @@ let reconnectTimer = null;
 
 // One FailureTracker shared across reconnects: the per-run action budget
 // must survive a disconnect, not silently reset to a fresh allowance.
-const failureTracker = new FailureTracker();
+// Stage 5 v2.0 (M5): constructed with the shared AGENT_CONFIG caps
+// (500 total / 150 per goal / 300 stone_pickaxe) — the values the
+// harness measured — instead of the old looser bare defaults. Caps
+// align DOWN only; trade-off is a production run can now exhaust its
+// budget where the old defaults would have kept looping.
+const failureTracker = new FailureTracker(AGENT_CONFIG.failureTracker);
 
 // Mutable stack bindings: every reconnect builds a fresh bot + primitives
 // + controller (nothing in the codebase can rebind a stack to a new bot),
@@ -76,8 +83,11 @@ function printCommands() {
   console.log('  eat [food_name] [allow_unsafe]         (consume food to restore hunger/saturation)');
   console.log('  place <x> <y> <z> [block_name]         (place block at (x, y, z))');
   console.log('  attack <entity_type> [timeoutSec]      (navigate to and kill food animal)');
-  console.log('  auto [goal]                            (start autonomous survival loop, default: wooden_pickaxe)');
-  console.log('  dryrun [goal] [step|simulate]          (evaluate plan without execution)');
+  // Stage 5 v2.0 (M5): default goal is AGENT_CONFIG.primaryGoal
+  // (stone_pickaxe, was wooden_pickaxe) — interpolate it so help text
+  // can never drift from the actual default again.
+  console.log(`  auto [goal]                            (start autonomous survival loop, default: ${AGENT_CONFIG.primaryGoal})`);
+  console.log(`  dryrun [goal] [step|simulate]          (evaluate plan without execution, default goal: ${AGENT_CONFIG.primaryGoal})`);
   console.log('  autostop                               (stop autonomous survival loop)');
   console.log('  stop                                   (cancel active action)');
   console.log('  status                                 (show state & current action)');
@@ -460,7 +470,9 @@ rl.on('line', async (line) => {
         console.log('❌ Agent is paused. Use "resume" to unpause.');
         return;
       }
-      const goal = parts[1] || 'wooden_pickaxe';
+      // Stage 5 v2.0 (M5): default to the shared primary goal
+      // (stone_pickaxe) the harness measures, not wooden_pickaxe.
+      const goal = parts[1] || AGENT_CONFIG.primaryGoal;
       console.log(`🤖 Starting autonomous survival loop for goal: "${goal}"...`);
       telemetry.emit({ event: 'command', command: trimmed });
 
@@ -475,7 +487,9 @@ rl.on('line', async (line) => {
     }
 
     case 'dryrun': {
-      const goal = parts[1] || 'wooden_pickaxe';
+      // Stage 5 v2.0 (M5): dry-run defaults to the same primary goal
+      // as `auto`, so a bare `dryrun` previews the real default run.
+      const goal = parts[1] || AGENT_CONFIG.primaryGoal;
       const mode = parts[2] === 'step' ? 'step' : 'simulate';
       console.log(`📋 Running dry-run plan for goal: "${goal}" (mode: ${mode})...`);
       telemetry.emit({ event: 'command', command: trimmed });

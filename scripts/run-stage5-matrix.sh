@@ -30,11 +30,44 @@ ORDER="plains forest desert savanna mountainous"
 N=0
 for BIOME in $ORDER; do N=$((N+1)); N=$((N)); done
 
+# Stage 5 v2.0 (L8) — scope server shutdown to the process THIS script
+# started. The old stop_server ran pkill -f "[s]erver.jar", killing every
+# Minecraft server on the machine (including a human's own server or a
+# parallel run). Now the launch records its PID in a pidfile inside the
+# server dir, and stop_server kills only that PID, and only after
+# verifying via /proc that the PID is still a server.jar process whose
+# working directory is this server dir — so a stale pidfile whose PID
+# was recycled by an unrelated process can never kill that process.
+# Trade-off: a server started outside these scripts is no longer cleaned
+# up for you; that is deliberate, it is not ours to kill.
+SERVER_PID_FILE="$SERVER_DIR/server.pid"
+
+server_pid_is_ours() {
+  local pid="$1"
+  [ -n "$pid" ] || return 1
+  [ -r "/proc/$pid/cmdline" ] || return 1
+  tr '\0' ' ' < "/proc/$pid/cmdline" | grep -q "server\.jar" || return 1
+  local cwd
+  cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) || return 1
+  [ "$cwd" = "$SERVER_DIR" ] && return 0
+  # $SERVER_DIR may contain a symlinked component; /proc cwd is physical.
+  [ "$cwd" = "$(cd "$SERVER_DIR" 2>/dev/null && pwd -P)" ]
+}
+
 stop_server() {
-  pkill -f "[s]erver.jar" 2>/dev/null
-  sleep 3
-  pkill -9 -f "[s]erver.jar" 2>/dev/null
-  sleep 1
+  local pid=""
+  if [ -f "$SERVER_PID_FILE" ]; then
+    pid=$(cat "$SERVER_PID_FILE" 2>/dev/null)
+  fi
+  if server_pid_is_ours "$pid"; then
+    kill "$pid" 2>/dev/null
+    sleep 3
+    if server_pid_is_ours "$pid"; then
+      kill -9 "$pid" 2>/dev/null
+      sleep 1
+    fi
+  fi
+  rm -f "$SERVER_PID_FILE"
 }
 
 start_server_for_seed() {
@@ -43,7 +76,10 @@ start_server_for_seed() {
   rm -rf "$SERVER_DIR/world" "$SERVER_DIR/world_nether" "$SERVER_DIR/world_the_end"
   sed -i "s/^level-seed=.*/level-seed=$SEED/" "$SERVER_DIR/server.properties"
   : > "$SERVER_DIR/server.log"
-  (cd "$SERVER_DIR" && "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1 &)
+  # Stage 5 v2.0 (L8): exec so $! is the java process itself (not a
+  # subshell), and record it in the pidfile stop_server verifies.
+  (cd "$SERVER_DIR" && exec "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1) &
+  echo $! > "$SERVER_PID_FILE"
   for i in $(seq 1 60); do
     sleep 2
     if grep -q "Done (" "$SERVER_DIR/server.log" 2>/dev/null; then return 0; fi
@@ -65,7 +101,11 @@ console.log(d.found['$1'].seed);
 
 # Initialise matrix file if absent
 if [ ! -f "$MATRIX" ]; then
-  echo '{"schemaVersion":1,"spec":"STAGE_5_SPEC_DRAFT.md v0.1","commit":"5894dae","runs":{},"stress":{}}' > "$MATRIX"
+  # Stage 5 v2.0 (L8/M3): the template hard-coded a draft spec name and
+  # an ancient commit, so every fresh matrix file misattributed its
+  # results. Record the current spec and the actual HEAD at init time.
+  MATRIX_COMMIT=$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)
+  printf '{"schemaVersion":1,"spec":"STAGE_5_SPEC.md","commit":"%s","runs":{},"stress":{}}\n' "$MATRIX_COMMIT" > "$MATRIX"
 fi
 
 IDX=0

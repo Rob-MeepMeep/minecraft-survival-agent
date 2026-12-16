@@ -1,0 +1,393 @@
+{
+  "runId": "stage4-1797421487019",
+  "sourceCommit": "cff1e8160c5260ebfcbe1e2a931dca08af803184",
+  "gitDescribe": "cff1e81-dirty",
+  "verdict": "STAGE_4_FAILED",
+  "passedGates": 13,
+  "totalGates": 15,
+  "totalAdvancingTicks": 24000,
+  "durationSeconds": 1200,
+  "finalVitals": {
+    "health": 20,
+    "food": 20,
+    "saturation": 3
+  },
+  "finalInventory": [
+    {
+      "name": "sand",
+      "count": 11
+    },
+    {
+      "name": "sugar_cane",
+      "count": 3
+    }
+  ],
+  "milestones": [
+    {
+      "milestone": "building_reserve_acquired",
+      "timestamp": "2026-12-16T11:53:34.595Z",
+      "worldAge": 10619,
+      "timeOfDay": 10619,
+      "worldAgeDelta": 9940,
+      "expectedModularTimeOfDay": 10619,
+      "drift": 0,
+      "position": {
+        "x": -38.7,
+        "y": 64,
+        "z": 11.5
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 3
+      },
+      "currentGoal": "maintain_building_reserve",
+      "goalStackDepth": 3
+    },
+    {
+      "milestone": "shelter_enclosed",
+      "timestamp": "2026-12-16T11:53:50.957Z",
+      "worldAge": 10939,
+      "timeOfDay": 10939,
+      "worldAgeDelta": 10260,
+      "expectedModularTimeOfDay": 10939,
+      "drift": 0,
+      "position": {
+        "x": -40.6,
+        "y": 63,
+        "z": 12.7
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 3
+      },
+      "currentGoal": "build_shelter",
+      "goalStackDepth": 4
+    },
+    {
+      "milestone": "night_survived",
+      "timestamp": "2026-12-16T12:03:54.602Z",
+      "worldAge": 23019,
+      "timeOfDay": 23019,
+      "worldAgeDelta": 22340,
+      "expectedModularTimeOfDay": 23019,
+      "drift": 0,
+      "position": {
+        "x": -40.6,
+        "y": 63,
+        "z": 12.7
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 3
+      },
+      "currentGoal": "wait_out_night",
+      "goalStackDepth": 4
+    },
+    {
+      "milestone": "dawn_exit_completed",
+      "timestamp": "2026-12-16T12:04:01.795Z",
+      "worldAge": 23159,
+      "timeOfDay": 23159,
+      "worldAgeDelta": 22480,
+      "expectedModularTimeOfDay": 23159,
+      "drift": 0,
+      "position": {
+        "x": -40.5,
+        "y": 63,
+        "z": 14.3
+      },
+      "vitals": {
+        "health": 20,
+        "food": 20,
+        "saturation": 3
+      },
+      "currentGoal": "leave_shelter",
+      "goalStackDepth": 4
+    }
+  ],
+  "controllerMilestones": {
+    "woodenPickaxeAchieved": false,
+    "stonePickaxeAchieved": false,
+    "foodReserveAcquired": false,
+    "buildingReserveAcquired": true,
+    "shelterEnclosed": true,
+    "nightSurvived": true,
+    "dawnExitCompleted": true
+  },
+  "gates": [
+    {
+      "gate": "Zero Production Slash Commands",
+      "passed": true,
+      "detail": "Issued 0 production slash commands (must be 0)"
+    },
+    {
+      "gate": "Zero Post-Boundary Harness Injections",
+      "passed": true,
+      "detail": "Harness issued 0 commands after natural_run_started boundary (must be 0)"
+    },
+    {
+      "gate": "Zero Player Deaths",
+      "passed": true,
+      "detail": "Player survived with 20/20 HP"
+    },
+    {
+      "gate": "Minimum Health Safety Margin",
+      "passed": true,
+      "detail": "Minimum health was 18.83/20 (threshold >= 8; met)"
+    },
+    {
+      "gate": "Final Health Safety Margin",
+      "passed": true,
+      "detail": "Final health was 20.00/20 (threshold >= 12; met)"
+    },
+    {
+      "gate": "Continuous Game Tick Advancement",
+      "passed": true,
+      "detail": "24000 continuous natural advancing ticks (>= 24000) without skips"
+    },
+    {
+      "gate": "Natural Tool Progression",
+      "passed": false,
+      "detail": "Tool progression sequence was not verified causally"
+    },
+    {
+      "gate": "Natural Resource Acquisition",
+      "passed": true,
+      "detail": "Derived from telemetry: 0 /give or /summon, 0 harness injections, all resources gathered naturally"
+    },
+    {
+      "gate": "30-Block Building Reserve",
+      "passed": true,
+      "detail": "Building reserve achieved at worldAge=10619, TOD=10619 (before first dusk at worldAge=12000, TOD < 12000)"
+    },
+    {
+      "gate": "Complete Shelter Before Dusk (timeOfDay < 12000)",
+      "passed": true,
+      "detail": "Shelter enclosed at worldAge=10939, TOD=10939 (before first dusk at worldAge=12000, TOD < 12000)"
+    },
+    {
+      "gate": "Night Enclosure Integrity Maintained",
+      "passed": true,
+      "detail": "Intact through night; 1205 audits passed, zero breaches detected"
+    },
+    {
+      "gate": "Critical Starvation Avoidance",
+      "passed": true,
+      "detail": "Lowest hunger was 20/20 (maintained above critical threshold 6)"
+    },
+    {
+      "gate": "Safe Dawn Exit",
+      "passed": true,
+      "detail": "Dawn exit executed at worldAge=23159, TOD=23159"
+    },
+    {
+      "gate": "Progression Resumption",
+      "passed": false,
+      "detail": "Progression resumption not verified following dawn exit"
+    },
+    {
+      "gate": "Clean Execution Lifecycle & Safety",
+      "passed": true,
+      "detail": "No budget_exceeded, failed_unsafe, critical_health_no_recovery, unhandled error, or unresolved breach"
+    }
+  ],
+  "metadata": {
+    "runId": "stage4-1797421487019",
+    "sourceCommit": "cff1e8160c5260ebfcbe1e2a931dca08af803184",
+    "gitDescribe": "cff1e81-dirty",
+    "worldIdentity": "overworld",
+    "seed": null,
+    "minecraftVersion": "1.21.11",
+    "mineflayerVersion": "4.39.0",
+    "nodeVersion": "v24.22.1",
+    "server": "localhost:25565",
+    "worldAge": 679,
+    "timeOfDay": 679,
+    "biome": "plains",
+    "weather": "clear",
+    "difficulty": "normal",
+    "position": {
+      "x": 8.5,
+      "y": 65,
+      "z": 24.5
+    },
+    "health": 20,
+    "food": 20,
+    "saturation": 5,
+    "inventorySnapshot": [],
+    "nearbyEntities": [
+      {
+        "name": "sheep",
+        "distance": 9.7
+      },
+      {
+        "name": "rabbit",
+        "distance": 8.9
+      },
+      {
+        "name": "sheep",
+        "distance": 9.9
+      },
+      {
+        "name": "cat",
+        "distance": 15.4
+      },
+      {
+        "name": "villager",
+        "distance": 7.9
+      },
+      {
+        "name": "cat",
+        "distance": 23.2
+      },
+      {
+        "name": "villager",
+        "distance": 13
+      },
+      {
+        "name": "iron_golem",
+        "distance": 17
+      },
+      {
+        "name": "villager",
+        "distance": 23.7
+      },
+      {
+        "name": "villager",
+        "distance": 27.1
+      },
+      {
+        "name": "camel",
+        "distance": 26.5
+      },
+      {
+        "name": "cat",
+        "distance": 28.8
+      },
+      {
+        "name": "cat",
+        "distance": 22.7
+      },
+      {
+        "name": "villager",
+        "distance": 15.2
+      },
+      {
+        "name": "villager",
+        "distance": 16.9
+      },
+      {
+        "name": "cat",
+        "distance": 30.3
+      },
+      {
+        "name": "villager",
+        "distance": 27.5
+      },
+      {
+        "name": "skeleton",
+        "distance": 27.2
+      },
+      {
+        "name": "bat",
+        "distance": 27.7
+      },
+      {
+        "name": "bat",
+        "distance": 29
+      },
+      {
+        "name": "bat",
+        "distance": 28.7
+      },
+      {
+        "name": "bat",
+        "distance": 31
+      }
+    ],
+    "nearbyResources": [
+      "sand",
+      "cut_sandstone",
+      "terracotta",
+      "smooth_sandstone",
+      "wall_torch",
+      "short_dry_grass",
+      "dead_bush",
+      "tall_dry_grass",
+      "grass_block",
+      "smooth_stone_slab",
+      "short_grass",
+      "sandstone_wall",
+      "sandstone"
+    ],
+    "preflightResults": {
+      "command_attempted": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "timestamp": "2026-12-16T11:45:16.773Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "timestamp": "2026-12-16T11:45:16.870Z"
+        },
+        {
+          "command": "/weather clear",
+          "timestamp": "2026-12-16T11:45:16.880Z"
+        },
+        {
+          "command": "/clear @s",
+          "timestamp": "2026-12-16T11:45:16.989Z"
+        }
+      ],
+      "command_accepted": [
+        {
+          "command": "/weather clear",
+          "response": "Set the weather to clear",
+          "timestamp": "2026-12-16T11:45:16.880Z"
+        },
+        {
+          "command": "/clear @s",
+          "response": "No items were found on player SurvivalAgent",
+          "timestamp": "2026-12-16T11:45:16.989Z"
+        }
+      ],
+      "command_rejected": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-16T11:45:16.773Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-16T11:45:16.870Z"
+        }
+      ],
+      "server_response": [
+        {
+          "command": "/gamerule doDaylightCycle true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-16T11:45:16.773Z"
+        },
+        {
+          "command": "/gamerule doMobSpawning true",
+          "response": "Incorrect argument for command",
+          "timestamp": "2026-12-16T11:45:16.870Z"
+        },
+        {
+          "command": "/weather clear",
+          "response": "Set the weather to clear",
+          "timestamp": "2026-12-16T11:45:16.880Z"
+        },
+        {
+          "command": "/clear @s",
+          "response": "No items were found on player SurvivalAgent",
+          "timestamp": "2026-12-16T11:45:16.989Z"
+        }
+      ]
+    }
+  }
+}

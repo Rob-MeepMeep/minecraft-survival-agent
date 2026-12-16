@@ -1,0 +1,42 @@
+[
+  {
+    "timestamp": "2026-12-16T11:48:29.575Z",
+    "timeOfDay": 4519,
+    "worldAge": 4519,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "stone_pickaxe",
+    "damageAmount": 0.17,
+    "previousHealth": 20,
+    "currentHealth": 19.83,
+    "position": {
+      "x": -73.86,
+      "y": 63,
+      "z": -95.56
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  },
+  {
+    "timestamp": "2026-12-16T11:48:30.232Z",
+    "timeOfDay": 4519,
+    "worldAge": 4519,
+    "controllerRunId": "controller-run-1",
+    "generation": 1,
+    "currentGoal": "flee_threat",
+    "damageAmount": 0.33,
+    "previousHealth": 19.83,
+    "currentHealth": 19.5,
+    "position": {
+      "x": -68.68,
+      "y": 63,
+      "z": -100.53
+    },
+    "attacker": null,
+    "nearbyThreats": [],
+    "reason": "tick",
+    "healthState": "good"
+  }
+]

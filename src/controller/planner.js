@@ -600,7 +600,13 @@ class GoalPlanner {
    * @param {object} [params.simulatedState] - Optional state override for projected simulations
    * @returns {object} Action proposal or status result
    */
-  static planNextAction({ bot, goal = 'wooden_pickaxe', failureTracker = new FailureTracker(), simulatedState = null, targetReserve = 30, targetNutrition = null }) {
+  static planNextAction({ bot, goal = 'wooden_pickaxe', failureTracker = new FailureTracker(), simulatedState = null, targetReserve = 30, targetNutrition = null, dryRun = false }) {
+    // Stage 5 v2.0 (review L4) — dry-run planning must not consume
+    // real exploration/relocation budget. The planner mutates
+    // bot._exploreForWoodAttempts / _stoneRelocateAttempts when it
+    // issues a leg; a one-step dry run (controller dryRun:'step')
+    // plans against the real bot, so without this flag merely
+    // ASKING what the bot would do spent its search budget.
     const items = simulatedState ? simulatedState.inventory : (bot.inventory?.items() || []);
 
     if (goal === 'observe_daylight') {
@@ -1702,7 +1708,7 @@ class GoalPlanner {
             // hard — a 45 s leg is ~900 ticks of daylight. Headings
             // rotate through all four; no heading is seed geography.
             if (reserveMet && bot?.entity?.position && (tod < 9000 || tod >= DAWN_TIME)) {
-              if (tod >= DAWN_TIME && !bot._stoneRelocateDawnReset) {
+              if (tod >= DAWN_TIME && !bot._stoneRelocateDawnReset && !dryRun) {
                 bot._stoneRelocateAttempts = 0;
                 bot._stoneRelocateWaterSkips = 0;
                 bot._stoneRelocateDawnReset = true;
@@ -1728,10 +1734,10 @@ class GoalPlanner {
                   z: Math.floor(pos.z) + d.z * 48 + 0.5,
                 };
                 if (destinationWaterState(bot, target.x, target.z, pos.y) === 'water') {
-                  bot._stoneRelocateWaterSkips = skip + 1;
+                  if (!dryRun) bot._stoneRelocateWaterSkips = skip + 1;
                   continue;
                 }
-                bot._stoneRelocateAttempts = attempt + 1;
+                if (!dryRun) bot._stoneRelocateAttempts = attempt + 1;
                 const targetKey = FailureTracker.makeKey('navigate', target);
                 if (failureTracker && failureTracker.isBlacklisted(targetKey)) continue;
                 return {
@@ -1768,7 +1774,7 @@ class GoalPlanner {
           stonePos = block.position;
           // Stone found: the relocation budget is for THIS search
           // episode, not the whole run (v1.7 fix 1).
-          if (bot) { bot._stoneRelocateAttempts = 0; bot._stoneRelocateWaterSkips = 0; }
+          if (bot && !dryRun) { bot._stoneRelocateAttempts = 0; bot._stoneRelocateWaterSkips = 0; }
         }
 
         const targetKey = FailureTracker.makeKey('gather', stonePos || 'stone');
@@ -2181,9 +2187,35 @@ class GoalPlanner {
         // has — if a biome truly has no reachable wood, that failure
         // is honest data about the bot, not something to engineer
         // around per-seed.
-        if (bot?.entity?.position && tod < 6000 && attempts < 8) {
+        // Stage 5 v2.0 — desert tool progression, two general
+        // changes. Evidence v1.9: H3 held-out desert spent all 8
+        // explore legs by ~TOD 6200, gathered its reserve by TOD
+        // 7699, then sat in observe_daylight until dusk with the
+        // primary goal incomplete — idle daylight is wasted search
+        // time when the shelter sequence is already secured. And
+        // legs lengthening to 192–256 blocks walk far past the
+        // 128-block log search radius with no re-search in between,
+        // so coverage has holes exactly where trees could be.
+        // Fix: (1) legs lengthen 64,64,128,128 then cap at 128 —
+        // the search radius, so consecutive search discs overlap
+        // and coverage is dense while the spiral still expands.
+        // (Attempt 1 used a constant 64: rotating headings then
+        // form a CLOSED square and S3 re-searched the same ground
+        // near spawn — targets repeated verbatim in the log.
+        // Archived runs/v2.0-attempt1, not counted.)
+        // (2) A second search phase: once the building reserve is
+        // met (shelter not at risk), exploration may continue past
+        // the morning cap until TOD 9000 (shelter prep at 10000
+        // stays hard), at most 16 legs total. If a biome truly has
+        // no reachable wood the bot still shelters honestly — it
+        // just does not idle while daylight remains.
+        const reserveMetForExplore =
+          getExpendableBuildingBlocks(items) >= (targetReserve || 30);
+        const explorePhase = (tod < 6000 && attempts < 8) ||
+          (reserveMetForExplore && tod < 9000 && attempts < 16);
+        if (bot?.entity?.position && explorePhase) {
           const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
-          const legLength = 64 * (Math.floor(attempts / 2) + 1);
+          const legLength = Math.min(128, 64 * (Math.floor(attempts / 2) + 1));
           const pos = bot.entity.position;
           // Stage 5 v1.8 — water-safe destinations, same rule as
           // stone relocation: S3 v1.7's explore spiral also walked
@@ -2193,8 +2225,9 @@ class GoalPlanner {
           // examined are bounded so an all-water surround falls
           // through to blocked and the reserve/shelter sequence.
           let headingsExamined = 0;
+          let localWaterSkips = bot._exploreWaterSkips || 0;
           while (headingsExamined < 4) {
-            const skip = bot._exploreWaterSkips || 0;
+            const skip = localWaterSkips;
             const d = headings[(attempts + skip) % 4];
             headingsExamined += 1;
             const target = {
@@ -2203,10 +2236,11 @@ class GoalPlanner {
               z: Math.floor(pos.z) + d.z * legLength + 0.5,
             };
             if (destinationWaterState(bot, target.x, target.z, pos.y) === 'water') {
-              bot._exploreWaterSkips = skip + 1;
+              localWaterSkips = skip + 1;
+              if (!dryRun) bot._exploreWaterSkips = localWaterSkips;
               continue;
             }
-            bot._exploreForWoodAttempts = attempts + 1;
+            if (!dryRun) bot._exploreForWoodAttempts = attempts + 1;
             return {
               status: 'action_required',
               action: 'navigate',

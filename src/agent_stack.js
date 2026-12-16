@@ -11,6 +11,8 @@ const { createPlacer } = require('./actions/place');
 const { createAttacker } = require('./actions/attack');
 const { FailureTracker } = require('./controller/failure_tracker');
 const { SurvivalController } = require('./controller/survival_controller');
+// Stage 5 v2.0 (M5): shared production/harness defaults (see agent_config.js).
+const { AGENT_CONFIG } = require('./agent_config');
 
 /**
  * Builds one complete bot stack: agent + ActionManager + primitives +
@@ -31,7 +33,9 @@ const { SurvivalController } = require('./controller/survival_controller');
  * @param {object} params.config - Frozen config from config.js.
  * @param {object} params.telemetry - Telemetry instance from telemetry.js.
  * @param {FailureTracker} [params.failureTracker] - Shared across rebuilds.
+ *   Defaults to a tracker capped per AGENT_CONFIG.failureTracker.
  * @param {object} [params.controllerOptions] - SurvivalController options.
+ *   Defaults to AGENT_CONFIG.controllerOptions.
  * @returns {{ agent: object, bot: object, actionManager: object,
  *   navigator: object, gatherer: object, crafter: object, equipper: object,
  *   eater: object, placer: object, attacker: object,
@@ -41,8 +45,16 @@ const { SurvivalController } = require('./controller/survival_controller');
 function buildAgentStack({
   config,
   telemetry,
-  failureTracker = new FailureTracker(),
-  controllerOptions = {},
+  // Stage 5 v2.0 (M5) WHY: the defaults used to be a bare
+  // FailureTracker (500/goal, no overrides) and empty controller
+  // options, so a stack built without explicit params did not run the
+  // configuration the Stage 5 harness measured. Default to the shared
+  // AGENT_CONFIG values (caps aligned DOWN, never loosened); explicit
+  // params still override, so the harness and reconnect rebuilds that
+  // pass a shared tracker are unaffected. Trade-off: none for callers
+  // passing explicit values; default callers now get measured caps.
+  failureTracker = new FailureTracker(AGENT_CONFIG.failureTracker),
+  controllerOptions = AGENT_CONFIG.controllerOptions,
 }) {
   const agent = createAgent(config, telemetry);
   const { bot } = agent;

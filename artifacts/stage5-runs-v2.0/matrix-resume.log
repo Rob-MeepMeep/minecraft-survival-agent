@@ -1,0 +1,15 @@
+===== S3 desert seed=-1004380134897917446 (re-run) =====
+S3 result: failed gates 13/15 harnessExit 1
+tools/run-seeds.sh: line 40:  1692 Killed                  ( cd "$SERVER_DIR" && exec "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1 )  (wd: ~/workspace/minecraft-survival-agent)
+===== S4 savanna seed=9039730026618633103 (re-run) =====
+S4 result: failed gates 13/15 harnessExit 1
+tools/run-seeds.sh: line 40:  3464 Killed                  ( cd "$SERVER_DIR" && exec "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1 )
+===== S5 mountainous seed=20 (re-run) =====
+S5 result: passed gates 15/15 harnessExit 0
+tools/run-seeds.sh: line 40:  5231 Killed                  ( cd "$SERVER_DIR" && exec "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1 )
+===== SELECTED SEEDS COMPLETE =====
+S1 plains seed=7 passed 15/15
+S2 forest seed=2 failed 9/15
+S3 desert seed=-1004380134897917446 failed 13/15
+S4 savanna seed=9039730026618633103 failed 13/15
+S5 mountainous seed=20 passed 15/15

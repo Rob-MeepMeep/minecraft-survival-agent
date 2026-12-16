@@ -194,6 +194,11 @@ test('Stage 4 — Multi-Directional Alternate Exit Selection under Hostile Threa
 
 test('Stage 4 — Bounded Dawn Wait and Exit Blocked Failure', async () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_dawn_${Date.now()}.json`);
+  // Stage 5 v2.0 (M4): capture the setup-provided blueprint
+  // path (test/setup.js) so it can be restored below. Deleting
+  // the variable instead would send later tests in this file
+  // back to the real ./.shelter_blueprint.json.
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
 
   try {
@@ -246,13 +251,16 @@ test('Stage 4 — Bounded Dawn Wait and Exit Blocked Failure', async () => {
     const stopEvent = events.find(e => e.event === 'controller_stop' && e.reason === 'exit_blocked');
     assert.ok(stopEvent, 'Expected exit_blocked controller_stop event');
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });
 
 test('Stage 5 v1.1 — first exit-blocked expiry attempts recovery instead of going terminal', async () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_dawn_v11_${Date.now()}.json`);
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
 
   try {
@@ -309,13 +317,16 @@ test('Stage 5 v1.1 — first exit-blocked expiry attempts recovery instead of go
     controller.active = false;
     if (controller.tickTimer) clearTimeout(controller.tickTimer);
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });
 
 test('Stage 4 — Real-Time BlockUpdate Shelter Breach Detection', () => {
   const tmpBp = path.join(process.cwd(), `.test_bp_breach_${Date.now()}.json`);
+  const prevBpPath = process.env.SHELTER_BLUEPRINT_PATH;
   process.env.SHELTER_BLUEPRINT_PATH = tmpBp;
 
   try {
@@ -363,7 +374,9 @@ test('Stage 4 — Real-Time BlockUpdate Shelter Breach Detection', () => {
     assert.strictEqual(breach.position.y, 81);
     assert.strictEqual(breach.position.z, 19);
   } finally {
-    delete process.env.SHELTER_BLUEPRINT_PATH;
+    // Stage 5 v2.0 (M4): restore, do not delete (see above).
+    if (prevBpPath === undefined) delete process.env.SHELTER_BLUEPRINT_PATH;
+    else process.env.SHELTER_BLUEPRINT_PATH = prevBpPath;
     try { if (fs.existsSync(tmpBp)) fs.unlinkSync(tmpBp); } catch {}
   }
 });

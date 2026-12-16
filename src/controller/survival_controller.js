@@ -1232,6 +1232,8 @@ class SurvivalController {
     this._siteRelocateCount = 0;
     this._evadeNavFailures = 0;
     this.goalStack = [];
+    this._resetRunScopedBotCounters(); // Stage 5 v2.0 (L4)
+    this._installProcessErrorHandler(); // Stage 5 v2.0 (M1)
 
     // Validate any persisted blueprint identity
     const existingBp = loadBlueprint();
@@ -1267,6 +1269,7 @@ class SurvivalController {
         bot: this.bot,
         goal,
         failureTracker: this.failureTracker,
+        dryRun: true, // Stage 5 v2.0 (L4) — planning must not spend search budget
       });
 
       this.telemetry?.emit({
@@ -1414,6 +1417,7 @@ class SurvivalController {
     this._lastDamageTime = 0;
     this._activeAggressors.clear();
     if (this.bot._activeAggressors) this.bot._activeAggressors.clear();
+    this._resetRunScopedBotCounters(); // Stage 5 v2.0 (L4) — new life, fresh search budget
 
     this.generation += 1;
     const runId = `controller-run-${this.generation}`;
@@ -1497,12 +1501,125 @@ class SurvivalController {
   }
 
   /**
+   * Stage 5 v2.0 (review M1) — tick error containment. _tick runs
+   * from a setTimeout callback and _dispatchAction is deliberately
+   * not awaited; both are async with (previously) no surrounding
+   * try/catch and no process unhandledRejection handler anywhere,
+   * so one TypeError in ~1,540 lines of tick logic (planner, sync
+   * blueprint I/O, mineflayer lookups) killed the whole process —
+   * auto-reconnect cannot cover a dead process. Now: a tick
+   * exception emits controller_error telemetry (the H1 lifecycle
+   * gate fails on it, so the run is honestly failed, not silently
+   * passed), reschedules the tick, and only stops the controller
+   * cleanly after 5 consecutive tick errors (a persistent fault,
+   * not a transient one). Trade-off: containing errors can mask a
+   * bug that would have crashed loudly — mitigated by the
+   * telemetry event + gate failure + consecutive-error stop.
+   */
+  async _tick(runId) {
+    try {
+      await this._tickInner(runId);
+      this._consecutiveTickErrors = 0;
+    } catch (err) {
+      this._consecutiveTickErrors = (this._consecutiveTickErrors || 0) + 1;
+      this.telemetry?.emit({
+        event: 'controller_error',
+        controllerRunId: runId,
+        generation: this.generation,
+        source: 'tick',
+        error: err?.message || String(err),
+        stack: err?.stack || null,
+        consecutiveErrors: this._consecutiveTickErrors,
+      });
+      console.error(`[SurvivalController] tick error (${this._consecutiveTickErrors} consecutive):`, err);
+      if (!this.active || this.currentRunId !== runId) return;
+      if (this._consecutiveTickErrors >= 5) {
+        await this.stop('controller_error');
+        return;
+      }
+      this._scheduleTick(500, runId);
+    }
+  }
+
+  /**
+   * Stage 5 v2.0 (review L4) — reset run/day-scoped bot counters.
+   * _exploreForWoodAttempts/_exploreWaterSkips limited wood search
+   * to 8 legs per CONNECTION (never reset by start/resume/dawn, so
+   * after a death or on day two there was no search budget left);
+   * _minedColumns grew for the life of the connection. These are
+   * per-run/per-day budgets, so start(), resume() and dawn reset
+   * them. Stone-relocate counters are the same class and reset too.
+   */
+  _resetRunScopedBotCounters() {
+    if (!this.bot) return;
+    this.bot._exploreForWoodAttempts = 0;
+    this.bot._exploreWaterSkips = 0;
+    this.bot._stoneRelocateAttempts = 0;
+    this.bot._stoneRelocateWaterSkips = 0;
+    this.bot._stoneRelocateDawnReset = false;
+    this.bot._minedColumns = new Set();
+    this._unstickCount = 0;
+    this._relocateLegCount = 0;
+    this._consecutiveTickErrors = 0;
+  }
+
+  /**
+   * Stage 5 v2.0 (review M1) — process-level unhandledRejection
+   * handler, installed once. Previously nothing registered one, so
+   * Node's default (process exit) applied to any rejection escaping
+   * the tick/dispatch containment — no telemetry, no evidence, bot
+   * dead. This handler logs, emits controller_error (lifecycle
+   * gate fails the run honestly) and stops the controller cleanly
+   * instead of exiting: the harness must survive to write its
+   * evidence, and auto-reconnect/main can decide what happens
+   * next. Trade-off vs exiting: a wedged process could linger —
+   * bounded by the harness timeout and the controller stop.
+   */
+  _installProcessErrorHandler() {
+    if (SurvivalController._processErrorHandlerInstalled) return;
+    SurvivalController._processErrorHandlerInstalled = true;
+    process.on('unhandledRejection', (err) => {
+      console.error('[SurvivalController] unhandled rejection contained:', err);
+      try {
+        this.telemetry?.emit({
+          event: 'controller_error',
+          controllerRunId: this.currentRunId,
+          generation: this.generation,
+          source: 'unhandled_rejection',
+          error: err?.message || String(err),
+          stack: err?.stack || null,
+        });
+      } catch { /* telemetry must not throw inside the handler */ }
+      if (this.active) {
+        this.stop('controller_error').catch(() => {});
+      }
+    });
+  }
+
+  /**
    * Main controller execution tick.
    *
    * @param {string} runId
    */
-  async _tick(runId) {
+  async _tickInner(runId) {
     if (!this.active || this.currentRunId !== runId) return;
+
+    // Stage 5 v2.0 (L4) — dawn transition resets per-day search
+    // budgets (see _resetRunScopedBotCounters). TOD wraps through
+    // 23000 (dawn) to 0; a large backward jump in TOD is a new day.
+    const todNow = this.bot?.time?.timeOfDay;
+    if (typeof todNow === 'number') {
+      if (typeof this._lastTod === 'number' && todNow < this._lastTod - 12000) {
+        this._resetRunScopedBotCounters();
+        this.telemetry?.emit({
+          event: 'controller_day_reset',
+          controllerRunId: runId,
+          generation: this.generation,
+          timeOfDay: todNow,
+        });
+      }
+      this._lastTod = todNow;
+    }
 
     this._syncActiveAggressors();
     const damageRecord = this._checkAndRecordDamage('tick');
@@ -2009,6 +2126,58 @@ class SurvivalController {
           attempt: this._unstickCount,
           resumeGoal,
         });
+        // Stage 5 v2.0 — steep-terrain gathering: when local
+        // unstick is exhausted (8 attempts) or finds no validated
+        // destination, resuming the same goal in the same place
+        // just re-fires the tripwire (S5 v1.9: tripwire/unstick
+        // cycled from 15:15:42 until the budget stopped the
+        // controller, bot stationary on a slope pocket). The place
+        // is wrong at a larger scale than unstick searches, so
+        // walk a relocation leg — 48 blocks in a rotating heading,
+        // the same general mechanism as stone/wood search — then
+        // resume. Bounded to 4 legs per run/day; daylight only
+        // (night relocation is the recovery ladder's job).
+        const todForRelocate = this.bot?.time?.timeOfDay ?? null;
+        if (this.primitives?.navigator && this.bot?.entity?.position &&
+            (this._relocateLegCount || 0) < 4 &&
+            todForRelocate !== null && todForRelocate < 10000) {
+          const headings = [{ x: 1, z: 0 }, { x: 0, z: -1 }, { x: -1, z: 0 }, { x: 0, z: 1 }];
+          const leg = this._relocateLegCount || 0;
+          const d = headings[leg % 4];
+          const pos = this.bot.entity.position;
+          const target = {
+            x: Math.floor(pos.x) + d.x * 48 + 0.5,
+            y: Math.floor(pos.y),
+            z: Math.floor(pos.z) + d.z * 48 + 0.5,
+          };
+          this._relocateLegCount = leg + 1;
+          this.telemetry?.emit({
+            event: 'controller_relocate_leg',
+            controllerRunId: runId,
+            generation: this.generation,
+            attempt: this._relocateLegCount,
+            target,
+            resumeGoal,
+            reason: 'unstick_exhausted',
+          });
+          try {
+            if (this.primitives.navigator.goto) {
+              await this.primitives.navigator.goto(
+                { x: target.x, y: target.y, z: target.z, range: 2 }, 60000);
+            } else if (this.primitives.navigator.navigate) {
+              await this.primitives.navigator.navigate(target.x, target.y, target.z, 2, 60000);
+            }
+          } catch (err) {
+            this.telemetry?.emit({
+              event: 'controller_warning',
+              controllerRunId: runId,
+              warning: 'relocate_leg_failed',
+              error: err.message,
+            });
+          }
+          // Fresh ground gets a fresh local-unstick budget.
+          this._unstickCount = 0;
+        }
       }
       if (!this.active || this.currentRunId !== runId) return;
       this._unstickResumeGoal = null;
@@ -3031,7 +3200,20 @@ class SurvivalController {
       // ActionManager.isBusy, and the completion handler runs as a
       // promise microtask — before any timer tick — so results are
       // recorded before the next planning tick.
-      this._dispatchAction(plan, runId);
+      // Stage 5 v2.0 (M1) — dispatch is deliberately not awaited
+      // (v1.3), but its rejection must not escape: catch, emit
+      // controller_error, keep ticking. See _tick containment.
+      this._dispatchAction(plan, runId).catch((err) => {
+        this.telemetry?.emit({
+          event: 'controller_error',
+          controllerRunId: runId,
+          generation: this.generation,
+          source: 'dispatch',
+          error: err?.message || String(err),
+          stack: err?.stack || null,
+        });
+        console.error('[SurvivalController] dispatch error contained:', err);
+      });
       this._scheduleTick(100, runId);
       return;
     }
@@ -3129,10 +3311,22 @@ class SurvivalController {
         }
       } else {
         this.failureTracker.recordFailure(plan.targetKey, result.reason || result.outcome);
-        if ((result.reason === 'could_not_reach_block' || result.outcome === 'timed_out' || result.reason === 'unreachable') && plan.args?.[0]?.x !== undefined) {
+        // Stage 5 v2.0 — steep-terrain gathering: column cooldown
+        // now also covers cannot_dig_block and drop_not_collected,
+        // not just could_not_reach_block. Evidence (S5 v1.9): 46
+        // cannot_dig + 30 drop_not_collected failures, each target
+        // unique (141 unique of 150), so per-target cooldowns never
+        // bit and the planner kept offering the same slope face.
+        // Cooling the whole column for 60 s makes findSafeBlock
+        // move on to different ground. Trade-off: a column whose
+        // drop merely fell awkwardly is skipped for a minute —
+        // cheap against burning the goal budget in place.
+        if ((result.reason === 'could_not_reach_block' || result.reason === 'cannot_dig_block' ||
+             result.reason === 'drop_not_collected' || result.outcome === 'timed_out' ||
+             result.reason === 'unreachable') && plan.args?.[0]?.x !== undefined) {
           const { x, z } = plan.args[0];
           const colKey = `gather:col:${Math.floor(x)},${Math.floor(z)}`;
-          this.failureTracker.recordFailure(colKey, 'column_unreachable', 30000);
+          this.failureTracker.recordFailure(colKey, 'column_unreachable', 60000);
         }
       }
 
@@ -3160,7 +3354,23 @@ class SurvivalController {
         result.outcome !== 'success' &&
         typeof result.durationMs === 'number' &&
         result.durationMs < 100;
-      if (actionStarted && !isInstantNavigateFailure) {
+      // Stage 5 v2.0 — steep-terrain gathering: instant-fail
+      // GATHERS get the same budget exemption instant navigates
+      // got in v1.4, for the same reason. Evidence (S5 v1.9):
+      // gather_dirt_reserve hit the 150 per-goal cap and stopped
+      // the controller budget_exceeded, but 120 of the failures
+      // were could_not_reach_block (median 9 ms) / cannot_dig_block
+      // (median 65 ms) — pathfinding/dig-reach rejections where the
+      // bot never moved and no work happened. The budget is a
+      // tripwire for real repeated work; loop protection against
+      // instant-fail cycling is the tripwire + column cooldowns +
+      // relocation below, not the cap. Cap itself NOT raised.
+      const isInstantGatherFailure =
+        plan.action === 'gather' &&
+        result.outcome !== 'success' &&
+        typeof result.durationMs === 'number' &&
+        result.durationMs < 250;
+      if (actionStarted && !isInstantNavigateFailure && !isInstantGatherFailure) {
         this.failureTracker.incrementDispatchedActions(this.currentGoal);
       }
 

@@ -1,0 +1,9 @@
+Pre-flight: node --check over all scripts (npm run check)
+Pre-flight passed.
+===== S1 plains seed=7 =====
+S1 result: passed gates 15/15 harnessExit 0
+tools/run-matrix.sh: line 57: 14714 Killed                  ( cd "$SERVER_DIR" && exec "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1 )  (wd: ~/workspace/minecraft-survival-agent)
+===== S2 forest seed=2 =====
+S2 result: failed gates 9/15 harnessExit 1
+tools/run-matrix.sh: line 57: 16506 Killed                  ( cd "$SERVER_DIR" && exec "$JAVA" -Xms256M -Xmx768M -jar server.jar nogui > server.log 2>&1 )
+===== S3 desert seed=-1004380134897917446 =====

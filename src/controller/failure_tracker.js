@@ -1,5 +1,11 @@
 'use strict';
 
+// Stage 5 v2.0 (M5): defaults come from the shared AGENT_CONFIG so a
+// bare `new FailureTracker()` gets the harness-measured caps, not a
+// second, looser set of numbers. agent_config imports nothing, so this
+// cannot create a cycle.
+const { AGENT_CONFIG } = require('../agent_config');
+
 /**
  * Tracks failures, fine-grained target cooldowns, and dispatched action budgets
  * for a SurvivalController instance.
@@ -8,21 +14,32 @@ class FailureTracker {
   /**
    * @param {object} [options]
    * @param {number} [options.defaultCooldownMs=10000] - Default cooldown duration when an action fails.
-   * @param {number} [options.maxDispatchedActions=20] - Max dispatched actions allowed before budget exhaustion.
-   * @param {number} [options.maxDispatchedPerGoal=500] - Max dispatched actions allowed per goal.
-   * @param {object} [options.maxDispatchedPerGoalByGoal] - Per-goal overrides of
-   *   maxDispatchedPerGoal, e.g. { stone_pickaxe: 300 }. Goals not listed here
-   *   use maxDispatchedPerGoal. The stone_pickaxe goal covers the whole early
-   *   game (wood -> wooden pickaxe -> stone -> stone pickaxe plus reserve
-   *   gathering), so a gather-heavy biome legitimately needs more started
-   *   actions than a single-purpose goal; the no-progress detector in the
-   *   controller is the loop protection, not the raw cap.
+   * @param {number} [options.maxDispatchedActions=500] - Max dispatched actions allowed before budget exhaustion.
+   * @param {number} [options.maxDispatchedPerGoal=150] - Max dispatched actions allowed per goal.
+   * @param {object} [options.maxDispatchedPerGoalByGoal={stone_pickaxe: 300}] - Per-goal overrides of
+   *   maxDispatchedPerGoal. Goals not listed here use maxDispatchedPerGoal.
+   *   The stone_pickaxe goal covers the whole early game (wood -> wooden
+   *   pickaxe -> stone -> stone pickaxe plus reserve gathering), so a
+   *   gather-heavy biome legitimately needs more started actions than a
+   *   single-purpose goal; the no-progress detector in the controller is
+   *   the loop protection, not the raw cap.
    */
   constructor(options = {}) {
+    // Stage 5 v2.0 (M5) WHY: the old defaults (500 per goal, no
+    // overrides) were looser than the harness caps (500 total / 150
+    // per goal / 300 stone_pickaxe), so production could run a looping
+    // goal far past the point the measured configuration stops it; the
+    // docstring also claimed maxDispatchedActions=20 while the code
+    // used 500. Align DOWN to AGENT_CONFIG (caps are never loosened).
+    // Trade-off: tests/callers relying on a bare tracker allowing >150
+    // actions on one goal now hit the cap — that is the measured
+    // behaviour. The by-goal map is copied so an instance can never
+    // mutate (or throw against) the frozen shared config.
     this.defaultCooldownMs = options.defaultCooldownMs ?? 10000;
-    this.maxDispatchedActions = options.maxDispatchedActions ?? 500;
-    this.maxDispatchedPerGoal = options.maxDispatchedPerGoal ?? 500;
-    this.maxDispatchedPerGoalByGoal = options.maxDispatchedPerGoalByGoal ?? {};
+    this.maxDispatchedActions = options.maxDispatchedActions ?? AGENT_CONFIG.failureTracker.maxDispatchedActions;
+    this.maxDispatchedPerGoal = options.maxDispatchedPerGoal ?? AGENT_CONFIG.failureTracker.maxDispatchedPerGoal;
+    this.maxDispatchedPerGoalByGoal = options.maxDispatchedPerGoalByGoal
+      ?? { ...AGENT_CONFIG.failureTracker.maxDispatchedPerGoalByGoal };
 
     /** @type {Map<string, { count: number, lastFailedAt: number, cooldownUntil: number, lastReason: string }>} */
     this.failures = new Map();

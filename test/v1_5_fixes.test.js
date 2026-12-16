@@ -165,7 +165,13 @@ test('v1.5 — creeper is detected at 11 m, beyond the melee cap (react before t
 test('v1.5 — blacklisted shelter-centre navigate re-sites near the bot (S5 v1.4: navigate failed ~7x/sec, failed_unsafe at dusk)', () => {
   const fs = require('fs');
   const path = require('path');
-  const bpPath = path.join(__dirname, '..', '.shelter_blueprint.json');
+  // Stage 5 v2.0 (M4): read back wherever saveBlueprint actually
+  // wrote — the per-process temporary path from test/setup.js when
+  // the suite provides one. Hard-coding the repo-root blueprint
+  // here both broke under that isolation and read/wrote (then
+  // deleted) the real ./.shelter_blueprint.json.
+  const bpPath = process.env.SHELTER_BLUEPRINT_PATH
+    || path.join(__dirname, '..', '.shelter_blueprint.json');
   const { createShelterBlueprint, saveBlueprint } = require('../src/actions/shelter');
   const bot = createMockBot({
     items: [{ name: 'dirt', count: 30 }],

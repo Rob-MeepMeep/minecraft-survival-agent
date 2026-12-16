@@ -5,6 +5,48 @@ const { pathfinder } = require('mineflayer-pathfinder');
 const { snapshot, round1 } = require('./observer');
 
 /**
+ * Attaches the inventory 'updateSlot' listener once bot.inventory exists.
+ *
+ * Stage 5 v2.0 (L1) WHY: this used to be a bare
+ * `bot.inventory?.on('updateSlot', ...)` right after createBot().
+ * Mineflayer 4.39 does not inject its internal plugins (inventory
+ * included) synchronously: lib/loader.js emits 'inject_allowed' from a
+ * setTimeout after version negotiation, and lib/plugin_loader.js
+ * injects the queued plugins from its own once('inject_allowed')
+ * handler. At createAgent() time bot.inventory is therefore still
+ * undefined, the optional chain silently no-opped, and slot_update
+ * inventory_change telemetry never fired for the whole session.
+ * Fix: try immediately (covers an already-injected bot), otherwise
+ * attach on 'inject_allowed' — the plugin loader registered its
+ * handler inside createBot(), before createAgent() runs, so listeners
+ * fire in registration order and bot.inventory exists by the time ours
+ * runs. 'spawn' is a belt-and-braces fallback in case a future
+ * mineflayer changes the injection event. Trade-off: the fallback
+ * once('spawn') listener lingers until first spawn; the attached flag
+ * makes every path after the first a no-op, so the listener can never
+ * double-attach (which would double-emit inventory_change).
+ *
+ * @param {object} bot
+ * @param {(trigger: string) => void} onChange
+ * @returns {() => boolean} Whether the listener has attached yet.
+ */
+function attachInventoryChangeListener(bot, onChange) {
+  let attached = false;
+  const tryAttach = () => {
+    if (attached || typeof bot.inventory?.on !== 'function') return;
+    attached = true;
+    bot.inventory.on('updateSlot', () => onChange('slot_update'));
+  };
+
+  tryAttach();
+  if (!attached && typeof bot.once === 'function') {
+    bot.once('inject_allowed', tryAttach);
+    bot.once('spawn', tryAttach);
+  }
+  return () => attached;
+}
+
+/**
  * Creates a mineflayer bot, loads plugins, wires lifecycle events,
  * and returns control handles.
  *
@@ -242,7 +284,11 @@ function createAgent(config, telemetry) {
     }
   }
 
-  bot.inventory?.on('updateSlot', () => checkInventoryChange('slot_update'));
+  // Stage 5 v2.0 (L1): attach via the helper — bot.inventory does not
+  // exist yet at this point (plugins inject on 'inject_allowed'), so a
+  // direct optional-chained .on() here would silently never attach.
+  // Event name and 'slot_update' trigger payload are unchanged.
+  attachInventoryChangeListener(bot, checkInventoryChange);
   bot.on('playerCollect', () => {
     // Delay slightly so inventory reflects the pickup.
     setTimeout(() => checkInventoryChange('player_collect'), 100);
@@ -276,4 +322,6 @@ function createAgent(config, telemetry) {
   };
 }
 
-module.exports = { createAgent };
+// attachInventoryChangeListener is exported for unit tests with a fake
+// bot (Stage 5 v2.0, L1); production code uses createAgent.
+module.exports = { createAgent, attachInventoryChangeListener };

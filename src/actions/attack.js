@@ -203,6 +203,26 @@ function createAttacker(bot, actionManager) {
         };
       }
 
+      // Stage 5 v2.0 (L7) WHY: the type-name path resolves its target
+      // through findNearestFoodAnimal(), which runs
+      // isEligibleAdultAnimal(), but the numeric-ID path used the raw
+      // entity with no eligibility check. With >= 3 eligible adults
+      // nearby (satisfying the population check below), a baby, named,
+      // or leashed animal addressed by ID would be attacked — exactly
+      // the animals the eligibility rules exist to protect. Run the
+      // same check here. Trade-off: an explicitly ID-targeted
+      // ineligible animal now fails instead of being attacked; that is
+      // the protection working as intended, and the distinct reason
+      // keeps it distinguishable from entity_not_found in telemetry.
+      if (numericId !== null && !isEligibleAdultAnimal(targetEntity)) {
+        return {
+          outcome: 'failed',
+          reason: 'ineligible_target',
+          message: `Entity ${numericId} (${targetEntity.name || targetEntity.type || 'unknown'}) is not an eligible adult food animal (baby, named, leashed, or non-food type)`,
+          details: { entityId: targetEntity.id, entityType: targetEntity.name || targetEntity.type || null },
+        };
+      }
+
       const entityType = targetEntity.name || targetEntity.type;
       const entityId = targetEntity.id;
       const expectedDrops = ANIMAL_DROPS[entityType] || [];
