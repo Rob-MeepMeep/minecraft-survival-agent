@@ -3,6 +3,40 @@
 Short, factual entries: what changed, why, and the result. The full
 evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
 
+## Stage 5 v2.0 — 16 Dec 2026
+
+- Scope approved by Rob 16 Dec 2026: desert tool progression,
+  steep-terrain gathering, and all 14 findings (H1, M1-M5,
+  L1-L8) from the external code review he shared (M3 partial:
+  git describe recorded; snapshot pushes cannot make evidence
+  SHAs identical to public history). Same seeds, gates, >=4/5
+  bar; cap not raised. Local commits af26a42 + cff1e81; tests
+  381/381 (39 new), check clean.
+- H1/L5 make lifecycle and reserve/shelter gates stricter/
+  correct (budget exhaustion and error events now detected;
+  milestones pinned before first dusk; lowest hunger genuinely
+  sampled), so gate counts are not strictly comparable where
+  those gates were previously broken. No counted v2.0 run failed
+  the stricter checks.
+- Results: matrix 2/5, 65/75 (15/9/13/13/15); held-out 2/5,
+  62/75 (15/9/14/9/15); both stress tests PASS (death 81 actions
+  after respawn; disconnect reconnected 199.7 s, 21 actions).
+  Zero deaths, zero failed_unsafe, zero budget_exceeded in ten
+  counted runs. Attempt 1 archived not counted (constant
+  64-block explore legs formed a closed square); VM restarts
+  killed S3/H1 partials, discarded and re-run.
+- Steep-terrain gathering and drop collection improved (both
+  mountainous seeds 15/15; drop_not_collected nearly
+  eliminated), but desert tool progression persists (S3 13/15,
+  H3 14/15, sheltered/safe) and canopy/elevated stranding is
+  the dominant new mode (S2/H2/H4 all 9/15, night outdoors
+  HP 20/20). Tally is a step backwards from v1.9 (7/10 ->
+  4/10 passes); reliability bar and next scope are Rob's
+  decision; LLM layer not authorised.
+- Push: staged, awaiting Rob confirming he is present; snapshot
+  SHA [to be added] (expect a two-part split over the ~5 MiB
+  limit; telemetry/transcript .gz stay local).
+
 ## Stage 5 v1.9 — 15 Dec 2026
 
 - Scope approved by Rob 15 Dec ~11:44 GMT: the five failed_unsafe
@@ -68,9 +102,17 @@ evidence for each Stage 5 round lives in `STAGE_5_REPORT.md`.
   genuine generalisation step by held-out + failure modes, but
   matrix 3/5 shows variance is still large; reliability bar is
   Rob's decision; LLM layer not authorised.
-- Push: staged, awaiting Rob confirming he is present; snapshot
-  SHA [to be added] (expect a two-part split over the ~5 MiB
-  limit; telemetry/transcript `.gz` stay local).
+- Push: landed on main as `f1e434e496c084e250a0f52174044f370da1211c`
+  (2026-12-15 ~19:14 UTC, approved by Rob; 791 text files,
+  telemetry/transcript `.gz` stay local). The full 8.82 MiB
+  snapshot exceeds the ~5 MiB request limit, so it landed as two
+  pre-split snapshot commits (part 1 313328fb, part 2 f1e434e4
+  head). Verified by reading back (list_commits new head;
+  STAGE_5_REPORT.md at that head contains the v1.9 appendix, blob
+  SHA matches local). The pushed snapshot's own copy of this file
+  still says "[to be added]" for the SHA line — a snapshot cannot
+  contain its own push SHA; filled in locally afterwards, same
+  pattern as v1.2–v1.8.
 
 ## Stage 5 v1.8 — 15 Dec 2026
 

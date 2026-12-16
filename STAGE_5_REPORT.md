@@ -958,3 +958,152 @@ Environment: two VM restarts killed runs mid-flight (above).
 Telemetry/transcript .gz evidence stays local (connector is
 text-only); text evidence in artifacts/stage5-runs-v1.9/ and
 artifacts/stage5-heldout-v1.9/.
+
+## Appendix — Stage 5 v2.0 (16 Dec 2026)
+
+Scope approved by Rob 16 Dec 2026: desert tool progression,
+steep-terrain gathering, and all 14 findings (H1, M1-M5, L1-L8)
+from the external code review he shared that morning (M3 partial
+only — see below). Same five matrix seeds, same five held-out
+seeds (measurement only), same 15 gates, same >=4/5 bar, action
+cap not raised. Local commits af26a42 (fixes) and cff1e81
+(explore-leg revision, below); tests 381/381 (39 new), npm run
+check clean.
+
+Gate-integrity caveat: H1 and L5 make two gates stricter/correct,
+so v2.0 gate counts are not strictly comparable with earlier
+rounds where those gates were broken. H1: Clean Execution
+Lifecycle previously matched controller_preemption +
+budget_exceeded, which the controller never emits (it emits
+controller_stop), so budget exhaustion passed the gate (v1.9 S5
+is the verified case; no earlier verdict changed, as affected
+runs failed other gates). It now detects controller_stop budget
+exhaustion, any terminal final status, and unhandled error
+telemetry, with a regression test shaped on the v1.9 S5 sequence.
+L5: reserve/shelter milestones must now be before the first dusk
+boundary, not merely timeOfDay < 12000 on a later morning. An
+adjacent bug found while fixing L6: lowest hunger was never
+sampled, so Critical Starvation Avoidance always passed claiming
+20/20; it is now genuinely measured. L6 gate detail strings are
+conditional on outcome and name the actual failing condition.
+
+Diagnosis from v1.9 evidence: S3 desert made 21 stone gathers
+with 15 drop_not_collected, every failure showing
+dropCandidateCount 0 — the drop-entity spawn packet arrives
+after bot.dig() resolves, and gather ranked candidates
+immediately with the spawn listener already removed. H3 held-out
+desert idled in observe_daylight from ~TOD 7779 after its
+explore budget was spent and reserve met. S5 mountainous burned
+its 150 gather_dirt_reserve cap on instant failures (74
+could_not_reach, median 9 ms; 46 cannot_dig, 65 ms) while
+stationary, ending budget_exceeded.
+
+Fixes (WHY comments tagged Stage 5 v2.0 throughout):
+- Gather waits up to 1 s after dig for the drop entity/inventory
+  gain before ranking, candidate radius 6, second pickup chases
+  the live drop entity when vertically safe. Live result:
+  drop_not_collected nearly eliminated (10 counted runs: 1,2,0,0,
+  2 matrix; 1,1,0,2,1 held-out).
+- Explore legs lengthen 64,64,128,128 capped at the 128-block
+  search radius; phase 2 continues exploring after reserve is met
+  until TOD 9000, shelter preparation at 10000 unchanged. Phase 2
+  fired live on H3 (reserve TOD 8039, two further legs, shelter
+  TOD 10339) but found no wood. Attempt 1 used constant 64-block
+  legs: rotating headings form a closed square, and S3 re-searched
+  the same ground near spawn with targets repeating verbatim.
+  Attempt 1 (S1/S2 both 15/15, S3 killed mid-run by us) archived
+  runs/v2.0-attempt1, not counted; full matrix re-run on cff1e81.
+- Steep terrain: dirt/grass/sand/gravel targets require a
+  standable adjacent cell; column cooldowns extended to
+  cannot_dig/drop_not_collected (60 s); instant-fail gathers
+  (<250 ms) exempt from budget, parity with v1.4 navigate, cap
+  unchanged; relocation leg (48 blocks, rotating heading) when
+  unstick is exhausted in daylight. S5 passed 15/15 (stone TOD
+  3059, reserve TOD 4479) and H5 15/15 — the v1.9 steep-terrain
+  failure did not recur. Relocation fired live on S2 (x3), H2
+  (x4), H4 (x2) but did not rescue those runs (below).
+- M1 tick/dispatch/process error containment (controller_error
+  telemetry, reschedule, stop after 5 consecutive; the
+  unhandledRejection handler logs, emits and stops the controller
+  without exiting, so the harness can still write evidence — a
+  deliberate deviation from the review's log-before-exit). No
+  controller_error in any counted run: unit-tested only.
+- M2 stuck-action watchdog (force-clear after timeout + grace,
+  stuck_action telemetry, exactly-one action_end preserved).
+  Never fired live: unit-tested only.
+- M4 per-process temporary SHELTER_BLUEPRINT_PATH for all tests
+  (test/setup.js via --require); delete-env sites changed to
+  capture-and-restore. Full suite creates no repo-root blueprint.
+- M5 shared src/agent_config.js; production caps aligned DOWN to
+  harness values (150/goal, 300 stone_pickaxe, starting goal
+  stone_pickaxe); harness builds via buildAgentStack. Harness
+  caps not loosened.
+- M3 partial: result.json/metadata/manifest now record
+  git describe --dirty --always alongside sourceCommit. The full
+  fix is not possible via snapshot pushes: evidence sourceCommit
+  is the local commit the runs executed (cff1e81 here), while the
+  pushed snapshot creates a new commit with a different SHA, so
+  the evidence-to-public-history link remains a documented
+  mapping, not an identity. Runs show cff1e81-dirty because
+  run-generated files (stage4_live_results.json, blueprint) dirty
+  the tree during runs.
+- L1 inventory slot_update listener now attaches (inject_allowed,
+  spawn fallback): fired live, 75-108 events per completed run
+  (0-6 on canopy-stranded runs). L2 telemetry throttle suppresses
+  console only, JSONL always written. L3 blueprint cached in
+  memory, write-through on save, external writes picked up by
+  stat check. L4 exploration/relocation counters reset per
+  run/resume/day; dry-run planning consumes nothing. L7 numeric-ID
+  attack path runs the eligibility check. L8 runners kill only
+  their own server PID (pidfile + /proc verification), matrix
+  template writes current spec and git HEAD. README corrected
+  through v1.9 (status, file links, test count, gate
+  descriptions, resume/REPL, shelter size); .gitignore whitelist
+  generalised to all stage5 artifact folders, .gz ignored.
+
+Results (one commit, cff1e81; VM restarts killed S3 matrix and
+H1 held-out mid-run — partials discarded and re-run):
+- Matrix 2/5, 65/75: plains 15/15 (stone TOD 3739), forest 9/15,
+  desert 13/15, savanna 13/15, mountainous 15/15.
+- Held-out 2/5, 62/75: H1 15/15, H2 9/15, H3 14/15, H4 9/15,
+  H5 15/15.
+- Stress: death PASS (died 63.5 s, respawned 63.7 s, 81 actions
+  after), disconnect PASS (disconnected 137.2 s, reconnected
+  199.7 s, 21 actions after).
+- Zero deaths, zero failed_unsafe, zero budget_exceeded in all
+  ten counted runs; lifecycle gate passed everywhere under the
+  stricter H1 check.
+
+Failure modes this round: (1) Canopy/elevated stranding — S2, H2
+and H4 all scored 9/15 with the same shape: bot elevated (y70-74)
+above dirt targets it cannot path to (could_not_reach 204, 277,
+114), one log or none, reserve never met, night waited out
+outdoors at HP 20/20. Attempt 1 passed S2 15/15 on near-identical
+code, so spawn/chunk variance decides it, but three of ten runs
+hitting one mode makes it the dominant remaining failure, ahead
+of desert. The relocation leg fired in all three and did not
+descend the bot. (2) Desert tool progression persists: S3 13/15
+(tool + resumption; no wood in 8 legs, sand reserve slow —
+52 block_not_broken, 41 cannot_dig — reserve TOD 10619 so phase
+2 never triggered) and H3 14/15 (tool only; phase 2 fired, still
+no wood). Both sheltered and safe at HP 20/20. (3) S4 savanna
+13/15: clean run until post-dawn-exit mob damage took HP
+20 -> 6.67 in the final seconds, failing both health gates.
+
+Honest reading vs v1.9: by tally this is a step backwards —
+matrix 3/5 68/75 -> 2/5 65/75, held-out 4/5 74/75 -> 2/5 62/75,
+ten-run passes 7/10 -> 4/10, gates 142/150 -> 127/150 — and the
+H1/L5 caveat does not explain it (no counted run failed the
+stricter lifecycle or first-dusk checks). The review fixes are
+real and mostly fired live or are unit-proven; steep-terrain
+gathering and drop collection measurably improved (both
+mountainous seeds 15/15, drop_not_collected nearly gone). But
+desert tool progression is unsolved and canopy stranding is now
+the dominant mode. Reliability has not generalised on this
+evidence; the bar decision and any v2.1 scope (canopy descent /
+elevated-spawn handling first, then desert wood/sand) are Rob's.
+LLM planner layer still not authorised.
+
+Telemetry/transcript .gz evidence stays local (connector is
+text-only); text evidence in artifacts/stage5-runs-v2.0/ and
+artifacts/stage5-heldout-v2.0/.

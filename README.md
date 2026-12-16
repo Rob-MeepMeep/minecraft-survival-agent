@@ -2,12 +2,12 @@
 
 An autonomous, deterministic Minecraft Java Edition survival agent built with [Mineflayer](https://github.com/PrismarineJS/mineflayer) and [mineflayer-pathfinder](https://github.com/PrismarineJS/mineflayer-pathfinder).
 
-The agent survives the first natural day and night cycle (24,000 ticks) autonomously: it gathers wood and stone, crafts wooden and stone pickaxes, procures food, evades hostile mobs, constructs a verified 25-block shelter before dusk, audits enclosure integrity through the night, emerges safely at dawn, and resumes progression—**with zero slash commands, zero harness injections, and zero external AI/LLM API requirements**.
+The agent survives the first natural day and night cycle (24,000 ticks) autonomously: it gathers wood and stone, crafts wooden and stone pickaxes, procures food, evades hostile mobs, constructs a verified 25-block shelter before dusk (23 blocks for gravity materials such as sand, whose roof blocks above air are omitted; the floor is the existing terrain, not placed blocks), audits enclosure integrity through the night, emerges safely at dawn, and resumes progression—**with zero slash commands, zero harness injections, and zero external AI/LLM API requirements**.
 
 ### ✅ Stage 4 Acceptance Status: **SIGNED OFF** (15/15 Gates Passed)
 - **Signed Off:** 2026-09-28T20:54:13+01:00 — Final commit [`e3fcfce`](https://github.com/Rob-MeepMeep/minecraft-survival-agent/commit/e3fcfce)
-- **Live Run ID:** [`stage4-1790615796794`](file:///c:/Users/rob_k/Desktop/Minecraft%20Agent/artifacts/stage4-runs/stage4-1790615796794/result.json)
-- **Full Verification Report:** [`STAGE_4_VERIFICATION_REPORT.md`](file:///c:/Users/rob_k/Desktop/Minecraft%20Agent/STAGE_4_VERIFICATION_REPORT.md)
+- **Live Run ID:** [`stage4-1790615796794`](artifacts/stage4-runs/stage4-1790615796794/result.json)
+- **Full Verification Report:** [`STAGE_4_VERIFICATION_REPORT.md`](STAGE_4_VERIFICATION_REPORT.md)
 - **Vitals:** 20/20 HP (0 damage taken), 20/20 Food across 24,000 continuous ticks (~20 mins wall time).
 - **Enclosure Integrity:** 1,242 night audits passed, 0 breaches, zero operator slash commands, zero post-boundary injections.
 - **Manifest Integrity:** `result.json` SHA-256 verified — write-once immutability enforced, post-packaging self-check added.
@@ -20,7 +20,7 @@ The agent survives the first natural day and night cycle (24,000 ticks) autonomo
 Unlike LLM-dependent agents that suffer from network latency, token costs, hallucinated actions, and non-deterministic failures, this agent operates **100% locally and deterministically**:
 - **Hierarchical Goal Planner** (`src/controller/planner.js`): Deconstructs high-level survival objectives (`wooden_pickaxe`, `stone_pickaxe`, `acquire_food`, `maintain_building_reserve`, `build_shelter`, `wait_out_night`, `dawn_exit`) into validated action primitives.
 - **Single-Flight Action Lock** (`src/actions/manager.js`): Prevents overlapping or race-conditioned world interactions. All primitives (`navigate`, `gather`, `craft`, `equip`, `eat`, `place`, `attack`, `shelter`) execute with bounded timeouts, abort signals, and strict postcondition verification.
-- **Failure Tracking with Exponential Backoff** (`src/controller/failure_tracker.js`): Blacklists repeatedly failing block coordinates and targets to prevent infinite loops.
+- **Failure Tracking with Exponential Backoff** (`src/controller/failure_tracker.js`): Blacklists repeatedly failing block coordinates and targets to prevent infinite loops. Dispatched actions are capped at 500 in total and 150 per goal (300 for `stone_pickaxe`, which covers the whole early game plus reserve gathering); exhausting a cap ends the run as `budget_exceeded`.
 - **Durable Blueprint State** (`src/actions/shelter.js`): Atomic JSON persistence (`.shelter_blueprint.json`) tracks exact coordinates, orientations, and materials, surviving agent restarts and reconnects.
 
 ```
@@ -32,7 +32,7 @@ Unlike LLM-dependent agents that suffer from network latency, token costs, hallu
                                        v
                         +------------------------------+
                         |     Survival Controller      |
-                        | (controller/survival_ctrl.js)|
+                        | (controller/survival_controller.js)|
                         +--------------+---------------+
                                        |
                    +-------------------+-------------------+
@@ -92,8 +92,8 @@ The agent continuously enforces a deterministic health policy designed to mainta
   - Gathering wood, crafting table, wooden pickaxe.
   - Exposed stone mining, crafting stone pickaxe.
   - Food acquisition: harvesting mature wheat/carrots/potatoes, seed bread crafting, passive animal hunting.
-  - 30-block building reserve maintenance before dusk (`timeOfDay = 9500`).
-  - Deterministic 25-block shelter construction completed before dusk (`timeOfDay = 12000`).
+  - 30-block building reserve maintenance before first dusk (`timeOfDay < 12000`).
+  - Deterministic shelter construction completed before first dusk (`timeOfDay < 12000`): a 25-block blueprint (23 blocks for gravity materials such as sand, which cannot be placed above air), floored by the existing terrain rather than placed blocks.
   - Night enclosure audit: continuous block update monitoring; detects breaches and transitions out of safety claims.
   - Safe dawn exit: directional clearance check (threat radius, exterior passable clearance) at dawn (`timeOfDay = 0` / age advancing).
 - **Stage 4 (Natural Night Acceptance & Evidence Preservation)**:
@@ -101,7 +101,7 @@ The agent continuously enforces a deterministic health policy designed to mainta
   - Health-aware emergency policy and damage tracking.
   - Platform-independent evidence packaging (`result.json`, `manifest.json`, `damage_timeline.json`, `milestones.json`, `actions_summary.json`, `.gz` telemetry and transcripts).
   - **Formally signed off 2026-09-28.**
-- **Stage 5 (Multi-Seed Repeatability Matrix):** ❌ **FAILED 1/5 (12 Dec 2026)** — only the savanna seed passed all 15 gates; see `STAGE_5_REPORT.md` for the per-run root causes (terminal `failed_unsafe`, 150-action budget, no wood near spawn) and the Stage 5.1 fixes.
+- **Stage 5 (Multi-Seed Repeatability Matrix):** In progress. The same five seeds and 15 gates as Stage 4, with a pass bar of at least 4/5 seeds; held-out seeds are measured but never tuned against. v1.7 first met the bar (matrix 4/5, 67/75 gates; held-out 2/5, 58/75). v1.8 swept the matrix (5/5, 75/75) but held-out stayed at 2/5 (64/75). v1.9 flipped the picture (matrix 3/5, 68/75; held-out 4/5, 74/75) with zero `failed_unsafe` entries and zero deaths across all ten runs; the remaining failure modes are desert tool progression and steep-terrain gathering. Whether reliability has generalised — and what bar would prove it — is still an open decision, and v2.0 (external code-review fixes, desert tool progression, steep-terrain gathering) is in progress. See [`STAGE_5_REPORT.md`](STAGE_5_REPORT.md) and [`CHANGELOG.md`](CHANGELOG.md) for per-version evidence.
 
 ---
 
@@ -140,11 +140,22 @@ When running `npm start`, the interactive REPL supports:
 
 | Command | Description |
 |---|---|
-| `auto` | Starts the autonomous survival controller. |
-| `status` | Prints a comprehensive JSON snapshot of the bot's health, food, position, inventory, and current goal. |
-| `pause` | Safely suspends the current goal and halts pathfinder navigation. |
-| `resume` | Unpauses and resumes autonomous progression from the saved controller state. |
-| `stop` | Cleanly stops the autonomous controller without disconnecting. |
+| `goto <x> <y> <z> [range] [timeoutSec]` | Navigate to a position (supports `~dx ~dy ~dz` relative coordinates). |
+| `gather <block_name> [maxDistance]` | Find, approach, dig and pick up a block. |
+| `mine <x> <y> <z> [timeoutSec]` | Mine a specific coordinate. |
+| `craft <item_name> [count]` | Craft items using the 2x2 or 3x3 grid. |
+| `equip <item_name> [destination]` | Equip an item to hand, off-hand, head, torso, legs or feet. |
+| `unequip [destination]` | Unequip an item from a slot. |
+| `eat [food_name] [allow_unsafe]` | Consume food to restore hunger/saturation. |
+| `place <x> <y> <z> [block_name]` | Place a block at a position. |
+| `attack <entity_type> [timeoutSec]` | Navigate to and kill a food animal. |
+| `auto [goal]` | Starts the autonomous survival controller (default goal: `stone_pickaxe`). |
+| `dryrun [goal] [step\|simulate]` | Evaluate the plan without execution. |
+| `autostop` | Stops the autonomous survival controller without disconnecting. |
+| `stop` / `cancel` | Stops the controller and cancels the active action. |
+| `status` | Prints a JSON snapshot of the bot's health, food, position, inventory, and current goal. |
+| `pause` | Cancels the active action, stops the controller and pauses the agent; further commands are refused until `resume`. |
+| `resume` | Unpauses the agent only — it does not restart autonomous progression; the bot sits idle, ready for new commands (use `auto` to run again). |
 | `quit` | Disconnects the bot and terminates the process cleanly. |
 
 `Ctrl+C` also triggers an immediate, graceful shutdown.
@@ -154,13 +165,13 @@ When running `npm start`, the interactive REPL supports:
 ## Running Acceptance Tests
 
 ### 1. Full Automated Test Suite
-Runs all 250 deterministic unit, integration, and policy tests across 24 test suites:
+Runs all 342 deterministic unit, integration, and policy tests (count at v1.9) across the 24 test files under `test/` plus `reference/policy.test.js`. Each test process is given its own temporary shelter-blueprint path by `test/setup.js`, so parallel test files cannot interfere with each other or with a live blueprint:
 ```powershell
 npm test
 ```
 
 ### 2. Syntax & Static Verification
-Validates syntax across all 17 JavaScript source files:
+Validates syntax across the JavaScript source and script files:
 ```powershell
 npm run check
 ```
@@ -178,21 +189,21 @@ The Stage 4 harness (`scripts/live-stage4-natural-night.js`) executes a full 24,
 
 ### Acceptance Gates (15 Causal Gates)
 All 15 gates are derived strictly from timestamped post-boundary telemetry in causal order:
-1. **Survival**: Zero deaths (`deathCount === 0`).
-2. **Min Health**: Health never drops below `MIN_ACCEPTANCE_HEALTH` (`8.0` / 4 hearts).
-3. **Final Health**: Final health $\ge$ `MIN_FINAL_HEALTH` (`12.0` / 6 hearts).
-4. **Natural Duration**: At least 24,000 naturally advancing world ticks (`elapsedTicks >= 24000`).
-5. **No Slash Commands**: Zero production world-altering commands executed (`slashCommandCount === 0`).
-6. **No Harness Injections**: Zero artificial items, blocks, or state injected after boundary.
-7. **Natural Tool Progression**: Wood gathered $\to$ wooden pickaxe crafted $\to$ stone mined $\to$ stone pickaxe crafted.
-8. **Building Reserve**: At least 30 expendable building blocks gathered before dusk (`timeOfDay <= 10500`).
-9. **Enclosure Before Deadline**: Complete 25-block shelter built and enclosed before dusk (`timeOfDay <= 12000`).
-10. **Night Enclosure Integrity**: Enclosure maintained without unresolved breaches throughout the night.
-11. **Safe Dawn Exit**: Doorway cleared and exited only after dawn with safety clearance.
-12. **Progression Resumed**: At least one valid progression action dispatched and completed after dawn.
-13. **Starvation Avoidance**: Hunger never drops below 6, preventing starvation damage.
-14. **Clean Execution Lifecycle**: No `budget_exceeded`, `failed_unsafe`, `critical_health_no_recovery`, or unhandled errors.
-15. **Continuous Telemetry**: Telemetry and console transcript written and verified.
+1. **Zero Production Slash Commands**: Zero production world-altering commands executed (`slashCommandCount === 0`).
+2. **Zero Post-Boundary Harness Injections**: Zero artificial items, blocks, or state injected after the run boundary.
+3. **Zero Player Deaths**: Zero deaths (`deathCount === 0`) and the bot alive at the end.
+4. **Minimum Health Safety Margin**: Health never drops below `MIN_ACCEPTANCE_HEALTH` (`8.0` / 4 hearts).
+5. **Final Health Safety Margin**: Final health $\ge$ `MIN_FINAL_HEALTH` (`12.0` / 6 hearts).
+6. **Continuous Game Tick Advancement**: At least 24,000 naturally advancing world ticks (`elapsedTicks >= 24000`) without skips.
+7. **Natural Tool Progression**: Wood gathered $\to$ wooden pickaxe crafted $\to$ stone mined $\to$ stone pickaxe crafted, in causal order.
+8. **Natural Resource Acquisition**: Everything gathered naturally — no `/give` or `/summon` in preflight or production commands.
+9. **30-Block Building Reserve**: At least 30 expendable building blocks gathered before first dusk (`timeOfDay < 12000`).
+10. **Complete Shelter Before Dusk**: Complete shelter (25-block blueprint, 23 for gravity materials) built and enclosed before first dusk (`timeOfDay < 12000`), causally after the reserve.
+11. **Night Enclosure Integrity Maintained**: Enclosure maintained without unresolved breaches throughout the night (at least 50 night audits passed).
+12. **Critical Starvation Avoidance**: Lowest hunger stays above 6 (exactly 6 fails), preventing starvation damage.
+13. **Safe Dawn Exit**: Doorway cleared and exited only after dawn with safety clearance.
+14. **Progression Resumption**: At least one valid progression action dispatched and completed after dawn.
+15. **Clean Execution Lifecycle & Safety**: No `budget_exceeded`, `failed_unsafe`, `critical_health_no_recovery`, unresolved enclosure breach, or unhandled errors.
 
 ### Running the Live Harness
 1. Create a fresh Minecraft survival world (cheats enabled only for initial setup if needed; no post-boundary commands).

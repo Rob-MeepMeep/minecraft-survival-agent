@@ -6,35 +6,28 @@ logs/
 *.corrupt-*
 .shelter_blueprint.json*
 .shelter_test_*
+.test_bp_*
+# Stage 5 v2.0 — evidence whitelist, generalised. Previously only
+# stage4-runs, stage5-runs, stage5-runs-v1.1 and stage5-runs-v1.2
+# were whitelisted, so every later run folder (v1.4-v1.9 matrix and
+# held-out) had to be force-added file by file and the rules drifted
+# from what was actually tracked. Now every stage5-* run folder is
+# treated the same: text evidence (json/jsonl/log/txt) is trackable
+# at any depth, while .gz telemetry/transcripts stay ignored
+# everywhere (already-tracked .gz files remain tracked; gitignore
+# does not untrack). Anything else under artifacts/ stays ignored.
 artifacts/*
 !artifacts/stage4-runs/
+!artifacts/stage5-*/
 artifacts/stage4-runs/**
-!artifacts/stage4-runs/*/
-!artifacts/stage4-runs/*/*.json
-!artifacts/stage4-runs/*/*.gz
-!artifacts/stage5-runs/
-artifacts/stage5-runs/**
-!artifacts/stage5-runs/*/
-!artifacts/stage5-runs/*/*.json
-!artifacts/stage5-runs/*/*.gz
-!artifacts/stage5-runs/stress/
-!artifacts/stage5-runs/stress/*
-!artifacts/stage5-runs/milestones.log
-!artifacts/stage5-runs-v1.1/
-artifacts/stage5-runs-v1.1/**
-!artifacts/stage5-runs-v1.1/*/
-!artifacts/stage5-runs-v1.1/*/*.json
-!artifacts/stage5-runs-v1.1/*/*.gz
-!artifacts/stage5-runs-v1.1/stress/
-!artifacts/stage5-runs-v1.1/stress/*
-!artifacts/stage5-runs-v1.1/milestones.log
-!artifacts/stage5-runs-v1.1/stage5_matrix_v1_1.json
-!artifacts/stage5-runs-v1.2/
-artifacts/stage5-runs-v1.2/**
-!artifacts/stage5-runs-v1.2/*/
-!artifacts/stage5-runs-v1.2/*/*.json
-!artifacts/stage5-runs-v1.2/*/*.gz
-!artifacts/stage5-runs-v1.2/stress/
-!artifacts/stage5-runs-v1.2/stress/*
-!artifacts/stage5-runs-v1.2/milestones.log
-!artifacts/stage5-runs-v1.2/stage5_matrix_v1_2.json
+artifacts/stage5-*/**
+!artifacts/stage4-runs/**/
+!artifacts/stage5-*/**/
+!artifacts/stage4-runs/**/*.json
+!artifacts/stage4-runs/**/*.jsonl
+!artifacts/stage4-runs/**/*.log
+!artifacts/stage4-runs/**/*.txt
+!artifacts/stage5-*/**/*.json
+!artifacts/stage5-*/**/*.jsonl
+!artifacts/stage5-*/**/*.log
+!artifacts/stage5-*/**/*.txt
